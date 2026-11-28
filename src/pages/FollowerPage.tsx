@@ -252,6 +252,7 @@ const FollowerPage = ({ token }: { token: string }) => {
             <IonList inset>
               <IonItem>
                 <IonInput
+                  autocapitalize="words"
                   label="Dein Name"
                   placeholder="Vorname"
                   maxlength={40}

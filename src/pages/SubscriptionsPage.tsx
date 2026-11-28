@@ -206,6 +206,7 @@ const SubscriptionsPage = () => {
               </IonListHeader>
               <IonItem>
                 <IonInput
+                  autocapitalize="words"
                   label="Name"
                   placeholder="So sehen dich die Reisenden"
                   value={name}

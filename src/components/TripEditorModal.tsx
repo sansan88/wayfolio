@@ -208,10 +208,11 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
             <IonLabel>Details</IonLabel>
           </IonListHeader>
           <IonItem>
-            <IonInput label="Name" className="ion-text-end" value={title} onIonInput={(e) => setTitle(String(e.detail.value ?? ''))} />
+            <IonInput autocapitalize="sentences" label="Name" className="ion-text-end" value={title} onIonInput={(e) => setTitle(String(e.detail.value ?? ''))} />
           </IonItem>
           <IonItem>
             <IonTextarea
+              autocapitalize="sentences"
               aria-label="Beschreibung"
               placeholder="Beschreibung (sehen auch Follower)"
               autoGrow

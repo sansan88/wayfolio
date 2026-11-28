@@ -363,7 +363,7 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
           name: 'wish',
           type: 'textarea',
           placeholder: 'z. B. lockerer, mehr über das Essen, ohne Emojis',
-          attributes: { maxlength: 500, rows: 3 },
+          attributes: { maxlength: 500, rows: 3, autocapitalize: 'sentences' },
         },
       ],
       buttons: [
@@ -493,6 +493,7 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
         <IonList inset>
           <IonItem>
             <IonInput
+              autocapitalize="sentences"
               aria-label="Titel"
               placeholder={kind === 'background' ? 'Titel, z.B. Wie wir das Auto fanden' : 'Titel (optional – sonst der Ort)'}
               value={title}
@@ -501,6 +502,7 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
           </IonItem>
           <IonItem>
             <IonTextarea
+              autocapitalize="sentences"
               aria-label="Text"
               placeholder="Was ist passiert?"
               autoGrow

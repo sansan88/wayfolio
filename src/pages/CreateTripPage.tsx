@@ -48,6 +48,7 @@ const CreateTripPage = () => {
             <IonList inset className="login__list">
               <IonItem>
                 <IonInput
+                  autocapitalize="sentences"
                   aria-label="Name der Reise"
                   placeholder="Name, z.B. Vietnam mit dem Camper"
                   required

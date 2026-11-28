@@ -58,7 +58,7 @@ const TripSettingsPage = () => {
   const newTrip = () =>
     presentAlert({
       header: 'Neue Reise',
-      inputs: [{ name: 'title', placeholder: 'Name der Reise' }],
+      inputs: [{ name: 'title', placeholder: 'Name der Reise', attributes: { autocapitalize: 'sentences' } }],
       buttons: [
         { text: 'Abbrechen', role: 'cancel' },
         {
@@ -111,6 +111,7 @@ const TripSettingsPage = () => {
           </IonListHeader>
           <IonItem>
             <IonInput
+              autocapitalize="words"
               label="Dein Name"
               className="ion-text-end"
               value={myName}
