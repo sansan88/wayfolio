@@ -203,4 +203,4 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
   Tabellen `polls`, `poll_options`, `votes` und der Wert `poll` von `post_kind` bleiben vorerst in der Datenbank.
 - Rechte: Alle Mitglieder (auch Mitreisende) dürfen Reise bearbeiten, jeden Beitrag ändern oder löschen,
   einladen und Abonnent:innen verwalten; nur die Besitzer:in entfernt Mitreisende (BR-024, BR-027, BR-029, BR-043).
-- FR-045 Routenbilder: 2026-11-28 ausgebaut (Entscheid PO). Bestehende Routenbilder in Beiträgen bleiben sichtbar.
+- FR-045 Routenbilder: 2026-11-28 ausgebaut (Entscheid PO); die 13 bestehenden am 2026-11-29 aus den Beiträgen entfernt (Migration `20261129000100_remove_route_images.sql`, Sicherung `backup.route_images_20261129`).
