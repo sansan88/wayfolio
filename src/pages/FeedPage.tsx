@@ -10,7 +10,9 @@ import {
   IonFabButton,
   IonHeader,
   IonIcon,
-  IonLoading,
+  IonItem,
+  IonLabel,
+  IonList,
   IonPage,
   IonText,
   IonTitle,
@@ -22,11 +24,12 @@ import {
   useIonRouter,
   useIonViewWillEnter,
 } from '@ionic/react'
-import { add, compassOutline, shareSocialOutline } from 'ionicons/icons'
+import { add, chevronForward, compassOutline, documentTextOutline, shareSocialOutline } from 'ionicons/icons'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import CamperRefresher from '../components/CamperRefresher'
 import ComposeModal from '../components/ComposeModal'
+import DraftsModal from '../components/DraftsModal'
 import FeedSkeleton from '../components/FeedSkeleton'
 import GeoPermissionBanner from '../components/GeoPermissionBanner'
 import NearbyModal from '../components/NearbyModal'
@@ -37,6 +40,7 @@ import { useAuth } from '../lib/auth'
 import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useCapture } from '../lib/capture'
+import { listDrafts, type LocalDraft } from '../lib/localDrafts'
 import { peekCache } from '../lib/offline'
 import { sharePost } from '../lib/share'
 import { useTimeline } from '../lib/useTimeline'
@@ -70,7 +74,10 @@ const FeedPage = () => {
   const [points, setPoints] = useState<RoutePoint[]>([])
   const [editing, setEditing] = useState<FeedPost | null>(null)
   const [writing, setWriting] = useState(false)
-  const [busy, setBusy] = useState(false)
+  /** Entwürfe dieser Reise auf dem Gerät (IndexedDB) */
+  const [drafts, setDrafts] = useState<LocalDraft[]>([])
+  const [openDraft, setOpenDraft] = useState<LocalDraft | null>(null)
+  const [showDrafts, setShowDrafts] = useState(false)
   const capture = useCapture()
   // «+» auf der Karte: dort gibt es keinen eigenen Dialog mehr, sondern denselben Beitrag hier
   const routerLocation = useLocation()
@@ -88,6 +95,10 @@ const FeedPage = () => {
     [capture.at, capture.place, capture.position],
   )
   const timeline = useTimeline(posts.map((p) => p.id))
+  const reloadDrafts = useCallback(() => {
+    if (trip?.id) void listDrafts(trip.id).then(setDrafts)
+  }, [trip?.id])
+  useEffect(() => reloadDrafts(), [reloadDrafts])
   const editInitial = useMemo(() => {
     if (!editing) return undefined
     const point = points.find((p) => p.id === editing.checkin_id)
@@ -303,6 +314,18 @@ const FeedPage = () => {
           </IonCard>
         )}
 
+        {drafts.length > 0 && (
+          <IonList inset className="feed__drafts">
+            <IonItem button detail={false} onClick={() => setShowDrafts(true)}>
+              <IonIcon slot="start" icon={documentTextOutline} color="primary" aria-hidden="true" />
+              <IonLabel>
+                {drafts.length === 1 ? '1 Entwurf' : `${drafts.length} Entwürfe`} auf diesem Gerät
+              </IonLabel>
+              <IonIcon slot="end" icon={chevronForward} color="medium" aria-hidden="true" />
+            </IonItem>
+          </IonList>
+        )}
+
         {posts.map(card)}
 
         <ComposeModal
@@ -310,7 +333,7 @@ const FeedPage = () => {
           tripId={trip?.id}
           initial={editInitial}
           onCancel={() => setEditing(null)}
-          onSubmit={(_k, r) => {
+          onSubmit={(_k, r, progress) => {
             // Dialog bleibt offen, bis gespeichert ist – bei einem Fehler gehen keine Eingaben verloren
             const post = editing!
             return updatePost(post, trip!.id, session!.user.id, {
@@ -322,6 +345,7 @@ const FeedPage = () => {
               files: r.files,
               removedBlockIds: r.removedBlockIds,
               mediaOrder: r.mediaOrder,
+              onProgress: progress,
             })
               .then(() => {
                 setEditing(null)
@@ -351,13 +375,28 @@ const FeedPage = () => {
             <IonIcon icon={add} />
           </IonFabButton>
         </IonFab>
+        <DraftsModal
+          isOpen={showDrafts}
+          drafts={drafts}
+          onChanged={reloadDrafts}
+          onClose={() => setShowDrafts(false)}
+          onOpen={(d) => {
+            setShowDrafts(false)
+            setOpenDraft(d)
+            setWriting(true)
+          }}
+        />
         <ComposeModal
           kind={writing ? 'post' : null}
           tripId={trip?.id}
           initial={composeInitial}
-          onCancel={() => setWriting(false)}
-          onSubmit={(_k, r) => {
-            setBusy(true)
+          draft={openDraft}
+          onDraftsChanged={reloadDrafts}
+          onCancel={() => {
+            setWriting(false)
+            setOpenDraft(null)
+          }}
+          onSubmit={(_k, r, progress) => {
             return (
               createPost(
                 {
@@ -368,23 +407,20 @@ const FeedPage = () => {
                   at: r.at,
                   source: r.location ? 'manual' : 'gps',
                   lockPlace: !!r.location,
+                  onProgress: progress,
                 },
                 { title: r.title, text: r.text, files: r.files, links: r.links, recap: r.recap },
               )
                 .then(() => {
                   setWriting(false)
+                  setOpenDraft(null)
                   toast('Beitrag veröffentlicht')
                   void refresh()
                 })
-                .catch((e: Error) => {
-                  toast(`Nicht veröffentlicht: ${e.message}`, 'danger')
-                  throw e
-                })
-                .finally(() => setBusy(false))
+              // Fehler zeigt der Dialog selbst – mit dem Angebot, den Beitrag als Entwurf zu sichern
             )
           }}
         />
-        <IonLoading isOpen={busy} message="Beitrag wird veröffentlicht …" />
       </IonContent>
     </IonPage>
   )

@@ -36,6 +36,7 @@ flowchart LR
         UC020[UC-020\nZugang anfragen und freigeben]
         UC021[UC-021\nErinnerung bei Funkstille]
         UC022[UC-022\nIn der Nähe entdecken]
+        UC023[UC-023\nEntwurf sichern und posten]
     end
     instagram([📷 Instagram])
 
@@ -71,6 +72,7 @@ flowchart LR
     system --> UC021
     reisende --> UC021
     reisende --> UC022
+    reisende --> UC023
     UC006 --> claude
     UC007 --> claude
     UC018 --> instagram
@@ -105,3 +107,4 @@ der Reise.
 | [UC-020](use_cases/UC-020-zugang-anfragen-und-freigeben.md) | Zugang anfragen und freigeben | Follower, Reisende:r | FR-096 – FR-099 |
 | [UC-021](use_cases/UC-021-erinnerung-bei-funkstille.md) | Erinnerung bei Funkstille | System, Reisende:r | FR-084, FR-085 |
 | [UC-022](use_cases/UC-022-in-der-naehe-entdecken.md) | In der Nähe entdecken | Reisende:r | FR-086, FR-087 |
+| [UC-023](use_cases/UC-023-entwurf-sichern-und-posten.md) | Entwurf sichern und später posten | Reisende:r | FR-088, FR-089 |

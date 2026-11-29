@@ -32,6 +32,39 @@
   line-height: 1.4;
 }
 
+/* Fortschritt beim Posten (Upload) */
+.compose__progress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 2px 12px;
+  margin: 16px 16px 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: var(--ion-item-background, var(--ion-background-color));
+  font-size: 0.9rem;
+}
+
+.compose__percent {
+  font-variant-numeric: tabular-nums;
+  color: var(--ion-color-primary);
+  font-weight: 600;
+}
+
+.compose__detail {
+  grid-column: 1 / -1;
+  color: var(--ion-color-medium);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.compose__draft-note {
+  margin: 14px 32px -4px;
+}
+
+.compose__draft-note ion-icon {
+  vertical-align: -2px;
+}
+
 .compose__thumb {
   --size: 40px;
   --border-radius: 8px;

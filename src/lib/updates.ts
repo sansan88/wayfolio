@@ -1,4 +1,5 @@
 import { appUrl } from './auth'
+import { formatBytes, type ProgressFn, uploadWithProgress } from './uploadProgress'
 import { readPhotoMeta } from './exif'
 import { cachedLoad } from './offline'
 import { distanceKm, isDistanceLine } from './geo'
@@ -25,6 +26,8 @@ export interface Context {
   source?: 'gps' | 'manual'
   /** Ort wurde für dieses Update ausdrücklich gewählt: nicht durch Foto-GPS ersetzen */
   lockPlace?: boolean
+  /** Fortschritt melden (Anzeige im Dialog) */
+  onProgress?: ProgressFn
 }
 
 const when = (ctx: Context) => (ctx.at ?? new Date()).toISOString()
@@ -73,7 +76,12 @@ const extensionFor = (type: string, fallback: string) => {
 }
 
 /** Lädt eine Datei in den privaten Bucket «media» und legt den Medien-Eintrag an. */
-export const uploadMedia = async (ctx: Context, data: Blob, kind: MediaKind): Promise<string> => {
+export const uploadMedia = async (
+  ctx: Context,
+  data: Blob,
+  kind: MediaKind,
+  onBytes?: (loaded: number, total: number, bytesPerSec: number | null) => void,
+): Promise<string> => {
   // Aufnahmedatum und -ort aus den Metadaten übernehmen, bevor das Verkleinern sie entfernt
   const meta = kind === 'photo' ? await readPhotoMeta(data) : { takenAt: null, position: null }
   const blob = kind === 'photo' ? await resizeImage(data) : data
@@ -89,8 +97,7 @@ export const uploadMedia = async (ctx: Context, data: Blob, kind: MediaKind): Pr
   const contentType = kind === 'photo' ? 'image/jpeg' : blob.type || (kind === 'audio' ? 'audio/webm' : 'video/mp4')
   const ext = kind === 'photo' ? 'jpg' : extensionFor(contentType, kind === 'audio' ? 'webm' : 'mp4')
   const path = `${ctx.tripId}/${crypto.randomUUID()}.${ext}`
-  const upload = await supabase.storage.from('media').upload(path, blob, { contentType })
-  if (upload.error) fail(`Upload fehlgeschlagen: ${upload.error.message}`)
+  await uploadWithProgress(path, blob, contentType, onBytes)
   const { data: media, error } = await supabase
     .from('media')
     .insert({
@@ -227,12 +234,29 @@ const checkinFor = async (ctx: Context, forceNew = false): Promise<{ id: string;
   return id ? { id, isNew: true } : null
 }
 
+const mediaName = (kind: MediaKind) => (kind === 'video' ? 'Video' : kind === 'audio' ? 'Sprachnachricht' : 'Foto')
+
+/**
+ * Medien nacheinander hochladen. Fortschritt: Anteil über alle Dateien (bis 90 %), dazu Grösse und Tempo
+ * der laufenden Datei. Den Rest des Balkens füllt das Speichern des Beitrags.
+ */
 const mediaBlocks = async (ctx: Context, files: File[]): Promise<NewBlock[]> => {
   const blocks: NewBlock[] = []
-  for (const file of files) {
+  const n = files.length
+  for (const [i, file] of files.entries()) {
     const kind: MediaKind = file.type.startsWith('video') ? 'video' : file.type.startsWith('audio') ? 'audio' : 'photo'
-    blocks.push({ kind, mediaId: await uploadMedia(ctx, file, kind) })
+    const count = n > 1 ? ` ${i + 1} von ${n}` : ''
+    ctx.onProgress?.({ label: `${mediaName(kind)}${count} wird vorbereitet`, fraction: (i / n) * 0.9 })
+    const mediaId = await uploadMedia(ctx, file, kind, (loaded, total, speed) =>
+      ctx.onProgress?.({
+        label: `${mediaName(kind)}${count} wird hochgeladen`,
+        fraction: ((i + loaded / total) / n) * 0.9,
+        detail: `${formatBytes(loaded)} von ${formatBytes(total)}${speed ? ` · ${formatBytes(speed)}/s` : ''}`,
+      }),
+    )
+    blocks.push({ kind, mediaId })
   }
+  if (n) ctx.onProgress?.({ label: 'Beitrag wird gespeichert', fraction: 0.93 })
   return blocks
 }
 
@@ -306,12 +330,14 @@ export const createPost = async (
   base: Context,
   post: { title: string; text: string; files: File[]; links?: string[]; recap?: boolean },
 ) => {
+  base.onProgress?.({ label: 'Wird vorbereitet', fraction: null })
   const ctx = await withPhotoMeta(base, post.files)
   const checkin = await checkinFor(ctx)
   const blocks: NewBlock[] = []
   if (post.text.trim()) blocks.push({ kind: 'text', text: post.text.trim() })
   blocks.push(...(await mediaBlocks(ctx, post.files)))
   blocks.push(...(await linkBlocks(post.links ?? [])))
+  ctx.onProgress?.({ label: 'Beitrag wird gespeichert', fraction: post.files.length ? 0.96 : null })
   await publish(ctx, {
     kind: post.recap ? 'background' : 'feed',
     title: post.title.trim() || null,
@@ -348,12 +374,22 @@ export interface PostChanges {
   removedBlockIds: string[]
   /** Reihenfolge der Medien: Block-ID oder «new:<Index in files>» */
   mediaOrder?: string[]
+  onProgress?: ProgressFn
 }
 
 /** Beitrag bearbeiten: Titel, Text, Link, Zeitpunkt, Ort, Medien hinzufügen/entfernen. */
 export const updatePost = async (post: FeedPost, tripId: string, userId: string, c: PostChanges) => {
   const at = c.at ?? new Date(post.published_at)
-  const ctx: Context = { tripId, userId, position: c.location?.position ?? null, place: c.location?.place ?? null, at, lockPlace: true }
+  const ctx: Context = {
+    tripId,
+    userId,
+    position: c.location?.position ?? null,
+    place: c.location?.place ?? null,
+    at,
+    lockPlace: true,
+    onProgress: c.onProgress,
+  }
+  c.onProgress?.({ label: 'Wird gesichert', fraction: null })
 
   // neuer Ort: passenden Routenpunkt finden oder anlegen
   let checkinId = post.checkin_id ?? null

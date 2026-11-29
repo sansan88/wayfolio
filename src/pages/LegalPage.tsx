@@ -6,7 +6,7 @@ import './LandingPage.css'
 import './LegalPage.css'
 
 const CONTACT = 'team@littlefootnotes.app'
-const STAND = '28. November 2026'
+const STAND = '29. November 2026'
 const home = import.meta.env.BASE_URL
 
 const Impressum = () => (
@@ -95,6 +95,13 @@ const Datenschutz = () => (
       Reise eine E-Mail-Erinnerung an die Adresse ihres Kontos – höchstens eine pro Pause. Dafür werten wir nur aus, wann
       der letzte Beitrag erfasst wurde. Die Erinnerung lässt sich pro Reise unter «Reise bearbeiten» ändern oder
       ausschalten.
+    </p>
+
+    <h3>Entwürfe</h3>
+    <p>
+      Beitragsentwürfe (Text, Fotos, Ort, Zeit, Links) speichert die App nur lokal im Browser des Geräts (IndexedDB).
+      Sie werden nicht an uns übertragen, bis ihr den Beitrag postet, und lassen sich in der Entwurfsliste jederzeit
+      löschen.
     </p>
 
     <h3>Tipps «In der Nähe»</h3>

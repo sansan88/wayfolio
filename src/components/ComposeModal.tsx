@@ -10,6 +10,7 @@ import {
   IonList,
   IonModal,
   IonNote,
+  IonProgressBar,
   IonReorder,
   IonReorderGroup,
   IonTextarea,
@@ -23,6 +24,7 @@ import {
 } from '@ionic/react'
 import {
   documentAttachOutline,
+  documentTextOutline,
   imageOutline,
   images,
   locationOutline,
@@ -41,6 +43,8 @@ import { useGeoPermission } from '../lib/geoPermission'
 import { getPosition, reverseGeocode } from '../lib/location'
 import { formatWhen } from '../lib/datetime'
 import { cleanLinks, normalizeUrl } from '../lib/links'
+import { deleteDraft, draftFiles, saveDraft, type LocalDraft } from '../lib/localDrafts'
+import type { PostProgress, ProgressFn } from '../lib/uploadProgress'
 import type { Place, Position } from '../lib/location'
 import { useCardPresenter } from '../lib/modal'
 import { canvasToJpeg } from '../lib/updates'
@@ -107,9 +111,24 @@ interface Props {
     position?: Position | null
     media?: ExistingMedia[]
   }
+  /** Neuer Beitrag: mit einem gespeicherten Entwurf öffnen */
+  draft?: LocalDraft | null
+  /** Entwurf gesichert oder nach dem Posten gelöscht (Liste neu laden) */
+  onDraftsChanged?: () => void
   onCancel: () => void
-  /** Gibt es ein Promise zurück, bleibt der Dialog bis zum erfolgreichen Speichern offen (bei Fehlern bleibt alles erhalten). */
-  onSubmit: (kind: ComposeKind, result: ComposeResult) => void | Promise<unknown>
+  /**
+   * Gibt es ein Promise zurück, bleibt der Dialog bis zum erfolgreichen Speichern offen (bei Fehlern bleibt alles
+   * erhalten). Über `progress` meldet die Eltern-Seite den Fortschritt (Upload, Speichern).
+   */
+  onSubmit: (kind: ComposeKind, result: ComposeResult, progress: ProgressFn) => void | Promise<unknown>
+}
+
+/** Netzwerkfehler verständlich machen («Failed to fetch», Safari: «Load failed»). */
+const friendlyError = (e: unknown) => {
+  const m = (e as Error)?.message ?? ''
+  if (!navigator.onLine || /failed to fetch|load failed|networkerror|network request failed|keine verbindung/i.test(m))
+    return 'Keine Verbindung zum Internet.'
+  return /[.!?]$/.test(m.trim()) ? m.trim() : `${m.trim()}.`
 }
 
 const heading: Record<ComposeKind, string> = {
@@ -162,7 +181,7 @@ const FilePreview = ({ file }: { file: File }) => {
 }
 
 /** iOS-Card-Modal für Beitrag, Hintergrund-Story und Bearbeiten – Formular als Inset-Listen. */
-const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
+const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel, onSubmit }: Props) => {
   const presenter = useCardPresenter(kind !== null)
   const modal = useRef<HTMLIonModalElement>(null)
   const fileInput = useRef<HTMLInputElement>(null)
@@ -184,6 +203,9 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
   const [order, setOrder] = useState<string[]>([])
   const [drafting, setDrafting] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [progress, setProgress] = useState<PostProgress | null>(null)
+  /** geöffneter Entwurf (wird beim Sichern überschrieben, nach dem Posten gelöscht) */
+  const [draftId, setDraftId] = useState<string | null>(null)
   const [presentToast] = useIonToast()
   const [presentAlert] = useIonAlert()
   const ai = useAiConsent()
@@ -213,6 +235,21 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
     setRecap(false)
     setRemoved([])
     setOrder([])
+    setProgress(null)
+    setDraftId(null)
+    // mit Entwurf öffnen: alles aus dem Entwurf übernehmen, kein neuer GPS-Ort
+    if (kind === 'post' && draft) {
+      setDraftId(draft.id)
+      setTitle(draft.title)
+      setText(draft.text)
+      setLinks(draft.links)
+      setFiles(draftFiles(draft))
+      setAt(draft.at ? new Date(draft.at) : null)
+      setLocation(draft.location)
+      setAutoLoc(draft.autoLocation ? { ...draft.autoLocation, source: 'gps' } : null)
+      setRecap(draft.recap)
+      return
+    }
     // neuer Beitrag: aktuellen Ort holen, wenn erlaubt (wie früher beim Check-in)
     if (kind === 'post' && geo.state === 'granted') {
       setLocating(true)
@@ -282,22 +319,68 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
           ? dirty
           : text.trim().length > 0 || files.length > 0
 
+  const canSaveDraft = kind === 'post' && !!tripId
+
+  /** Eingaben als Entwurf auf dem Gerät sichern (IndexedDB) – mit Fotos, Ort und Zeit. */
+  const storeDraft = async () => {
+    if (!tripId) return false
+    try {
+      const saved = await saveDraft(
+        {
+          id: draftId ?? crypto.randomUUID(),
+          tripId,
+          title,
+          text,
+          links: cleanLinks(links),
+          at: at?.toISOString() ?? null,
+          location,
+          autoLocation: autoLoc ? { position: autoLoc.position, place: autoLoc.place } : null,
+          recap,
+          createdAt: draft?.id === draftId ? draft?.createdAt : undefined,
+        },
+        sortedFiles,
+      )
+      setDraftId(saved.id)
+      onDraftsChanged?.()
+      void presentToast({ message: 'Als Entwurf auf diesem Gerät gesichert.', duration: 3000, position: 'top', color: 'success' })
+      return true
+    } catch (e) {
+      void presentToast({ message: (e as Error).message, duration: 5000, position: 'top', color: 'danger' })
+      return false
+    }
+  }
+
+  const saveAndClose = async () => {
+    if (await storeDraft()) {
+      closing.current = true
+      void modal.current?.dismiss()
+    }
+  }
+
   /** iOS-Muster (Ionic-Doku «canDismiss»): bei ungespeicherten Eingaben per Action Sheet nachfragen. */
   const canDismiss = async () => {
-    if (saving) return false
+    if (saving && !closing.current) return false
     if (closing.current || submitted.current || !dirty || !kind) {
       closing.current = true
       return true
     }
     return new Promise<boolean>((resolve) => {
       void presentSheet({
-        header: 'Eingaben verwerfen?',
+        header: draftId ? 'Änderungen am Entwurf verwerfen?' : 'Eingaben verwerfen?',
         buttons: [
-          { text: 'Verwerfen', role: 'confirm' },
+          ...(canSaveDraft ? [{ text: draftId ? 'Entwurf aktualisieren' : 'Als Entwurf sichern', role: 'draft' }] : []),
+          { text: 'Verwerfen', role: 'destructive', data: 'discard' },
           { text: 'Weiter bearbeiten', role: 'cancel' },
         ],
         onWillDismiss: (e) => {
-          const ok = e.detail.role === 'confirm'
+          if (e.detail.role === 'draft') {
+            void storeDraft().then((ok) => {
+              if (ok) closing.current = true
+              resolve(ok)
+            })
+            return
+          }
+          const ok = e.detail.data === 'discard'
           if (ok) closing.current = true
           resolve(ok)
         },
@@ -453,16 +536,32 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
       mediaOrder,
       autoLocation: autoLoc ? { position: autoLoc.position, place: autoLoc.place } : null,
       recap,
-    })
+    }, setProgress)
     if (!(result instanceof Promise)) return
     setSaving(true)
+    setProgress({ label: kind === 'edit' ? 'Wird gesichert' : 'Wird veröffentlicht', fraction: null })
     try {
       await result
-    } catch {
-      // Fehler meldet die Eltern-Seite; Eingaben bleiben im offenen Dialog
+      // gespeichert: Schliessen erlauben, auch wenn «saving» im Zustand noch gesetzt ist
+      closing.current = true
+      // aus einem Entwurf gepostet: Entwurf löschen (nicht abwarten – der Dialog schliesst sofort)
+      if (draftId) void deleteDraft(draftId).then(() => onDraftsChanged?.(), () => undefined)
+    } catch (e) {
+      // Eingaben bleiben im offenen Dialog; beim neuen Beitrag den Entwurf anbieten (schlechtes Netz)
       submitted.current = false
+      if (canSaveDraft) {
+        void presentAlert({
+          header: 'Nicht veröffentlicht',
+          message: `${friendlyError(e)} Sichere den Beitrag als Entwurf auf diesem Gerät und poste ihn später.`,
+          buttons: [
+            { text: 'Weiter bearbeiten', role: 'cancel' },
+            { text: draftId ? 'Entwurf aktualisieren' : 'Als Entwurf sichern', handler: () => void saveAndClose() },
+          ],
+        })
+      }
     } finally {
       setSaving(false)
+      setProgress(null)
     }
   }
 
@@ -487,9 +586,28 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
               {saving ? <IonSpinner name="crescent" /> : kind === 'edit' ? 'Sichern' : 'Posten'}
             </IonButton>
           </IonButtons>
+          {saving && (
+            <IonProgressBar
+              type={progress?.fraction == null ? 'indeterminate' : 'determinate'}
+              value={progress?.fraction ?? 0}
+              aria-label="Fortschritt"
+            />
+          )}
         </IonToolbar>
       </IonHeader>
       <IonContent color="light">
+        {saving && progress && (
+          <div className="compose__progress" role="status" aria-live="polite">
+            <strong>{progress.label} …</strong>
+            {progress.fraction != null && <span className="compose__percent">{Math.round(progress.fraction * 100)} %</span>}
+            {progress.detail && <span className="compose__detail">{progress.detail}</span>}
+          </div>
+        )}
+        {draftId && !saving && (
+          <IonNote className="compose__note compose__draft-note">
+            <IonIcon icon={documentTextOutline} aria-hidden="true" /> Entwurf – nach dem Posten wird er gelöscht.
+          </IonNote>
+        )}
         <IonList inset>
           <IonItem>
             <IonInput
@@ -621,6 +739,19 @@ const ComposeModal = ({ kind, tripId, initial, onCancel, onSubmit }: Props) => {
           </IonList>
         )}
         {(kind === 'post' || kind === 'edit') && <LinksEditor links={links} onChange={setLinks} />}
+        {canSaveDraft && dirty && (
+          <>
+            <IonList inset>
+              <IonItem button detail={false} disabled={saving} onClick={() => void saveAndClose()}>
+                <IonIcon slot="start" icon={documentTextOutline} color="primary" />
+                <IonLabel color="primary">{draftId ? 'Entwurf aktualisieren' : 'Als Entwurf sichern'}</IonLabel>
+              </IonItem>
+            </IonList>
+            <IonNote className="compose__note">
+              Schlechtes Netz? Der Entwurf bleibt mit allen Fotos auf diesem Gerät, bis du ihn postest.
+            </IonNote>
+          </>
+        )}
       </IonContent>
     </IonModal>
   )

@@ -124,6 +124,8 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-086 | In der Nähe entdecken        | Als Reisende:r möchte ich über den Kompass oben links Tipps rund um meinen Standort (GPS, sonst letzter Ort der Reise) sehen – Links anderer Reisender, Wikipedia-Artikel und Orte aus OpenStreetMap –, damit ich unterwegs Neues entdecke. Umkreis 5/10/25/50 km. | Medium | Implemented |
 | FR-087 | Links als Tipps teilen       | Als Reisende:r möchte ich, dass Links meiner Beiträge anonym als Tipps für andere erscheinen (nur Link ohne Tracking-Parameter, Seitentitel, Ort auf ~1 km gerundet, frühestens 24 h später, nur Follower-Beiträge), und das pro Reise ausschalten können. Standard: an. | Medium | Implemented |
 | FR-085 | Erinnerung einstellen        | Als Reisende:r möchte ich die Erinnerung pro Reise auf 2, 3, 5 oder 7 Tage stellen oder ausschalten, damit sie zu meinem Reiserhythmus passt. | Medium | Implemented |
+| FR-088 | Fortschritt beim Posten      | Als Reisende:r möchte ich beim Posten und Sichern sehen, welches Foto gerade hochlädt, wie viel schon übertragen ist und wie schnell (KB/s), damit ich bei schlechtem Netz weiss, woran ich bin. | High | Implemented |
+| FR-089 | Entwürfe auf dem Gerät       | Als Reisende:r möchte ich Beiträge mit allen Fotos als Entwurf auf meinem Gerät sichern (mehrere pro Reise), später weiterschreiben und posten – auch automatisch angeboten, wenn das Posten am Netz scheitert. | High | Implemented |
 
 ### Zugangsschutz (Konzept: [konzept-zugangsschutz.md](konzept-zugangsschutz.md))
 
