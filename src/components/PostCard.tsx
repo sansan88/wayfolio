@@ -50,8 +50,26 @@ export const MediaBlocks = ({ post, route = false, other = false }: { post: Feed
 )
 
 /** Fotos zum Durchwischen (wie bei Instagram) mit Zähler. */
+/** Rahmen des Karussells: so hoch wie 4:5, so flach wie 16:9 – dazwischen das Format des ersten Fotos. */
+const FRAME_MIN = 4 / 5
+const FRAME_MAX = 16 / 9
+
+/**
+ * Fotos zum Durchwischen. Der Rahmen nimmt das Seitenverhältnis des ersten Fotos an (wie bei Instagram).
+ * Passt ein Foto ungefähr dazu, füllt es den Rahmen; weicht es stärker ab (z. B. Querformat in einem
+ * Hochformat-Karussell), wird es vollständig gezeigt – Querformate also immer in der ganzen Breite.
+ */
 export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
   const [index, setIndex] = useState(0)
+  // Seitenverhältnis (Breite/Höhe) je Foto, sobald es geladen ist
+  const [ratios, setRatios] = useState<Record<number, number>>({})
+  const first = ratios[photos[0]?.position]
+  const frame = first ? Math.min(Math.max(first, FRAME_MIN), FRAME_MAX) : 1
+  const fit = (position: number) => {
+    const r = ratios[position]
+    // bis 10 % Abweichung leicht zuschneiden, sonst ganz zeigen
+    return r && Math.abs(r / frame - 1) > 0.1 ? 'contain' : 'cover'
+  }
   if (photos.length === 1)
     return <img className="post__media post__photo" src={photos[0].mediaUrl!} alt="" loading="lazy" decoding="async" />
   return (
@@ -64,9 +82,19 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
         }}
       >
         {photos.map((p) => (
-          // Rahmen mit festem Seitenverhältnis, das Foto füllt ihn zugeschnitten – nie gestreckt (auch in Safari)
-          <div key={p.position} className="carousel__slide">
-            <img src={p.mediaUrl!} alt="" loading="lazy" decoding="async" />
+          // Rahmen mit festem Seitenverhältnis; das Foto liegt darin – nie gestreckt (auch in Safari)
+          <div key={p.position} className="carousel__slide" style={{ aspectRatio: String(frame) }}>
+            <img
+              src={p.mediaUrl!}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className={`carousel__img--${fit(p.position)}`}
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget
+                if (w && h) setRatios((cur) => (cur[p.position] ? cur : { ...cur, [p.position]: w / h }))
+              }}
+            />
           </div>
         ))}
       </div>

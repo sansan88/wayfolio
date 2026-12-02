@@ -337,6 +337,15 @@
   object-fit: cover;
 }
 
+/* weicht ein Foto stark vom Rahmen ab: ganz zeigen, der Rest bleibt ruhig hinterlegt */
+.carousel__slide img.carousel__img--contain {
+  object-fit: contain;
+}
+
+.carousel__slide:has(.carousel__img--contain) {
+  background: rgba(var(--ion-text-color-rgb, 0, 0, 0), 0.07);
+}
+
 .carousel__count {
   position: absolute;
   top: 10px;
