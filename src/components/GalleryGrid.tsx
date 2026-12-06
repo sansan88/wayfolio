@@ -29,7 +29,7 @@ const GalleryGrid = ({ days, onDelete }: Props) => {
               <button key={item.id} type="button" className="gallery__thumb" onClick={() => setIndex(all.indexOf(item))}>
                 {item.kind === 'video' ? (
                   <>
-                    <video src={item.url} preload="metadata" muted playsInline />
+                    <video src={`${item.url}#t=0.1`} preload="metadata" muted playsInline />
                     <IonIcon icon={playCircle} className="gallery__play" />
                   </>
                 ) : (
