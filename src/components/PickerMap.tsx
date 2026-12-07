@@ -1,13 +1,13 @@
 import { Map as MlMap } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 
-import { MAP_STYLE } from '../lib/map'
+import { MAP_PIXEL_RATIO, MAP_STYLE } from '../lib/map'
 
 interface Props {
   center: { lat: number; lon: number }
   zoom: number
   /** byUser: vom Menschen verschoben (nicht durch flyTo) */
-  onMove: (center: { lat: number; lon: number }, byUser: boolean) => void
+  onMove: (center: { lat: number; lon: number }, byUser: boolean, zoom: number) => void
   /** Wechselt bei jeder Suche/GPS-Abfrage, damit die Karte dorthin fliegt */
   flyTo?: { lat: number; lon: number; key: number }
 }
@@ -30,10 +30,10 @@ const PickerMap = ({ center, zoom, onMove, flyTo }: Props) => {
 
   useEffect(() => {
     if (!host.current) return
-    const m = new MlMap({ container: host.current, style: MAP_STYLE, center: [center.lon, center.lat], zoom })
+    const m = new MlMap({ container: host.current, style: MAP_STYLE, center: [center.lon, center.lat], zoom, pixelRatio: MAP_PIXEL_RATIO })
     m.on('moveend', (e) => {
       const c = m.getCenter()
-      onMove({ lat: c.lat, lon: c.lng }, !!(e as { originalEvent?: Event }).originalEvent)
+      onMove({ lat: c.lat, lon: c.lng }, !!(e as { originalEvent?: Event }).originalEvent, m.getZoom())
     })
     map.current = m
     const t = setTimeout(() => m.resize(), 350)

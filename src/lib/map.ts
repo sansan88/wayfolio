@@ -9,6 +9,12 @@ import type { RoutePoint } from './route'
 
 /** Kostenlose OpenStreetMap-Vektorkarte ohne API-Key (https://openfreemap.org). */
 export const MAP_STYLE = 'https://tiles.openfreemap.org/styles/liberty'
+
+/**
+ * Pixeldichte der Kartenleinwand: höchstens 2. Ein iPhone hat 3 – das kostet 2,25-mal so viel Grafikspeicher
+ * ohne sichtbaren Gewinn und brachte iOS zusammen mit dem Feed dazu, die Seite neu zu laden.
+ */
+export const MAP_PIXEL_RATIO = Math.min(typeof window === 'undefined' ? 1 : window.devicePixelRatio || 1, 2)
 export const ATTRIBUTION = '© OpenStreetMap · OpenFreeMap'
 
 export type { RoutePoint } from './route'

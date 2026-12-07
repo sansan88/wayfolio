@@ -32,6 +32,37 @@ interface Props {
   onPlace?: (post: FeedPost) => void
 }
 
+/**
+ * Video mit Hinweis, falls das Gerät das Format nicht abspielen kann (iPhone-Videos sind oft HEVC,
+ * das viele Android- und Windows-Browser nicht kennen) – statt einer stummen schwarzen Fläche.
+ */
+const VideoBlock = ({ src }: { src: string }) => {
+  const [failed, setFailed] = useState(false)
+  if (failed)
+    return (
+      <p className="post__video-error">
+        Dieses Video lässt sich auf diesem Gerät nicht abspielen – vermutlich das iPhone-Format HEVC. Auf iPhone, iPad
+        und Mac klappt es.
+      </p>
+    )
+  return (
+    <video
+      className="post__media"
+      src={`${src}#t=0.1`}
+      controls
+      controlsList="nodownload"
+      disablePictureInPicture
+      playsInline
+      preload="metadata"
+      onError={(e) => {
+        // nur echte Format-/Dekodierfehler, nicht abgebrochene Ladevorgänge
+        const code = e.currentTarget.error?.code
+        if (code === MediaError.MEDIA_ERR_SRC_NOT_SUPPORTED || code === MediaError.MEDIA_ERR_DECODE) setFailed(true)
+      }}
+    />
+  )
+}
+
 /** Ein Beitrag im Feed – für Reisende und Follower. */
 export const MediaBlocks = ({ post, route = false, other = false }: { post: FeedPost; route?: boolean; other?: boolean }) => (
   <>
@@ -41,7 +72,7 @@ export const MediaBlocks = ({ post, route = false, other = false }: { post: Feed
         if (b.kind === 'photo' && b.mediaUrl)
           return <img key={b.position} className={route ? 'post__media post__route' : 'post__media'} src={b.mediaUrl} alt={route ? 'Routenkarte' : ''} loading="lazy" decoding="async" />
         if (b.kind === 'video' && b.mediaUrl)
-          return <video key={b.position} className="post__media" src={`${b.mediaUrl}#t=0.1`} controls controlsList="nodownload" disablePictureInPicture playsInline preload="metadata" />
+          return <VideoBlock key={b.position} src={b.mediaUrl} />
         if (b.kind === 'audio' && b.mediaUrl)
           return <audio key={b.position} className="post__audio" src={b.mediaUrl} controls preload="metadata" />
         return null

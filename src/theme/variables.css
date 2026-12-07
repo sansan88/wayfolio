@@ -131,6 +131,13 @@ ion-title.title-large .toolbar-title {
   gap: 6px;
 }
 
+.picker__typing {
+  display: block;
+  padding: 20px 16px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
 .picker-map__hint {
   padding: 4px 10px;
   border-radius: 999px;
