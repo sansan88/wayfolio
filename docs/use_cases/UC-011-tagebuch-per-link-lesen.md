@@ -19,9 +19,9 @@
 1. Follower öffnet den Link im Browser.
 2. System prüft den Link und zeigt das Tagebuch mit den Beiträgen, neueste zuerst.
 3. Follower scrollt durch die Beiträge, sieht Fotos, Texte, Orte und Links.
-4. Follower öffnet die Karte über den Knopf oben rechts.
-5. System zeigt die Route mit allen Orten.
-6. Follower tippt auf einen Ort und springt mit «‹ Tagebuch» zurück zum Tagebuch.
+4. Follower tippt in einem Beitrag auf den Ort.
+5. System öffnet die Karte mit der Route genau an diesem Ort.
+6. Follower springt mit «‹ Tagebuch» zurück zum Tagebuch.
 
 ## Alternative Flows
 
@@ -39,16 +39,16 @@
 
 1. System zeigt einen Hinweis, dass der Link nicht mehr gilt, ohne Reisedaten preiszugeben.
 
-### A3: Ort aus einem Beitrag öffnen
+### A3: Karte direkt öffnen
 
-**Trigger:** Follower tippt in einem Beitrag auf den Ort (Schritt 3)
+**Trigger:** Der Link endet auf `#route` (Schritt 1)
 **Flow:**
 
-1. System öffnet die Karte genau an diesem Ort.
+1. System zeigt gleich die Karte; ein eigenes Karten-Symbol in der Kopfzeile gibt es nicht (dort steht nur die Glocke).
 
 ### A4: Updates per E-Mail
 
-**Trigger:** Follower tippt unten auf «Updates per E-Mail»
+**Trigger:** Follower tippt oben rechts auf die Glocke oder unten auf «Updates per E-Mail erhalten»
 **Flow:**
 
 1. Siehe [UC-013](UC-013-newsletter-abonnieren.md).

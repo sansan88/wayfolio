@@ -32,7 +32,7 @@ Live: **https://littlefootnotes.app**
 
 **Für Familie und Freunde (ohne Konto)**
 
-- Ein Link `/t/<token>` öffnet das Tagebuch; die Route kommt über den Karten-Knopf oben rechts, zurück geht es mit «‹ Tagebuch» (keine separate Fotogalerie); ein Beitrags-Link `/p/<token>` zeigt nur diesen einen Beitrag.
+- Ein Link `/t/<token>` öffnet das Tagebuch; die Karte öffnet sich mit einem Tipp auf den Ort eines Beitrags (oben rechts steht nur noch die Glocke für den Newsletter), zurück geht es mit «‹ Tagebuch» (keine separate Fotogalerie); ein Beitrags-Link `/p/<token>` zeigt nur diesen einen Beitrag.
 - Tipp auf einen Ort springt auf der Karte genau dorthin.
 - Kein Download-Knopf für Fotos.
 - **Fortschritt und Entwürfe:** Beim Posten zeigt der Dialog, welches Foto hochlädt, wie viel schon übertragen ist und wie schnell. Bei schlechtem Netz lässt sich ein Beitrag mit allen Fotos als Entwurf auf dem Gerät sichern (IndexedDB, mehrere pro Reise) – auch automatisch angeboten, wenn das Posten scheitert. Im Feed: «N Entwürfe auf diesem Gerät».

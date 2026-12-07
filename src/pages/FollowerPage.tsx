@@ -17,7 +17,7 @@ import {
   IonToolbar,
   useIonToast,
 } from '@ionic/react'
-import { chevronBack, mapOutline, notifications, notificationsOutline } from 'ionicons/icons'
+import { chevronBack, notifications, notificationsOutline } from 'ionicons/icons'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import CamperRefresher from '../components/CamperRefresher'
@@ -194,15 +194,13 @@ const FollowerPage = ({ token }: { token: string }) => {
           <IonTitle>{tab === 'karte' ? 'Route' : data.trip.title}</IonTitle>
           {tab === 'feed' && (
             <IonButtons slot="end">
-              {/* Glocke: Updates per E-Mail abonnieren (ausgefüllt, wenn schon abonniert) */}
+              {/* Glocke: Updates per E-Mail abonnieren (ausgefüllt, wenn schon abonniert). Die Karte öffnet sich über
+                  den Ort an einem Beitrag – darum hier kein eigenes Karten-Symbol. */}
               <IonButton
                 onClick={() => setNewsletterOpen(true)}
                 aria-label={subscribed ? 'Updates per E-Mail – abonniert' : 'Updates per E-Mail abonnieren'}
               >
                 <IonIcon slot="icon-only" icon={subscribed ? notifications : notificationsOutline} />
-              </IonButton>
-              <IonButton onClick={() => setTab('karte')} aria-label="Route auf der Karte">
-                <IonIcon slot="icon-only" icon={mapOutline} />
               </IonButton>
             </IonButtons>
           )}
