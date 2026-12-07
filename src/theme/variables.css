@@ -276,3 +276,23 @@ ion-fab-button {
 .compose__error {
   color: var(--ion-color-danger);
 }
+
+/* Profilfoto in «Dein Profil» */
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+}
+
+.profile-avatar img {
+  object-fit: cover;
+}
+
+.profile-avatar__initial {
+  color: var(--ion-color-primary);
+  font-size: 1.3rem;
+  font-weight: 700;
+}

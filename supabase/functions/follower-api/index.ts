@@ -97,6 +97,7 @@ const feed = async (link: Link, device: unknown, onlyPost?: string) => {
       .from('posts')
       .select(
         `id, kind, title, published_at, story_expires_at, replies_enabled,
+         author:profiles(display_name, avatar_path),
          checkin:checkins(id, place_name),
          post_blocks!post_blocks_post_id_fkey(position, kind, text_content, url, media(storage_path, variants)),
          reactions(emoji, follower_id),
@@ -129,6 +130,13 @@ const feed = async (link: Link, device: unknown, onlyPost?: string) => {
     const { data: signed } = await supabase.storage.from('media').createSignedUrls(paths, 3600)
     signed?.forEach((s) => s.path && s.signedUrl && urls.set(s.path, s.signedUrl))
   }
+  // Profilfotos der Personen, die geschrieben haben (privater Bucket «avatars»)
+  const avatarPaths = [...new Set(rows.map((p) => p.author?.avatar_path).filter(Boolean))] as string[]
+  const avatars = new Map<string, string>()
+  if (avatarPaths.length) {
+    const { data: signed } = await supabase.storage.from('avatars').createSignedUrls(avatarPaths, 3600)
+    signed?.forEach((s) => s.path && s.signedUrl && avatars.set(s.path, s.signedUrl))
+  }
   const me = follower?.id ?? null
 
   const out = rows.map((p) => {
@@ -145,6 +153,9 @@ const feed = async (link: Link, device: unknown, onlyPost?: string) => {
       // Verknüpfung zum Routenpunkt (Karte) ebenfalls erst nach der Verzögerung
       checkin_id: Date.parse(p.published_at) <= cutoff ? (p.checkin?.id ?? null) : null,
       replies_enabled: p.replies_enabled,
+      // wer geschrieben hat: Name und Profilfoto (Vorname reicht, keine E-Mail)
+      author_name: p.author?.display_name ?? null,
+      author_avatar: p.author?.avatar_path ? (avatars.get(p.author.avatar_path) ?? null) : null,
       blocks: [...p.post_blocks]
         .sort((a, b) => a.position - b.position)
         .map((b) => ({

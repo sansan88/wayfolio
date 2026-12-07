@@ -18,6 +18,7 @@ export const formatTime = (iso: string) =>
 
 interface Props {
   post: FeedPost
+  /** Ansicht (Reisende oder Follower); beide zeigen inzwischen, wer geschrieben hat */
   mode: 'owner' | 'follower'
   onReact?: (postId: string, emoji: string) => void
   onReply?: (postId: string, body: string, isPrivate: boolean) => Promise<void>
@@ -149,7 +150,7 @@ export const dayNumber = (iso: string, start: string | null | undefined) => {
   return n >= 1 ? n : null
 }
 
-const PostCard = ({ post, mode, onMenu, onShare, day, onPlace }: Props) => {
+const PostCard = ({ post, onMenu, onShare, day, onPlace }: Props) => {
   const texts = post.blocks.filter((b) => b.kind === 'text' && b.text)
   const links = post.blocks.filter((b) => b.kind === 'link' && b.url)
   // Bilder oben: Fotos, danach das Routenbild (bei Orten ohne Fotos ist es das einzige Bild)
@@ -208,9 +209,20 @@ const PostCard = ({ post, mode, onMenu, onShare, day, onPlace }: Props) => {
             </span>
           ))}
         <div className="post__meta">
-          {[day ? `Tag ${day}` : null, formatTime(post.published_at), mode === 'owner' ? post.author_name : null]
-            .filter(Boolean)
-            .join(' · ')}
+          {post.author_name && (
+            // wer geschrieben hat: Profilfoto (oder Anfangsbuchstabe) und Name – auch für Follower
+            <span className="post__author-chip">
+              {post.author_avatar ? (
+                <img className="post__avatar" src={post.author_avatar} alt="" loading="lazy" decoding="async" />
+              ) : (
+                <span className="post__avatar post__avatar--initial" aria-hidden="true">
+                  {post.author_name.trim().charAt(0).toUpperCase()}
+                </span>
+              )}
+              {post.author_name}
+            </span>
+          )}
+          <span>{[day ? `Tag ${day}` : null, formatTime(post.published_at)].filter(Boolean).join(' · ')}</span>
         </div>
       </IonCardHeader>
 

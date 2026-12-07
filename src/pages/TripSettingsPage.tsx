@@ -1,5 +1,8 @@
 import {
+  IonActionSheet,
+  IonAvatar,
   IonBadge,
+  IonButton,
   IonContent,
   IonIcon,
   IonInput,
@@ -9,13 +12,14 @@ import {
   IonListHeader,
   IonNote,
   IonPage,
+  IonSpinner,
   IonToggle,
   useIonAlert,
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react'
 import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline } from 'ionicons/icons'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 import { LargeTitle, PageHeader } from '../components/PageHeader'
 import TripEditorModal from '../components/TripEditorModal'
@@ -24,7 +28,7 @@ import { useAuth } from '../lib/auth'
 import { geoDeniedHelp, useGeoPermission } from '../lib/geoPermission'
 import { installHelp, useInstall } from '../lib/pwa'
 import { APP_BUILD, usePwaUpdate } from '../lib/pwaUpdate'
-import { loadOwnName, saveOwnName } from '../lib/members'
+import { loadOwnAvatar, loadOwnName, removeOwnAvatar, saveOwnAvatar, saveOwnName } from '../lib/members'
 import { useTrip, type Trip } from '../lib/trip'
 
 const formatRange = (t: Trip) => {
@@ -43,6 +47,10 @@ const TripSettingsPage = () => {
   const [presentAlert] = useIonAlert()
   const [editing, setEditing] = useState<Trip | null>(null)
   const [myName, setMyName] = useState('')
+  const [myAvatar, setMyAvatar] = useState<string | null>(null)
+  const [avatarBusy, setAvatarBusy] = useState(false)
+  const [avatarMenu, setAvatarMenu] = useState(false)
+  const avatarInput = useRef<HTMLInputElement>(null)
   const geo = useGeoPermission()
   const app = useInstall()
   const update = usePwaUpdate()
@@ -53,7 +61,35 @@ const TripSettingsPage = () => {
 
   useIonViewWillEnter(() => {
     void loadOwnName(userId).then(setMyName)
+    void loadOwnAvatar(userId).then(setMyAvatar)
   }, [userId])
+
+  const pickAvatar = async (file: File | undefined) => {
+    if (!file) return
+    setAvatarBusy(true)
+    try {
+      setMyAvatar(await saveOwnAvatar(userId, file))
+      void toast('Profilfoto gespeichert')
+    } catch (e) {
+      void toast((e as Error).message, 'danger')
+    } finally {
+      setAvatarBusy(false)
+      if (avatarInput.current) avatarInput.current.value = ''
+    }
+  }
+
+  const dropAvatar = async () => {
+    setAvatarBusy(true)
+    try {
+      await removeOwnAvatar(userId)
+      setMyAvatar(null)
+      void toast('Profilfoto entfernt')
+    } catch (e) {
+      void toast((e as Error).message, 'danger')
+    } finally {
+      setAvatarBusy(false)
+    }
+  }
 
   const newTrip = () =>
     presentAlert({
@@ -109,6 +145,44 @@ const TripSettingsPage = () => {
           <IonListHeader>
             <IonLabel>Dein Profil</IonLabel>
           </IonListHeader>
+          {/* Profilfoto: erscheint an euren Beiträgen neben dem Namen – auch für Follower */}
+          <IonItem button detail={false} onClick={() => (myAvatar ? setAvatarMenu(true) : avatarInput.current?.click())}>
+            <IonAvatar slot="start" className="profile-avatar">
+              {avatarBusy ? (
+                <IonSpinner name="crescent" />
+              ) : myAvatar ? (
+                <img src={myAvatar} alt="Dein Profilfoto" />
+              ) : (
+                <span className="profile-avatar__initial" aria-hidden="true">
+                  {(myName.trim().charAt(0) || '?').toUpperCase()}
+                </span>
+              )}
+            </IonAvatar>
+            <IonLabel>
+              <h3>Profilfoto</h3>
+              <p>Erscheint an euren Beiträgen neben dem Namen – auch für Follower.</p>
+            </IonLabel>
+            <IonButton slot="end" fill="clear" disabled={avatarBusy}>
+              {myAvatar ? 'Ändern' : 'Wählen'}
+            </IonButton>
+          </IonItem>
+          <input
+            ref={avatarInput}
+            type="file"
+            accept="image/*"
+            hidden
+            onChange={(e) => void pickAvatar(e.target.files?.[0])}
+          />
+          <IonActionSheet
+            isOpen={avatarMenu}
+            header="Profilfoto"
+            onDidDismiss={() => setAvatarMenu(false)}
+            buttons={[
+              { text: 'Neues Foto wählen', handler: () => avatarInput.current?.click() },
+              { text: 'Foto entfernen', role: 'destructive', handler: () => void dropAvatar() },
+              { text: 'Abbrechen', role: 'cancel' },
+            ]}
+          />
           <IonItem>
             <IonInput
               autocapitalize="words"
