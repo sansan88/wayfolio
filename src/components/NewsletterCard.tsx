@@ -9,13 +9,27 @@ import { FREQUENCY_LABEL, mySubscriptions, requestSubscription, subscribeTrip, t
  * Newsletter für die Community: mit einem eigenen Konto (E-Mail-Adresse wird per Link bestätigt).
  * Angemeldete abonnieren direkt; die Einstellungen liegen unter «Meine Abos».
  */
-const NewsletterCard = ({ token, toast }: { token: string; toast: (m: string, c?: 'success' | 'danger' | 'medium') => void }) => {
+const NewsletterCard = ({
+  token,
+  toast,
+  onStatus,
+}: {
+  token: string
+  toast: (m: string, c?: 'success' | 'danger' | 'medium') => void
+  /** meldet, ob dieses Gerät die Reise abonniert hat (für die Glocke in der Kopfzeile) */
+  onStatus?: (subscribed: boolean) => void
+}) => {
   const [email, setEmail] = useState('')
   const [signedInAs, setSignedInAs] = useState<string | null>(null)
   const [frequency, setFrequency] = useState<Frequency>('weekly')
   const [mine, setMine] = useState<MySubscription | null>(null)
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    onStatus?.(!!mine && mine.status !== 'unsubscribed')
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [mine])
 
   useEffect(() => {
     const refresh = async () => {

@@ -17,7 +17,7 @@ import {
   IonToolbar,
   useIonToast,
 } from '@ionic/react'
-import { chevronBack, mapOutline } from 'ionicons/icons'
+import { chevronBack, mapOutline, notifications, notificationsOutline } from 'ionicons/icons'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import CamperRefresher from '../components/CamperRefresher'
@@ -46,6 +46,8 @@ const FollowerPage = ({ token }: { token: string }) => {
   const [data, setData] = useState<FollowerFeed | null>(null)
   const [error, setError] = useState<string | null>(null)
   // Standard ist das Tagebuch; die Route öffnet sich über den Karten-Knopf oben rechts
+  const [newsletterOpen, setNewsletterOpen] = useState(false)
+  const [subscribed, setSubscribed] = useState(false)
   const [tab, setTabState] = useState<'feed' | 'karte'>(() => (window.location.hash === '#route' ? 'karte' : 'feed'))
   const feedScroll = useRef(0)
   const [askName, setAskName] = useState(false)
@@ -192,6 +194,13 @@ const FollowerPage = ({ token }: { token: string }) => {
           <IonTitle>{tab === 'karte' ? 'Route' : data.trip.title}</IonTitle>
           {tab === 'feed' && (
             <IonButtons slot="end">
+              {/* Glocke: Updates per E-Mail abonnieren (ausgefüllt, wenn schon abonniert) */}
+              <IonButton
+                onClick={() => setNewsletterOpen(true)}
+                aria-label={subscribed ? 'Updates per E-Mail – abonniert' : 'Updates per E-Mail abonnieren'}
+              >
+                <IonIcon slot="icon-only" icon={subscribed ? notifications : notificationsOutline} />
+              </IonButton>
               <IonButton onClick={() => setTab('karte')} aria-label="Route auf der Karte">
                 <IonIcon slot="icon-only" icon={mapOutline} />
               </IonButton>
@@ -220,7 +229,12 @@ const FollowerPage = ({ token }: { token: string }) => {
             )}
             {data.posts.map(card)}
 
-            <NewsletterCard token={token} toast={toast} />
+            <p className="ion-text-center">
+              <IonButton fill="clear" size="small" onClick={() => setNewsletterOpen(true)}>
+                <IonIcon slot="start" icon={subscribed ? notifications : notificationsOutline} />
+                {subscribed ? 'Updates per E-Mail verwalten' : 'Updates per E-Mail erhalten'}
+              </IonButton>
+            </p>
             <p className="ion-text-center">
               <IonNote>
                 Mit Little Footnotes geteilt · privat per Link ·{' '}
@@ -233,6 +247,20 @@ const FollowerPage = ({ token }: { token: string }) => {
             </p>
           </>
         )}
+
+        {/* Newsletter als Blatt von unten; bleibt eingehängt, damit die Glocke den Abo-Stand kennt */}
+        <IonModal
+          isOpen={newsletterOpen}
+          onDidDismiss={() => setNewsletterOpen(false)}
+          breakpoints={[0, 0.75, 1]}
+          initialBreakpoint={0.75}
+          keepContentsMounted
+          className="newsletter-sheet"
+        >
+          <IonContent color="light">
+            <NewsletterCard token={token} toast={toast} onStatus={setSubscribed} />
+          </IonContent>
+        </IonModal>
 
         <IonModal isOpen={askName} presentingElement={namePresenter} onDidDismiss={() => setAskName(false)}>
           <IonHeader>
