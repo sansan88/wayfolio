@@ -47,8 +47,16 @@ export default defineConfig({
         clientsClaim: true,
         runtimeCaching: [
           {
-            // Fotos und Routenbilder (signierte URLs): Schlüssel ohne Token, damit sie offline wiedergefunden werden
-            urlPattern: ({ url }) => url.hostname.endsWith('.supabase.co') && url.pathname.startsWith('/storage/v1/object/sign/'),
+            // Fotos (signierte URLs): Schlüssel ohne Token, damit sie offline wiedergefunden werden.
+            // Videos und Audio NICHT: Safari lädt sie stückweise (Range-Anfragen, Antwort 206); eine ganze Antwort
+            // aus dem Cache – oder eine opake – spielt es nicht ab. Darum gehen sie direkt ans Netz.
+            urlPattern: ({ url, request }) =>
+              url.hostname.endsWith('.supabase.co') &&
+              url.pathname.startsWith('/storage/v1/object/sign/') &&
+              request.destination !== 'video' &&
+              request.destination !== 'audio' &&
+              !request.headers.has('range') &&
+              !/\.(mov|mp4|m4v|webm|m4a|mp3|aac|wav|ogg)$/i.test(url.pathname),
             handler: 'CacheFirst',
             options: {
               cacheName: 'wayfolio-media',
