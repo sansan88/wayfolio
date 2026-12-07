@@ -94,7 +94,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 
 | ID     | Title                 | User Story                                                                                                                                       | Priority | Status      |
 | ------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------- |
-| FR-060 | Newsletter abonnieren | Als Follower möchte ich über den Reise-Link mit meiner E-Mail und gewählter Häufigkeit (jeder Beitrag / wöchentlich) Updates abonnieren, damit ich nichts verpasse. | Medium | Implemented |
+| FR-060 | Newsletter abonnieren | Als Follower möchte ich über die Glocke in der Kopfzeile des Reise-Links mit meiner E-Mail und gewählter Häufigkeit (jeder Beitrag / wöchentlich) Updates abonnieren, damit ich nichts verpasse. | Medium | Implemented |
 | FR-061 | Abo bestätigen        | Als Abonnent:in möchte ich mein Abo über einen Bestätigungslink aktivieren, damit niemand fremde Adressen einträgt.                              | High     | Implemented |
 | FR-062 | Abos verwalten        | Als Abonnent:in möchte ich unter «Meine Abos» Häufigkeit ändern, pausieren und beenden, damit ich die Mails steuere.                           | Medium   | Implemented |
 | FR-063 | Abmelden ohne Login   | Als Abonnent:in möchte ich mich über einen Link in der Mail abmelden, ohne mich anzumelden, damit das Abmelden einen Klick dauert.             | High     | Implemented |
