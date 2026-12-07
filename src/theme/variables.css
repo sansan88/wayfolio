@@ -131,6 +131,13 @@ ion-title.title-large .toolbar-title {
   gap: 6px;
 }
 
+.picker__typing {
+  display: block;
+  padding: 20px 16px;
+  color: var(--ion-color-medium);
+  font-size: 0.9rem;
+}
+
 .picker-map__hint {
   padding: 4px 10px;
   border-radius: 999px;
@@ -268,4 +275,24 @@ ion-fab-button {
 
 .compose__error {
   color: var(--ion-color-danger);
+}
+
+/* Profilfoto in «Dein Profil» */
+.profile-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 52px;
+  background: rgba(var(--ion-color-primary-rgb), 0.14);
+}
+
+.profile-avatar img {
+  object-fit: cover;
+}
+
+.profile-avatar__initial {
+  color: var(--ion-color-primary);
+  font-size: 1.3rem;
+  font-weight: 700;
 }

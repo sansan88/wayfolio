@@ -541,3 +541,43 @@ ion-card.post {
   content-visibility: auto;
   contain-intrinsic-size: auto 560px;
 }
+
+/* Video, das dieses Gerät nicht abspielen kann */
+.post__video-error {
+  margin: 12px 16px 0;
+  padding: 12px 14px;
+  border: 1px dashed var(--ion-color-medium);
+  border-radius: 12px;
+  color: var(--ion-color-medium);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+/* Wer geschrieben hat: kleines Profilfoto und Name vor Tag und Zeit */
+.post__author-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-right: 4px;
+  color: var(--ion-text-color);
+  font-weight: 600;
+}
+
+.post__avatar {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 1.5px var(--ion-card-background, #fff), 0 0 0 2.5px rgba(var(--ion-color-primary-rgb), 0.5);
+}
+
+.post__avatar--initial {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(var(--ion-color-primary-rgb), 0.16);
+  color: var(--ion-color-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+}

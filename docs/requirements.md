@@ -30,6 +30,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-004 | Mitreisende einladen   | Als Reisende:r möchte ich Mitreisende per Einladungslink zur Reise hinzufügen, damit wir gemeinsam schreiben.                                | Medium   | Implemented |
 | FR-005 | Einladung annehmen     | Als Mitreisende:r möchte ich eine Einladung annehmen, damit ich in der Reise Beiträge erfassen kann.                                         | Medium   | Implemented |
 | FR-006 | Standortverzögerung    | Als Reisende:r möchte ich eine Verzögerung für den angezeigten Standort festlegen, damit Follower nicht in Echtzeit sehen, wo wir sind.     | Low      | Implemented |
+| FR-077 | Profilfoto              | Als Reisende:r möchte ich ein Profilfoto hochladen, ändern und entfernen, damit an meinen Beiträgen neben meinem Namen ein Gesicht steht – auch für die Follower – und die Reise persönlicher wirkt. | Medium | Implemented |
 
 ### Beiträge festhalten
 

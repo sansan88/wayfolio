@@ -1,7 +1,7 @@
 import { Map as MlMap, Marker, NavigationControl, type MapLayerMouseEvent } from 'maplibre-gl'
 import { useEffect, useRef } from 'react'
 
-import { addRoute, focusCurrent, MAP_STYLE } from '../lib/map'
+import { addRoute, focusCurrent, MAP_STYLE, MAP_PIXEL_RATIO } from '../lib/map'
 import type { RoutePoint } from '../lib/route'
 
 interface Props {
@@ -32,6 +32,7 @@ const RouteMap = ({ points, photos = {}, onSelect, focus, height = '100%' }: Pro
       style: MAP_STYLE,
       center: last ? [last.lon, last.lat] : [8.23, 46.8],
       zoom: last ? 9 : 3,
+      pixelRatio: MAP_PIXEL_RATIO,
     })
     mapRef.current = map
     map.addControl(new NavigationControl({ showCompass: false }), 'top-right')

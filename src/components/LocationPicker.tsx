@@ -48,6 +48,11 @@ const LocationPicker = ({ isOpen, initial, withTime = false, at = null, onClose,
   const [chosen, setChosen] = useState<SearchResult | null>(null)
   const [when, setWhen] = useState<Date | null>(at)
   const [choosingTime, setChoosingTime] = useState(false)
+  // Suchfeld aktiv (Tastatur offen): Karte abbauen. iOS verkleinert sonst beim Einblenden der Tastatur die Ansicht,
+  // die Karte baut ihre WebGL-Leinwand neu auf – zusammen mit Feed und Dialog lud iOS dabei die Seite neu.
+  const [typing, setTyping] = useState(false)
+  // Zoom merken, damit die Karte nach der Suche gleich weitermacht
+  const [zoom, setZoom] = useState<number | null>(null)
 
   useEffect(() => {
     if (isOpen) {
@@ -57,6 +62,8 @@ const LocationPicker = ({ isOpen, initial, withTime = false, at = null, onClose,
       setError(null)
       setChosen(null)
       setWhen(at)
+      setTyping(false)
+      setZoom(null)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpen, initial])
@@ -121,7 +128,14 @@ const LocationPicker = ({ isOpen, initial, withTime = false, at = null, onClose,
           </IonButtons>
         </IonToolbar>
         <IonToolbar>
-          <IonSearchbar placeholder="Ort suchen" value={query} debounce={0} onIonInput={(e) => setQuery(String(e.detail.value ?? ''))} />
+          <IonSearchbar
+            placeholder="Ort suchen"
+            value={query}
+            debounce={0}
+            onIonInput={(e) => setQuery(String(e.detail.value ?? ''))}
+            onIonFocus={() => setTyping(true)}
+            onIonBlur={() => setTyping(false)}
+          />
         </IonToolbar>
         {withTime && (
           <IonToolbar>
@@ -162,13 +176,22 @@ const LocationPicker = ({ isOpen, initial, withTime = false, at = null, onClose,
             ))}
           </IonList>
         ) : null}
-        <div style={{ display: results.length || searching ? 'none' : 'block', position: 'absolute', inset: 0 }}>
-          {isOpen && (
+        {typing && !results.length && !searching && (
+          <IonNote className="picker__typing">Ort eingeben – z. B. «Kerikeri» oder «Cape Reinga».</IonNote>
+        )}
+        <div style={{ display: results.length || searching || typing ? 'none' : 'block', position: 'absolute', inset: 0 }}>
+          {isOpen && !typing && !results.length && !searching && (
             <Suspense fallback={null}>
-              <PickerMap center={center} zoom={initial ? 12 : 5} onMove={(c, byUser) => {
+              <PickerMap
+                center={center}
+                zoom={zoom ?? (initial ? 12 : 5)}
+                onMove={(c, byUser, z) => {
                   setCenter(c)
+                  setZoom(z)
                   if (byUser) setChosen(null)
-                }} flyTo={flyTo} />
+                }}
+                flyTo={flyTo}
+              />
             </Suspense>
           )}
           <div className="picker-map__actions">

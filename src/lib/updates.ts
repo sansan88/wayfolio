@@ -4,6 +4,7 @@ import { readPhotoMeta } from './exif'
 import { cachedLoad } from './offline'
 import { distanceKm, isDistanceLine } from './geo'
 import { cleanLinks } from './links'
+import { signAvatars } from './members'
 import { loadRoute } from './route'
 import { reverseGeocode, toWkt, type Place, type Position } from './location'
 import { supabase } from './supabase'
@@ -601,6 +602,8 @@ export interface FeedPost {
   checkin_id?: string | null
   /** wer den Beitrag erfasst hat (nur in der Ansicht der Reisenden) */
   author_name?: string | null
+  /** Profilfoto der Person (signierte URL), falls vorhanden */
+  author_avatar?: string | null
   blocks: FeedBlock[]
   reactions: Record<string, number>
   my_reactions?: string[]
@@ -615,7 +618,7 @@ interface RawPost {
   title: string | null
   published_at: string
   story_expires_at: string | null
-  author: { display_name: string | null } | null
+  author: { display_name: string | null; avatar_path: string | null } | null
   checkin: { id: string; place_name: string | null } | null
   post_blocks: { id: string; position: number; kind: string; text_content: string | null; url: string | null; media: { storage_path: string; variants: { route?: boolean; thumb?: string } | null } | null }[]
   reactions: { emoji: string }[]
@@ -638,7 +641,7 @@ const fetchUpdates = async (tripId: string): Promise<FeedPost[]> => {
     .from('posts')
     .select(
       `id, kind, title, published_at, story_expires_at,
-       author:profiles(display_name),
+       author:profiles(display_name, avatar_path),
        checkin:checkins(id, place_name),
        post_blocks!post_blocks_post_id_fkey(id, position, kind, text_content, url, media(storage_path, variants)),
        reactions(emoji),
@@ -659,6 +662,8 @@ const fetchUpdates = async (tripId: string): Promise<FeedPost[]> => {
     const { data: signed } = await supabase.storage.from('media').createSignedUrls(paths, 3600)
     signed?.forEach((s) => s.path && s.signedUrl && urls.set(s.path, s.signedUrl))
   }
+  // Profilfotos der Personen, die geschrieben haben
+  const avatars = await signAvatars((data ?? []).map((p) => p.author?.avatar_path))
 
   return (data ?? []).map((p) => {
     const reactions: Record<string, number> = {}
@@ -672,6 +677,7 @@ const fetchUpdates = async (tripId: string): Promise<FeedPost[]> => {
       place_name: p.checkin?.place_name ?? null,
       checkin_id: p.checkin?.id ?? null,
       author_name: p.author?.display_name ?? null,
+      author_avatar: p.author?.avatar_path ? (avatars.get(p.author.avatar_path) ?? null) : null,
       blocks: [...p.post_blocks]
         .filter((b) => !(b.kind === 'text' && isDistanceLine(b.text_content)))
         .sort((a, b) => a.position - b.position)
