@@ -18,7 +18,7 @@ import {
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react'
-import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline } from 'ionicons/icons'
+import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline } from 'ionicons/icons'
 import { useRef, useState } from 'react'
 
 import { LargeTitle, PageHeader } from '../components/PageHeader'
@@ -27,6 +27,7 @@ import { useAiConsent } from '../lib/aiConsent'
 import { useAuth } from '../lib/auth'
 import { geoDeniedHelp, useGeoPermission } from '../lib/geoPermission'
 import { installHelp, useInstall } from '../lib/pwa'
+import { clearCrashLog, crashLog } from '../lib/crashWatch'
 import { APP_BUILD, usePwaUpdate } from '../lib/pwaUpdate'
 import { loadOwnAvatar, loadOwnName, removeOwnAvatar, saveOwnAvatar, saveOwnName } from '../lib/members'
 import { useTrip, type Trip } from '../lib/trip'
@@ -47,6 +48,7 @@ const TripSettingsPage = () => {
   const [presentAlert] = useIonAlert()
   const [editing, setEditing] = useState<Trip | null>(null)
   const [myName, setMyName] = useState('')
+  const [crashes, setCrashes] = useState(crashLog)
   const [myAvatar, setMyAvatar] = useState<string | null>(null)
   const [avatarBusy, setAvatarBusy] = useState(false)
   const [avatarMenu, setAvatarMenu] = useState(false)
@@ -61,6 +63,7 @@ const TripSettingsPage = () => {
 
   useIonViewWillEnter(() => {
     void loadOwnName(userId).then(setMyName)
+    setCrashes(crashLog())
     void loadOwnAvatar(userId).then(setMyAvatar)
   }, [userId])
 
@@ -297,6 +300,44 @@ const TripSettingsPage = () => {
             <IonIcon slot="start" icon={refreshOutline} color="primary" />
             <IonLabel>{update.needRefresh ? 'Jetzt aktualisieren' : checking ? 'Suche nach Updates …' : 'Nach Updates suchen'}</IonLabel>
             <IonNote slot="end">{APP_BUILD}</IonNote>
+          </IonItem>
+          {/* Diagnose: unerwartete Neustarts der Seite, nur auf diesem Gerät gespeichert */}
+          <IonItem
+            button={crashes.length > 0}
+            detail={false}
+            onClick={() =>
+              crashes.length > 0 &&
+              presentAlert({
+                header: 'Unerwartete Neustarts',
+                message: crashes
+                  .slice(0, 8)
+                  .map(
+                    (c) =>
+                      `${new Date(c.at).toLocaleString('de-CH', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${c.note} · ${c.cards} Karten, ${c.images} Bilder · ${c.build}`,
+                  )
+                  .join('\n'),
+                cssClass: 'crash-alert',
+                buttons: [
+                  {
+                    text: 'Kopieren',
+                    handler: () => void navigator.clipboard?.writeText(JSON.stringify(crashes, null, 1)).then(() => toast('Kopiert')),
+                  },
+                  {
+                    text: 'Zurücksetzen',
+                    role: 'destructive',
+                    handler: () => {
+                      clearCrashLog()
+                      setCrashes([])
+                    },
+                  },
+                  { text: 'Schliessen', role: 'cancel' },
+                ],
+              })
+            }
+          >
+            <IonIcon slot="start" icon={pulseOutline} color={crashes.length ? 'warning' : 'medium'} />
+            <IonLabel>Unerwartete Neustarts</IonLabel>
+            <IonNote slot="end">{crashes.length || 'keine'}</IonNote>
           </IonItem>
         </IonList>
 

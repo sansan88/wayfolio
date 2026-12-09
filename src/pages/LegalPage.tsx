@@ -6,7 +6,7 @@ import './LandingPage.css'
 import './LegalPage.css'
 
 const CONTACT = 'team@littlefootnotes.app'
-const STAND = '7. Dezember 2026'
+const STAND = '9. Dezember 2026'
 const home = import.meta.env.BASE_URL
 
 const Impressum = () => (
@@ -94,6 +94,13 @@ const Datenschutz = () => (
       </li>
       <li>Reaktionen und Antworten</li>
     </ul>
+    <h3>Diagnose auf dem Gerät</h3>
+    <p>
+      Damit wir Abstürze finden können, merkt sich die App nur auf eurem Gerät (im Speicher des Browsers), wenn die
+      Seite unerwartet neu gestartet wurde: Zeitpunkt, welcher Dialog offen war, die Zahl der aufgebauten Karten und
+      Bilder und die App-Version – keine Inhalte. Die Liste verlässt das Gerät nicht, ausser ihr kopiert sie unter
+      «Reisen» selbst und schickt sie uns; dort lässt sie sich auch löschen.
+    </p>
     <h3>Erinnerungen an die Reisenden</h3>
     <p>
       Kommt bei einer laufenden Reise einige Tage (Standard: 3) kein neuer Beitrag, schicken wir den Besitzer:innen der

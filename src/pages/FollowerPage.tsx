@@ -25,6 +25,7 @@ import PostCard, { dayNumber } from '../components/PostCard'
 import InstallHint from '../components/InstallHint'
 import NewsletterCard from '../components/NewsletterCard'
 import TimelineDots from '../components/TimelineDots'
+import { Windowed, WindowedList } from '../components/Windowed'
 import { useTimeline } from '../lib/useTimeline'
 import '../pages/FeedPage.css'
 import { followerApi, type FollowerFeed } from '../lib/follower'
@@ -148,8 +149,8 @@ const FollowerPage = ({ token }: { token: string }) => {
     )
 
   const start = data.trip.starts_on ?? data.posts.at(-1)?.published_at
-  const card = (post: FeedPost) => (
-    <div key={post.id} data-post-id={post.id}>
+  const card = (post: FeedPost, i: number) => (
+    <Windowed key={post.id} id={post.id} eager={i < 3}>
     <PostCard
       post={post}
       onPlace={(p) => {
@@ -168,7 +169,7 @@ const FollowerPage = ({ token }: { token: string }) => {
         })
       }
     />
-    </div>
+    </Windowed>
   )
 
   // pro Ort das neueste Foto als Marker (ohne Routenbilder)
@@ -225,7 +226,7 @@ const FollowerPage = ({ token }: { token: string }) => {
                 <IonCardContent>Noch keine Beiträge. Schau bald wieder vorbei!</IonCardContent>
               </IonCard>
             )}
-            {data.posts.map(card)}
+            <WindowedList suspended={newsletterOpen || askName}>{data.posts.map(card)}</WindowedList>
 
             <p className="ion-text-center">
               <IonButton fill="clear" size="small" onClick={() => setNewsletterOpen(true)}>

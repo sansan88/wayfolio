@@ -296,3 +296,21 @@ ion-fab-button {
   font-size: 1.3rem;
   font-weight: 700;
 }
+
+/* Diagnose-Liste der unerwarteten Neustarts: Zeilenumbrüche erhalten */
+.crash-alert .alert-message {
+  white-space: pre-line;
+  text-align: left;
+  font-size: 0.8rem;
+}
+
+/* Fenster über den Feed (Windowed.tsx): Der Rahmen schliesst die Aussenabstände der Karte ein, damit der
+   Platzhalter exakt gleich hoch ist wie die Karte und beim Ab- und Aufbauen nichts verrutscht. */
+.windowed {
+  display: flow-root;
+}
+
+.windowed > ion-card {
+  margin-top: 12px;
+  margin-bottom: 12px;
+}

@@ -36,6 +36,7 @@ import NearbyModal from '../components/NearbyModal'
 import PostCard, { dayNumber } from '../components/PostCard'
 import ShareImageModal from '../components/ShareImageModal'
 import TimelineDots from '../components/TimelineDots'
+import { Windowed, WindowedList } from '../components/Windowed'
 import { useAuth } from '../lib/auth'
 import { useLocation, useNavigate } from 'react-router-dom'
 
@@ -247,8 +248,8 @@ const FeedPage = () => {
 
   // Reisetag ab Reisebeginn, sonst ab dem ältesten Update
   const tripStart = trip?.starts_on ?? posts.at(-1)?.published_at ?? null
-  const card = (post: FeedPost) => (
-    <div key={post.id} data-post-id={post.id}>
+  const card = (post: FeedPost, i: number) => (
+    <Windowed key={post.id} id={post.id} eager={i < 3}>
     <PostCard
       post={post}
       day={dayNumber(post.published_at, tripStart)}
@@ -259,7 +260,7 @@ const FeedPage = () => {
       onShare={openShareMenu}
       onPlace={(p) => router.push(`/karte?ort=${p.checkin_id}`, 'forward', 'replace')}
     />
-    </div>
+    </Windowed>
   )
 
   return (
@@ -326,7 +327,8 @@ const FeedPage = () => {
           </IonList>
         )}
 
-        {posts.map(card)}
+        {/* Solange ein Dialog offen ist (Tastatur!), den Feed dahinter ganz abbauen: spart Speicher, wenn er knapp wird */}
+        <WindowedList suspended={writing || !!editing || !!imagePost || exploring}>{posts.map(card)}</WindowedList>
 
         <ComposeModal
           kind={editing ? 'edit' : null}
