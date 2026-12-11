@@ -45,6 +45,10 @@ export const useTimeline = (ids: string[]) => {
     const scroller = await content.getScrollElement()
     const y = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8
     await content.scrollToPoint(0, Math.max(0, y), 450)
+    // Karten ausserhalb des Fensters sind Platzhalter mit geschätzter Höhe: nach dem Aufbau einmal nachjustieren
+    await new Promise((r) => setTimeout(r, 250))
+    const y2 = el.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop - 8
+    if (Math.abs(y2 - scroller.scrollTop) > 4) await content.scrollToPoint(0, Math.max(0, y2), 0)
     setTimeout(() => (jumping.current = false), 80)
   }, [])
 

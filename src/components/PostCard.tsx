@@ -91,10 +91,37 @@ const FRAME_MAX = 16 / 9
  * Passt ein Foto ungefähr dazu, füllt es den Rahmen; weicht es stärker ab (z. B. Querformat in einem
  * Hochformat-Karussell), wird es vollständig gezeigt – Querformate also immer in der ganzen Breite.
  */
+/**
+ * Bekannte Seitenverhältnisse (Breite/Höhe) je Foto, über das Ab- und Aufbauen der Karten hinweg (Windowed):
+ * So hat eine wieder aufgebaute Karte sofort ihre richtige Höhe und der Feed springt nicht.
+ * Schlüssel ist der Pfad ohne das wechselnde Token der signierten URL.
+ */
+const knownRatios = new Map<string, number>()
+const ratioKey = (url: string) => {
+  try {
+    return new URL(url, window.location.href).pathname
+  } catch {
+    return url
+  }
+}
+
 export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
   const [index, setIndex] = useState(0)
   // Seitenverhältnis (Breite/Höhe) je Foto, sobald es geladen ist
-  const [ratios, setRatios] = useState<Record<number, number>>({})
+  const [ratios, setRatios] = useState<Record<number, number>>(() => {
+    const known: Record<number, number> = {}
+    for (const p of photos) {
+      const r = p.mediaUrl ? knownRatios.get(ratioKey(p.mediaUrl)) : undefined
+      if (r) known[p.position] = r
+    }
+    return known
+  })
+  const remember = (p: FeedPost['blocks'][number], img: HTMLImageElement) => {
+    const { naturalWidth: w, naturalHeight: h } = img
+    if (!w || !h) return
+    if (p.mediaUrl) knownRatios.set(ratioKey(p.mediaUrl), w / h)
+    setRatios((cur) => (cur[p.position] ? cur : { ...cur, [p.position]: w / h }))
+  }
   const first = ratios[photos[0]?.position]
   const frame = first ? Math.min(Math.max(first, FRAME_MIN), FRAME_MAX) : 1
   const fit = (position: number) => {
@@ -103,7 +130,18 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
     return r && Math.abs(r / frame - 1) > 0.1 ? 'contain' : 'cover'
   }
   if (photos.length === 1)
-    return <img className="post__media post__photo" src={photos[0].mediaUrl!} alt="" loading="lazy" decoding="async" />
+    return (
+      <img
+        className="post__media post__photo"
+        src={photos[0].mediaUrl!}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        // bekanntes Format gleich reservieren, damit beim Laden nichts springt
+        style={ratios[photos[0].position] ? { aspectRatio: String(ratios[photos[0].position]) } : undefined}
+        onLoad={(e) => remember(photos[0], e.currentTarget)}
+      />
+    )
   return (
     <div className="carousel">
       <div
@@ -113,20 +151,21 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
           setIndex(Math.round(el.scrollLeft / el.clientWidth))
         }}
       >
-        {photos.map((p) => (
-          // Rahmen mit festem Seitenverhältnis; das Foto liegt darin – nie gestreckt (auch in Safari)
+        {photos.map((p, i) => (
+          // Rahmen mit festem Seitenverhältnis; das Foto liegt darin – nie gestreckt (auch in Safari).
+          // Nur die aktuelle Folie und ihre Nachbarn tragen ein Bild: ein Beitrag mit 7 Fotos hält so 2–3 statt 7
+          // grosse Bilder im Speicher.
           <div key={p.position} className="carousel__slide" style={{ aspectRatio: String(frame) }}>
+            {Math.abs(i - index) <= 1 && (
             <img
               src={p.mediaUrl!}
               alt=""
               loading="lazy"
               decoding="async"
               className={`carousel__img--${fit(p.position)}`}
-              onLoad={(e) => {
-                const { naturalWidth: w, naturalHeight: h } = e.currentTarget
-                if (w && h) setRatios((cur) => (cur[p.position] ? cur : { ...cur, [p.position]: w / h }))
-              }}
+              onLoad={(e) => remember(p, e.currentTarget)}
             />
+            )}
           </div>
         ))}
       </div>

@@ -17,7 +17,7 @@ import {
   IonToolbar,
   useIonToast,
 } from '@ionic/react'
-import { chevronBack, mapOutline, notifications, notificationsOutline } from 'ionicons/icons'
+import { chevronBack, notifications, notificationsOutline } from 'ionicons/icons'
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import CamperRefresher from '../components/CamperRefresher'
@@ -25,6 +25,7 @@ import PostCard, { dayNumber } from '../components/PostCard'
 import InstallHint from '../components/InstallHint'
 import NewsletterCard from '../components/NewsletterCard'
 import TimelineDots from '../components/TimelineDots'
+import { Windowed, WindowedList } from '../components/Windowed'
 import { useTimeline } from '../lib/useTimeline'
 import '../pages/FeedPage.css'
 import { followerApi, type FollowerFeed } from '../lib/follower'
@@ -148,8 +149,8 @@ const FollowerPage = ({ token }: { token: string }) => {
     )
 
   const start = data.trip.starts_on ?? data.posts.at(-1)?.published_at
-  const card = (post: FeedPost) => (
-    <div key={post.id} data-post-id={post.id}>
+  const card = (post: FeedPost, i: number) => (
+    <Windowed key={post.id} id={post.id} eager={i < 3}>
     <PostCard
       post={post}
       onPlace={(p) => {
@@ -168,7 +169,7 @@ const FollowerPage = ({ token }: { token: string }) => {
         })
       }
     />
-    </div>
+    </Windowed>
   )
 
   // pro Ort das neueste Foto als Marker (ohne Routenbilder)
@@ -194,15 +195,13 @@ const FollowerPage = ({ token }: { token: string }) => {
           <IonTitle>{tab === 'karte' ? 'Route' : data.trip.title}</IonTitle>
           {tab === 'feed' && (
             <IonButtons slot="end">
-              {/* Glocke: Updates per E-Mail abonnieren (ausgefüllt, wenn schon abonniert) */}
+              {/* Glocke: Updates per E-Mail abonnieren (ausgefüllt, wenn schon abonniert). Die Karte öffnet sich über
+                  den Ort an einem Beitrag – darum hier kein eigenes Karten-Symbol. */}
               <IonButton
                 onClick={() => setNewsletterOpen(true)}
                 aria-label={subscribed ? 'Updates per E-Mail – abonniert' : 'Updates per E-Mail abonnieren'}
               >
                 <IonIcon slot="icon-only" icon={subscribed ? notifications : notificationsOutline} />
-              </IonButton>
-              <IonButton onClick={() => setTab('karte')} aria-label="Route auf der Karte">
-                <IonIcon slot="icon-only" icon={mapOutline} />
               </IonButton>
             </IonButtons>
           )}
@@ -227,7 +226,7 @@ const FollowerPage = ({ token }: { token: string }) => {
                 <IonCardContent>Noch keine Beiträge. Schau bald wieder vorbei!</IonCardContent>
               </IonCard>
             )}
-            {data.posts.map(card)}
+            <WindowedList suspended={newsletterOpen || askName}>{data.posts.map(card)}</WindowedList>
 
             <p className="ion-text-center">
               <IonButton fill="clear" size="small" onClick={() => setNewsletterOpen(true)}>

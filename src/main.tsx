@@ -16,6 +16,7 @@ import '@ionic/react/css/palettes/dark.system.css'
 
 import './theme/variables.css'
 import { captureInstallPrompt } from './lib/pwa'
+import { initCrashWatch } from './lib/crashWatch'
 import { initPwaUpdates } from './lib/pwaUpdate'
 
 // iOS-Stil auf allen Plattformen (Zielgruppe: iPhone; PWA und spätere iOS-App sehen gleich aus)
@@ -32,6 +33,8 @@ document.addEventListener('dragstart', blockSave, true)
 
 // Service Worker mit Update-Hinweis («Neue Version verfügbar»)
 initPwaUpdates()
+// unerwartete Neustarts (z. B. iOS beendet die Seite) lokal festhalten – sichtbar unter Reisen › App
+initCrashWatch(__APP_BUILD__)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
