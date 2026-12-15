@@ -142,6 +142,8 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-097 | Anfragen freigeben          | Als Reisende:r möchte ich offene Zugangsanfragen sehen und annehmen oder ablehnen, damit nur Menschen mitlesen, die ich kenne.                | Low      | Deferred |
 | FR-098 | Geräte sperren              | Als Reisende:r möchte ich einzelne freigeschaltete Geräte sperren, damit ich einen Zugang zurückziehen kann, ohne den Link für alle zu erneuern. | Low   | Deferred |
 | FR-099 | Zugangsstufe wählen         | Als Reisende:r möchte ich pro Reise zwischen «Link genügt», «Link + Passwort» und «Link + Freigabe» wählen, damit der Schutz zur Reise passt.  | Low      | Deferred |
+| FR-100 | Schreibstil für Claude      | Als Reisende:r möchte ich in meinem Profil festlegen, in welchem Stil Claude meine Beiträge schreibt und überarbeitet (Sprache, Ton, Länge, Emojis, Titel), und zum Standard zurückkehren können, damit die Texte nach mir klingen. | Medium   | Implemented |
+| FR-101 | Newsletter ohne Doppelversand | Als Abonnent:in möchte ich jeden Beitrag höchstens einmal und erst in der überarbeiteten Fassung erhalten, damit Korrekturen kurz nach dem Posten keine zweite Mail auslösen. | High     | Implemented |
 
 ---
 
@@ -160,7 +162,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | NFR-009 | Keine Foto-Downloads       | Die Follower-Ansicht enthält 0 Download-Knöpfe für Fotos und Videos.                                                                         | Security        | High     | Implemented |
 | NFR-010 | Keine Reichweitenmetriken  | Keine Ansicht zeigt Likes, Followerzahlen oder Aufrufzahlen; Beiträge erscheinen chronologisch, nicht algorithmisch sortiert.               | Usability       | High     | Implemented |
 | NFR-011 | Offline-Cache              | Der Service Worker hält bis zu 600 Medien für 120 Tage und bis zu 3000 Kartenkacheln für 60 Tage vor.                                       | Availability    | Medium   | Implemented |
-| NFR-012 | Newsletter-Takt            | Neue Beiträge erreichen Abonnent:innen mit Häufigkeit «jeder Beitrag» spätestens 30 Minuten nach dem Posten (Cron alle 15 Minuten).         | Performance     | Medium   | Implemented |
+| NFR-012 | Newsletter-Takt            | Neue Beiträge erreichen Abonnent:innen mit Häufigkeit «jeder Beitrag» frühestens 60 Minuten nach der letzten Bearbeitung und spätestens rund 3 Stunden danach (Cron alle 2 Stunden). Der Versand muss nicht sofort sein.         | Performance     | Medium   | Implemented |
 | NFR-013 | Mobile Darstellung         | Alle Ansichten sind bei 390 × 844 px ohne horizontales Scrollen bedienbar, im hellen und dunklen Design.                                    | Usability       | High     | Implemented |
 | NFR-014 | Barrierefreiheit           | Die App erfüllt WCAG 2.1 AA für Kontrast und Bedienelemente mit zugänglichem Namen.                                             | Usability       | Medium   | Open        |
 | NFR-015 | Reduzierte Bewegung        | Animationen (Camper-Ladeanimation, Aktualisieren) entfallen, wenn `prefers-reduced-motion` gesetzt ist.                                     | Usability       | Low      | Implemented |

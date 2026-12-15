@@ -103,3 +103,35 @@ export const draftPost = async (input: DraftInput): Promise<Draft> => {
 
 /** Vorlage für einen Beitrag: Claude fasst die Check-ins seit dem letzten Beitrag zusammen. */
 export const draftRecap = (tripId: string) => draftPost({ tripId, mode: 'recap', notes: '' })
+
+// ---------------------------------------------------------------------------
+// Eigener Schreibstil (profiles.ai_style)
+// ---------------------------------------------------------------------------
+export const MAX_AI_STYLE = 2000
+
+/**
+ * Standard-Schreibstil. Derselbe Text steht als DEFAULT_STYLE in supabase/functions/ai-draft/index.ts –
+ * bei Änderungen beide anpassen. Ist im Profil nichts hinterlegt, gilt dieser.
+ */
+export const DEFAULT_AI_STYLE = `- Deutsch mit Schweizer Rechtschreibung: nie «ß», immer «ss». Anführungszeichen «so».
+- Aus Sicht der Reisenden in der Wir-Form (oder Ich-Form, wenn die Stichworte so geschrieben sind), so als würden sie selbst nach Hause schreiben.
+- Warm, lebendig und konkret: Sinneseindrücke, kleine Details, ein Gedanke oder Gefühl. Kein Werbe- oder Reiseführer-Ton, keine Floskeln («atemberaubend», «unvergesslich», «ein Traum»), keine Hashtags.
+- Höchstens ein bis zwei passende Emojis, gern keines.
+- Länge: etwa 60 bis 160 Wörter, in 1 bis 3 kurzen Absätzen. Wenn die Stichworte sehr knapp sind, lieber kürzer.
+- Titel: kurz (2 bis 6 Wörter), kein Ortsname allein.`
+
+/** Eigener Schreibstil oder null, wenn der Standard gilt. */
+export const loadAiStyle = async (userId: string): Promise<string | null> => {
+  const { data, error } = await supabase.from('profiles').select('ai_style').eq('id', userId).maybeSingle()
+  if (error) throw new Error('Der Schreibstil konnte nicht geladen werden.')
+  return (data?.ai_style as string | null)?.trim() || null
+}
+
+/** Schreibstil sichern; leer oder gleich dem Standard = zurück zum Standard (null). */
+export const saveAiStyle = async (userId: string, style: string) => {
+  const text = style.trim().slice(0, MAX_AI_STYLE)
+  const value = !text || text === DEFAULT_AI_STYLE ? null : text
+  const { error } = await supabase.from('profiles').update({ ai_style: value }).eq('id', userId)
+  if (error) throw new Error('Der Schreibstil konnte nicht gesichert werden.')
+  return value
+}

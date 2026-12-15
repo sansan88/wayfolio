@@ -97,4 +97,7 @@ Höchstens 40 Anfragen pro Person und Tag (konfigurierbar).
 
 ### BR-009: Sprache und Stil
 
-Entwürfe folgen der Schweizer Rechtschreibung und dem Stil der bisherigen Beiträge der Reise.
+Entwürfe folgen dem Schreibstil der Person: Ohne eigene Vorgabe gilt der Standard (Schweizer Rechtschreibung,
+Wir-Form, warm und konkret, 60 bis 160 Wörter). Unter Reisen › Dein Profil › «Schreibstil für Claude» lässt sich der
+Stil anpassen und auf den Standard zurücksetzen (höchstens 2000 Zeichen, gilt für alle Reisen der Person). Immer
+fest bleibt: nichts erfinden, Fotos nicht als Fotos erwähnen, Stil der bisherigen Beiträge aufnehmen.

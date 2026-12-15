@@ -1,6 +1,8 @@
 // Little Footnotes – Newsletter-Versand
-// POST mit Header «x-newsletter-secret» (Wert im Vault, Cron alle 15 Min.): verschickt fällige Abos
-//   – «instant»: sobald neue Beiträge da sind, «weekly»: höchstens alle 7 Tage eine Zusammenfassung.
+// POST mit Header «x-newsletter-secret» (Wert im Vault, Cron alle 2 Std.): verschickt fällige Abos
+//   – «instant»: neue Beiträge, «weekly»: höchstens alle 7 Tage eine Zusammenfassung.
+//   Ein Beitrag geht erst raus, wenn er seit QUIET_MINUTES nicht mehr bearbeitet wurde, und an jedes Abo
+//   höchstens einmal (Tabelle newsletter_sent). Welche Beiträge reif sind, bestimmt die RPC newsletter_due.
 //   Ausserdem: Erinnerung an die Reisenden, wenn seit trips.reminder_days Tagen kein Beitrag kam.
 // POST {"unsubscribe": "<token>"}: Abmelden per Link aus der Mail (ohne Login).
 // Versand über SMTP (Infomaniak); Zugangsdaten nur als Secrets SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS.
@@ -16,6 +18,8 @@ const INSTAGRAM = 'https://www.instagram.com/littefootnotes'
 const FROM = Deno.env.get('NEWSLETTER_FROM') ?? 'Little Footnotes <team@littlefootnotes.app>'
 const MAX_POSTS = 20
 const IMAGE_DAYS = 30
+// Ruhezeit nach dem letzten Bearbeiten, bevor ein Beitrag verschickt wird
+const QUIET_MINUTES = Number(Deno.env.get('NEWSLETTER_QUIET_MINUTES') ?? 60)
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
@@ -39,9 +43,9 @@ interface Due {
   trip_title: string
   token: string | null
   frequency: 'instant' | 'weekly'
-  since: string
   unsubscribe_token: string
-  delay_minutes: number
+  /** reife, noch nicht verschickte Beiträge (chronologisch) */
+  post_ids: string[]
 }
 
 interface Block {
@@ -91,19 +95,17 @@ const linkLabel = (url: string, title: string | null) => {
   }
 }
 
-const loadPosts = async (d: Due, cutoff: string): Promise<MailPost[]> => {
+const loadPosts = async (d: Due): Promise<MailPost[]> => {
   const { data, error } = await admin
     .from('posts')
     .select(
       'id, kind, title, published_at, checkins(place_name), post_blocks!post_blocks_post_id_fkey(kind, position, text_content, url, media(storage_path, variants))',
     )
+    .in('id', d.post_ids.slice(0, MAX_POSTS))
     .eq('trip_id', d.trip_id)
     .eq('visibility', 'followers')
     .not('published_at', 'is', null)
-    .lte('published_at', cutoff)
-    .or(`published_at.gt.${d.since},created_at.gt.${d.since}`)
     .order('published_at', { ascending: true })
-    .limit(MAX_POSTS)
   if (error) throw new Error(error.message)
   const out: MailPost[] = []
   for (const p of (data ?? []) as unknown as Post[]) {
@@ -335,15 +337,13 @@ Deno.serve(async (req) => {
     auth: { user: Deno.env.get('SMTP_USER') ?? 'team@littlefootnotes.app', pass },
   })
 
-  const { data: due, error } = await admin.rpc('newsletter_due', { p_limit: 40 })
+  const { data: due, error } = await admin.rpc('newsletter_due', { p_limit: 40, p_quiet_minutes: QUIET_MINUTES })
   if (error) return json({ error: error.message }, 500)
 
   const results: { id: string; ok: boolean; posts?: number; error?: string; subject?: string; html?: string }[] = []
   for (const d of (due ?? []) as Due[]) {
     try {
-      // Stand der Mail: alles bis jetzt (abzüglich Standort-Verzögerung der Reise)
-      const cutoff = new Date(Date.now() - d.delay_minutes * 60_000).toISOString()
-      const posts = await loadPosts(d, cutoff)
+      const posts = await loadPosts(d)
       if (!posts.length) {
         results.push({ id: d.id, ok: true, posts: 0 })
         continue
@@ -360,7 +360,12 @@ Deno.serve(async (req) => {
             'List-Unsubscribe': `<${mail.unsubscribe}>`,
           },
         })
-        await admin.from('trip_subscriptions').update({ last_sent_at: cutoff }).eq('id', d.id)
+        // Protokoll: diese Beiträge gehen an dieses Abo nie wieder raus – auch nicht nach einer Bearbeitung
+        const { error: logErr } = await admin
+          .from('newsletter_sent')
+          .upsert(posts.map((p) => ({ subscription_id: d.id, post_id: p.id })), { onConflict: 'subscription_id,post_id' })
+        if (logErr) console.error('Newsletter-Protokoll', d.id, logErr.message)
+        await admin.from('trip_subscriptions').update({ last_sent_at: new Date().toISOString() }).eq('id', d.id)
       }
       results.push({ id: d.id, ok: true, posts: posts.length, ...(dryRun ? { subject: mail.subject, html: mail.html } : {}) })
     } catch (e) {
