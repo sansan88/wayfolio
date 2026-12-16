@@ -18,10 +18,11 @@ import {
   useIonToast,
   useIonViewWillEnter,
 } from '@ionic/react'
-import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline } from 'ionicons/icons'
+import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline } from 'ionicons/icons'
 import { useRef, useState } from 'react'
 
 import { LargeTitle, PageHeader } from '../components/PageHeader'
+import AiStyleModal from '../components/AiStyleModal'
 import TripEditorModal from '../components/TripEditorModal'
 import { useAiConsent } from '../lib/aiConsent'
 import { useAuth } from '../lib/auth'
@@ -57,6 +58,7 @@ const TripSettingsPage = () => {
   const app = useInstall()
   const update = usePwaUpdate()
   const [checking, setChecking] = useState(false)
+  const [styleOpen, setStyleOpen] = useState(false)
 
   const toast = (message: string, color: 'success' | 'danger' = 'success') =>
     presentToast({ message, duration: 2500, position: 'top', color })
@@ -233,10 +235,16 @@ const TripSettingsPage = () => {
               KI-Funktionen (Claude)
             </IonToggle>
           </IonItem>
+          {ai.enabled && (
+            <IonItem button detail onClick={() => setStyleOpen(true)}>
+              <IonIcon slot="start" icon={createOutline} color="primary" />
+              <IonLabel>Schreibstil für Claude</IonLabel>
+            </IonItem>
+          )}
         </IonList>
         <IonNote className="list-footnote">
           Dein Name steht an deinen Beiträgen. Mit den KI-Funktionen schreibt und überarbeitet Claude Beiträge; dafür gehen
-          Text, Ort, Datum und Fotos an Anthropic.
+          Text, Ort, Datum und Fotos an Anthropic. Unter «Schreibstil» legst du fest, wie Claude für dich schreibt.
         </IonNote>
 
         <IonList inset>
@@ -349,6 +357,7 @@ const TripSettingsPage = () => {
         </IonList>
 
         <TripEditorModal trip={editing} onClose={() => setEditing(null)} />
+        <AiStyleModal userId={userId} isOpen={styleOpen} onClose={() => setStyleOpen(false)} />
       </IonContent>
     </IonPage>
   )

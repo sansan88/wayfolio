@@ -17,17 +17,17 @@
 
 ## Main Success Scenario
 
-1. System startet alle 15 Minuten einen Versandlauf.
+1. System startet alle zwei Stunden einen Versandlauf.
 2. System ermittelt die fälligen Abos: aktiv, E-Mail bestätigt, Häufigkeit «bei jedem Beitrag» oder letzte Mail vor
-   mindestens sieben Tagen, und mit neuen Beiträgen seit der letzten Mail.
-3. System sammelt pro Abo die neuen Beiträge der Reise, die ältesten zuerst.
+   mindestens sieben Tagen, und mit reifen, noch nicht verschickten Beiträgen (BR-045, BR-062, BR-063).
+3. System sammelt pro Abo diese Beiträge der Reise, die ältesten zuerst.
 4. System stellt die Mail zusammen: Begrüssung mit Namen, pro Beitrag Titel (sonst Ort), Ort, Datum, Text, erstes
    Foto, Links mit lesbarem Namen und «Im Tagebuch ansehen →», dazu «Ganze Reise ansehen», «Abo-Einstellungen» und
    «Abmelden».
 5. System setzt den Betreff: «‹Reise›: ‹Titel›» bei einem neuen Beitrag, «‹Reise›: N neue Updates» bei mehreren,
    «‹Reise›: Wochenrückblick» bei wöchentlicher Häufigkeit.
 6. System versendet die Mail von team@littlefootnotes.app.
-7. System merkt sich den Zeitpunkt als Beginn für die nächste Mail dieses Abos.
+7. System hält pro Abo fest, welche Beiträge verschickt wurden, und merkt sich den Zeitpunkt der Mail.
 
 ## Alternative Flows
 
@@ -83,8 +83,19 @@
 
 ### BR-045: Was als neu gilt
 
-Neu sind Beiträge, die seit der letzten Mail veröffentlicht oder erfasst wurden – auch rückdatierte. Ohne frühere
-Mail gilt der Beginn des Abos.
+Neu sind Beiträge, die seit Beginn des Abos veröffentlicht oder erfasst wurden – auch rückdatierte – und an dieses
+Abo noch nicht verschickt wurden.
+
+### BR-062: Ruhezeit nach dem Bearbeiten
+
+Ein Beitrag geht erst in den Newsletter, wenn er seit 60 Minuten nicht mehr bearbeitet wurde. Wer nach dem Posten
+noch korrigiert, verschiebt den Versand; verschickt wird der letzte Stand. Ein Beitrag, der vor dem Versand gelöscht
+wird, erscheint in keiner Mail.
+
+### BR-063: Jeder Beitrag nur einmal
+
+Jeder Beitrag geht an jedes Abo höchstens einmal. Späteres Bearbeiten – auch von Zeitpunkt oder Ort – löst keine
+weitere Mail aus. Gelöschte Beiträge lösen keine Mail aus.
 
 ### BR-046: Umfang
 

@@ -18,7 +18,7 @@
 
 ## Main Success Scenario
 
-1. System startet alle 15 Minuten einen Lauf (zusammen mit dem Newsletter-Versand, UC-015).
+1. System startet alle zwei Stunden einen Lauf (zusammen mit dem Newsletter-Versand, UC-015).
 2. System ermittelt die fälligen Reisen: letzter Beitrag (massgebend ist, wann er erfasst wurde) liegt mindestens so
    viele Tage zurück wie eingestellt, und seit diesem Beitrag ging noch keine Erinnerung raus.
 3. System schickt allen Besitzer:innen der Reise mit bestätigter E-Mail eine Mail «Bist du noch da?» mit der Anzahl

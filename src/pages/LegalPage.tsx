@@ -6,7 +6,7 @@ import './LandingPage.css'
 import './LegalPage.css'
 
 const CONTACT = 'team@littlefootnotes.app'
-const STAND = '9. Dezember 2026'
+const STAND = '15. Dezember 2026'
 const home = import.meta.env.BASE_URL
 
 const Impressum = () => (
@@ -191,7 +191,8 @@ const Datenschutz = () => (
       </li>
       <li>
         <strong>Anthropic</strong> (Anthropic PBC, USA): Nur wenn Reisende «Mit Claude schreiben» antippen, gehen
-        ihre Stichworte, Ort, Datum, bis zu vier verkleinerte Fotos und Ausschnitte früherer Beiträge an das
+        ihre Stichworte, Ort, Datum, bis zu vier verkleinerte Fotos, Ausschnitte früherer Beiträge und – falls im
+        Profil hinterlegt – die eigenen Vorgaben zum Schreibstil an das
         Sprachmodell Claude, um einen Textentwurf zu erstellen. Anthropic verwendet diese Daten gemäss seinen
         kommerziellen Bedingungen nicht zum Training. Der Entwurf wird erst gespeichert, wenn die Reisenden ihn posten. Die Funktion ist erst nach ausdrücklicher Zustimmung aktiv (Zeitpunkt wird im Profil gespeichert) und lässt sich in den Einstellungen jederzeit ausschalten.
       </li>

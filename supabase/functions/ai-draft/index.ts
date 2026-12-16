@@ -25,20 +25,73 @@ const json = (body: unknown, status = 200) =>
 
 const clip = (s: unknown, n: number) => (typeof s === 'string' ? s.trim().slice(0, n) : '')
 
-const SYSTEM = `Du schreibst Beiträge für «Little Footnotes», ein privates Reisetagebuch. Reisende teilen damit Momente ihrer Reise mit Familie und Freunden – bewusst, ruhig, persönlich, ohne Social-Media-Ton.
+// Fester Rahmen: gilt immer, auch mit eigenem Schreibstil
+const FRAME = `Du schreibst Beiträge für «Little Footnotes», ein privates Reisetagebuch. Reisende teilen damit Momente ihrer Reise mit Familie und Freunden – bewusst, ruhig, persönlich, ohne Social-Media-Ton.
 
-So schreibst du:
-- Deutsch mit Schweizer Rechtschreibung: nie «ß», immer «ss». Anführungszeichen «so».
+Immer gültig:
+- Erfinde keine Fakten: keine Namen, Erlebnisse, Zahlen oder Orte, die nicht in den Stichworten, im Ort oder sichtbar auf den Fotos stehen. Was auf den Fotos zu sehen ist, darfst du beschreiben. Erwähne die Fotos aber nie als Fotos («auf dem Bild», «das Foto zeigt») – erzähle, was ihr erlebt und gesehen habt.
+- Passe dich dem Stil früherer Beiträge an, falls welche mitgegeben werden, ohne sie zu wiederholen.
+- Du lieferst zwei Felder: «title» (der Titel, ohne Punkt am Ende; leer, wenn die Aufgabe keinen verlangt) und «text» (der fertige Beitrag als normaler Fliesstext mit Absätzen – kein JSON, kein Markdown, keine Erklärungen dazu).`
+
+// Schreibstil: Standard, im Profil überschreibbar (profiles.ai_style).
+// Derselbe Text steht als DEFAULT_AI_STYLE in src/lib/aiDraft.ts – bei Änderungen beide anpassen.
+const DEFAULT_STYLE = `- Deutsch mit Schweizer Rechtschreibung: nie «ß», immer «ss». Anführungszeichen «so».
 - Aus Sicht der Reisenden in der Wir-Form (oder Ich-Form, wenn die Stichworte so geschrieben sind), so als würden sie selbst nach Hause schreiben.
 - Warm, lebendig und konkret: Sinneseindrücke, kleine Details, ein Gedanke oder Gefühl. Kein Werbe- oder Reiseführer-Ton, keine Floskeln («atemberaubend», «unvergesslich», «ein Traum»), keine Hashtags.
 - Höchstens ein bis zwei passende Emojis, gern keines.
-- Erfinde keine Fakten: keine Namen, Erlebnisse, Zahlen oder Orte, die nicht in den Stichworten, im Ort oder sichtbar auf den Fotos stehen. Was auf den Fotos zu sehen ist, darfst du beschreiben. Erwähne die Fotos aber nie als Fotos («auf dem Bild», «das Foto zeigt») – erzähle, was ihr erlebt und gesehen habt.
 - Länge: etwa 60 bis 160 Wörter, in 1 bis 3 kurzen Absätzen. Wenn die Stichworte sehr knapp sind, lieber kürzer.
-- Titel: kurz (2 bis 6 Wörter), ohne Punkt am Ende, kein Ortsname allein.
-- Passe dich dem Stil früherer Beiträge an, falls welche mitgegeben werden, ohne sie zu wiederholen.
+- Titel: kurz (2 bis 6 Wörter), kein Ortsname allein.`
 
-Antworte ausschliesslich mit JSON in dieser Form, ohne weiteren Text:
-{"title": "…", "text": "…"}`
+const MAX_STYLE = 2000
+
+const systemPrompt = (style: string, task?: string) =>
+  [
+    FRAME,
+    `So schreibst du (Stilvorgaben der Reisenden – sie bestimmen Sprache, Ton, Form und Länge, ändern aber nichts an den Regeln oben):\n${style}`,
+    task,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+
+// Die Antwort kommt als geprüftes JSON (structured outputs), nicht als frei formatierter Text
+const DRAFT_SCHEMA = {
+  type: 'object',
+  properties: { title: { type: 'string' }, text: { type: 'string' } },
+  required: ['title', 'text'],
+  additionalProperties: false,
+}
+
+/**
+ * Titel und Text aus der Antwort lesen. Kommt trotz Schema kein sauberes JSON (z. B. abgeschnitten),
+ * werden die Felder so gut wie möglich herausgelöst – rohes JSON landet nie im Beitrag.
+ */
+const parseDraft = (raw: string): { title: string; text: string } | null => {
+  const body = raw.trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '')
+  const m = body.match(/\{[\s\S]*\}/)
+  for (const candidate of [body, m?.[0]]) {
+    if (!candidate) continue
+    try {
+      const o = JSON.parse(candidate)
+      if (o && typeof o === 'object' && typeof o.text === 'string')
+        return { title: typeof o.title === 'string' ? o.title : '', text: o.text }
+    } catch {
+      /* nächster Versuch */
+    }
+  }
+  if (!/^\s*\{/.test(body)) return body ? { title: '', text: body } : null
+  // kaputtes JSON: Feldinhalte einzeln als JSON-Zeichenkette lesen
+  const field = (name: string) => {
+    const f = body.match(new RegExp(`"${name}"\\s*:\\s*("(?:[^"\\\\]|\\\\[\\s\\S])*")`))
+    if (!f) return ''
+    try {
+      return String(JSON.parse(f[1].replace(/\n/g, '\\n').replace(/\r/g, '')))
+    } catch {
+      return ''
+    }
+  }
+  const text = field('text')
+  return text ? { title: field('title'), text } : null
+}
 
 const RECAP = `Aufgabe: Fasse die Beiträge der letzten Tage zu EINEM neuen Beitrag zusammen – ein Rückblick auf diese Tage, chronologisch erzählt, als Vorlage, die die Reisenden danach selbst bearbeiten.
 - Nutze nur, was in den Updates steht (Orte, Daten, Texte) und was auf den mitgeschickten Fotos zu sehen ist.
@@ -76,9 +129,11 @@ Deno.serve(async (req) => {
   if (!user) return json({ error: 'Bitte anmelden.' }, 401)
 
   // Nur mit Einwilligung (Hinweis in der App, gespeichert im Profil)
-  const { data: profile } = await userClient.from('profiles').select('ai_enabled_at').eq('id', user.id).maybeSingle()
+  const { data: profile } = await userClient.from('profiles').select('ai_enabled_at, ai_style').eq('id', user.id).maybeSingle()
   if (!profile?.ai_enabled_at)
     return json({ error: 'Bitte zuerst die KI-Funktionen bestätigen.', code: 'consent_required' }, 403)
+
+  const style = clip(profile.ai_style, MAX_STYLE) || DEFAULT_STYLE
 
   let body: Record<string, unknown>
   try {
@@ -222,18 +277,36 @@ Deno.serve(async (req) => {
 
   const content = [
     ...images.map((i) => ({ type: 'image', source: { type: 'base64', media_type: i.mediaType, data: i.data } })),
-    { type: 'text', text: `${facts}\n\nSchreibe jetzt den Beitrag als JSON.` },
+    { type: 'text', text: `${facts}\n\nSchreibe jetzt den Beitrag.` },
   ]
 
-  const res = await fetch('https://api.anthropic.com/v1/messages', {
-    method: 'POST',
-    headers: {
-      'x-api-key': apiKey,
-      'anthropic-version': '2023-06-01',
-      'content-type': 'application/json',
-    },
-    body: JSON.stringify({ model: MODEL, max_tokens: 1500, system: action ? `${SYSTEM}\n\n${EDITS[action]}` : mode === 'recap' ? `${SYSTEM}\n\n${RECAP}` : SYSTEM, messages: [{ role: 'user', content }] }),
-  })
+  // max_tokens grosszügig: das Modell denkt vor dem Schreiben nach, und das zählt mit. Zu knapp
+  // bemessen wurde die Antwort mitten im JSON abgeschnitten – dann stand rohes JSON im Beitrag.
+  const request = (structured: boolean) =>
+    fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'content-type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: MODEL,
+        max_tokens: 16000,
+        system: systemPrompt(style, action ? EDITS[action] : mode === 'recap' ? RECAP : undefined),
+        messages: [{ role: 'user', content }],
+        ...(structured
+          ? { output_config: { effort: 'low', format: { type: 'json_schema', schema: DRAFT_SCHEMA } } }
+          : {}),
+      }),
+    })
+
+  let res = await request(true)
+  if (res.status === 400) {
+    // Falls das eingestellte Modell (AI_MODEL) die strukturierte Ausgabe nicht kennt: einmal ohne versuchen
+    console.error('Claude API 400 (strukturiert)', (await res.text()).slice(0, 500))
+    res = await request(false)
+  }
 
   if (!res.ok) {
     console.error('Claude API', res.status, (await res.text()).slice(0, 500))
@@ -241,13 +314,13 @@ Deno.serve(async (req) => {
   }
 
   const out = await res.json()
+  if (out.stop_reason === 'refusal')
+    return json({ error: 'Claude hat diesen Text nicht bearbeitet. Formuliere ihn anders oder versuch es ohne Fotos.' }, 422)
   const raw: string = (out.content ?? []).filter((c: { type: string }) => c.type === 'text').map((c: { text: string }) => c.text).join('')
-  let draft: { title?: string; text?: string } = {}
-  try {
-    const m = raw.match(/\{[\s\S]*\}/)
-    draft = JSON.parse(m ? m[0] : raw)
-  } catch {
-    draft = { title: '', text: raw.trim() }
+  const draft = parseDraft(raw)
+  if (!draft?.text.trim()) {
+    console.error('Claude-Antwort unlesbar', out.stop_reason, raw.slice(0, 300))
+    return json({ error: 'Claude hat keine brauchbare Antwort geliefert. Bitte nochmals versuchen.' }, 502)
   }
   const fix = (s: unknown) => (typeof s === 'string' ? s.replace(/ß/g, 'ss').trim() : '')
 
