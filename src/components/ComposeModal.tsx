@@ -43,7 +43,7 @@ import { useGeoPermission } from '../lib/geoPermission'
 import { getPosition, reverseGeocode } from '../lib/location'
 import { formatWhen } from '../lib/datetime'
 import { cleanLinks, normalizeUrl } from '../lib/links'
-import { deleteDraft, draftFiles, saveDraft, type LocalDraft } from '../lib/localDrafts'
+import { deleteDraft, draftFiles, restoreDraft, saveDraft, type LocalDraft } from '../lib/localDrafts'
 import type { PostProgress, ProgressFn } from '../lib/uploadProgress'
 import type { Place, Position } from '../lib/location'
 import { useCardPresenter } from '../lib/modal'
@@ -181,6 +181,9 @@ const FilePreview = ({ file }: { file: File }) => {
 }
 
 /** iOS-Card-Modal für Beitrag, Hintergrund-Story und Bearbeiten – Formular als Inset-Listen. */
+/** Abstand der automatischen Sicherung */
+const AUTOSAVE_MS = 30_000
+
 const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel, onSubmit }: Props) => {
   const presenter = useCardPresenter(kind !== null)
   const modal = useRef<HTMLIonModalElement>(null)
@@ -206,6 +209,20 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
   const [progress, setProgress] = useState<PostProgress | null>(null)
   /** geöffneter Entwurf (wird beim Sichern überschrieben, nach dem Posten gelöscht) */
   const [draftId, setDraftId] = useState<string | null>(null)
+  /** Uhrzeit der letzten automatischen Sicherung (Anzeige) */
+  const [autoSavedAt, setAutoSavedAt] = useState<Date | null>(null)
+  /** Automatische Sicherung: Stand des zuletzt gesicherten Inhalts, Reihenfolge der Schreibvorgänge */
+  const auto = useRef({
+    /** Inhalt (ohne Dateien) der letzten Sicherung */
+    content: '',
+    /** Dateien der letzten Sicherung; null = noch nicht in dieser Sitzung geschrieben */
+    files: null as string | null,
+    /** der Entwurf entstand nur durch die automatische Sicherung (beim Verwerfen wieder löschen) */
+    created: false,
+    /** in dieser Sitzung automatisch über einen geöffneten Entwurf geschrieben (beim Verwerfen zurücksetzen) */
+    touched: false,
+    queue: Promise.resolve() as Promise<unknown>,
+  })
   const [presentToast] = useIonToast()
   const [presentAlert] = useIonAlert()
   const ai = useAiConsent()
@@ -237,13 +254,27 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
     setOrder([])
     setProgress(null)
     setDraftId(null)
+    setAutoSavedAt(null)
+    auto.current = { content: '', files: null, created: false, touched: false, queue: auto.current.queue }
     // mit Entwurf öffnen: alles aus dem Entwurf übernehmen, kein neuer GPS-Ort
     if (kind === 'post' && draft) {
+      // der geöffnete Stand gilt als gesichert – erst eine Änderung löst die automatische Sicherung aus
+      const restored = draftFiles(draft)
+      auto.current.content = JSON.stringify({
+        title: draft.title,
+        text: draft.text,
+        links: cleanLinks(draft.links),
+        at: draft.at ? new Date(draft.at).toISOString() : null,
+        location: draft.location,
+        autoLocation: draft.autoLocation ? { position: draft.autoLocation.position, place: draft.autoLocation.place } : null,
+        recap: draft.recap,
+      })
+      auto.current.files = restored.map(fileKey).join('|')
       setDraftId(draft.id)
       setTitle(draft.title)
       setText(draft.text)
       setLinks(draft.links)
-      setFiles(draftFiles(draft))
+      setFiles(restored)
       setAt(draft.at ? new Date(draft.at) : null)
       setLocation(draft.location)
       setAutoLoc(draft.autoLocation ? { ...draft.autoLocation, source: 'gps' } : null)
@@ -321,34 +352,100 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
 
   const canSaveDraft = kind === 'post' && !!tripId
 
-  /** Eingaben als Entwurf auf dem Gerät sichern (IndexedDB) – mit Fotos, Ort und Zeit. */
-  const storeDraft = async () => {
-    if (!tripId) return false
-    try {
-      const saved = await saveDraft(
-        {
-          id: draftId ?? crypto.randomUUID(),
-          tripId,
-          title,
-          text,
-          links: cleanLinks(links),
-          at: at?.toISOString() ?? null,
-          location,
-          autoLocation: autoLoc ? { position: autoLoc.position, place: autoLoc.place } : null,
-          recap,
-          createdAt: draft?.id === draftId ? draft?.createdAt : undefined,
-        },
-        sortedFiles,
-      )
-      setDraftId(saved.id)
-      onDraftsChanged?.()
-      void presentToast({ message: 'Als Entwurf auf diesem Gerät gesichert.', duration: 3000, position: 'top', color: 'success' })
-      return true
-    } catch (e) {
-      void presentToast({ message: (e as Error).message, duration: 5000, position: 'top', color: 'danger' })
-      return false
-    }
+  const draftIdRef = useRef<string | null>(null)
+  draftIdRef.current = draftId
+  const draftContent = {
+    title,
+    text,
+    links: cleanLinks(links),
+    at: at?.toISOString() ?? null,
+    location,
+    autoLocation: autoLoc ? { position: autoLoc.position, place: autoLoc.place } : null,
+    recap,
   }
+  const contentSig = JSON.stringify(draftContent)
+  const filesSig = sortedFiles.map(fileKey).join('|')
+
+  /**
+   * Eingaben als Entwurf auf dem Gerät sichern (IndexedDB) – mit Fotos, Ort und Zeit.
+   * `silent`: automatische Sicherung ohne Meldung; Dateien werden nur neu geschrieben, wenn sie sich geändert haben.
+   */
+  const storeDraft = (silent = false): Promise<boolean> => {
+    if (!tripId) return Promise.resolve(false)
+    const snapshot = { content: draftContent, contentSig, files: sortedFiles, filesSig, original: draft }
+    const job = auto.current.queue.then(async () => {
+      const a = auto.current
+      if (silent && (submitted.current || closing.current)) return false
+      if (silent && a.content === snapshot.contentSig && a.files === snapshot.filesSig) return true
+      const id = draftIdRef.current ?? crypto.randomUUID()
+      const isNew = !draftIdRef.current
+      try {
+        const saved = await saveDraft(
+          { id, tripId, ...snapshot.content, createdAt: snapshot.original?.id === id ? snapshot.original?.createdAt : undefined },
+          a.files === snapshot.filesSig ? null : snapshot.files,
+        )
+        a.content = snapshot.contentSig
+        a.files = snapshot.filesSig
+        if (silent) {
+          if (isNew) a.created = true
+          else if (!a.created) a.touched = true
+          setAutoSavedAt(new Date())
+        } else {
+          // ausdrücklich gesichert: der Entwurf bleibt, auch wenn danach verworfen wird
+          a.created = false
+          a.touched = false
+        }
+        draftIdRef.current = saved.id
+        setDraftId(saved.id)
+        onDraftsChanged?.()
+        if (!silent) void presentToast({ message: 'Als Entwurf auf diesem Gerät gesichert.', duration: 3000, position: 'top', color: 'success' })
+        return true
+      } catch (e) {
+        if (!silent) void presentToast({ message: (e as Error).message, duration: 5000, position: 'top', color: 'danger' })
+        return false
+      }
+    })
+    auto.current.queue = job.catch(() => undefined)
+    return job
+  }
+
+  /** Verwerfen: was nur die automatische Sicherung angelegt oder überschrieben hat, wieder zurücknehmen. */
+  const undoAutosave = () => {
+    const a = auto.current
+    const id = draftIdRef.current
+    const original = draft
+    auto.current.queue = a.queue
+      .then(async () => {
+        if (a.created && id) await deleteDraft(id)
+        else if (a.touched && original && original.id === id) await restoreDraft(original)
+        else return
+        onDraftsChanged?.()
+      })
+      .catch(() => undefined)
+  }
+
+  // Automatische Sicherung beim Schreiben eines neuen Beitrags: alle 30 Sekunden und sobald die App in den
+  // Hintergrund geht. Lädt Safari die Seite neu, liegt der Stand unter «Entwürfe» im Feed.
+  const autosave = useRef<() => void>(() => undefined)
+  autosave.current = () => {
+    if (kind !== 'post' || !tripId || !dirty || saving || submitted.current || closing.current) return
+    void storeDraft(true)
+  }
+  useEffect(() => {
+    if (kind !== 'post') return
+    const tick = window.setInterval(() => autosave.current(), AUTOSAVE_MS)
+    const onHidden = () => {
+      if (document.visibilityState === 'hidden') autosave.current()
+    }
+    const onPageHide = () => autosave.current()
+    document.addEventListener('visibilitychange', onHidden)
+    window.addEventListener('pagehide', onPageHide)
+    return () => {
+      window.clearInterval(tick)
+      document.removeEventListener('visibilitychange', onHidden)
+      window.removeEventListener('pagehide', onPageHide)
+    }
+  }, [kind])
 
   const saveAndClose = async () => {
     if (await storeDraft()) {
@@ -361,6 +458,8 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
   const canDismiss = async () => {
     if (saving && !closing.current) return false
     if (closing.current || submitted.current || !dirty || !kind) {
+      // alles wieder gelöscht: auch den automatisch angelegten Entwurf entfernen
+      if (!closing.current && !submitted.current) undoAutosave()
       closing.current = true
       return true
     }
@@ -381,7 +480,10 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
             return
           }
           const ok = e.detail.data === 'discard'
-          if (ok) closing.current = true
+          if (ok) {
+            closing.current = true
+            undoAutosave()
+          }
           resolve(ok)
         },
       })
@@ -545,7 +647,9 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
       // gespeichert: Schliessen erlauben, auch wenn «saving» im Zustand noch gesetzt ist
       closing.current = true
       // aus einem Entwurf gepostet: Entwurf löschen (nicht abwarten – der Dialog schliesst sofort)
-      if (draftId) void deleteDraft(draftId).then(() => onDraftsChanged?.(), () => undefined)
+      const postedDraft = draftIdRef.current
+      if (postedDraft)
+        auto.current.queue = auto.current.queue.then(() => deleteDraft(postedDraft)).then(() => onDraftsChanged?.(), () => undefined)
     } catch (e) {
       // Eingaben bleiben im offenen Dialog; beim neuen Beitrag den Entwurf anbieten (schlechtes Netz)
       submitted.current = false
@@ -605,7 +709,10 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
         )}
         {draftId && !saving && (
           <IonNote className="compose__note compose__draft-note">
-            <IonIcon icon={documentTextOutline} aria-hidden="true" /> Entwurf – nach dem Posten wird er gelöscht.
+            <IonIcon icon={documentTextOutline} aria-hidden="true" />{' '}
+            {autoSavedAt
+              ? `Automatisch gesichert um ${autoSavedAt.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' })} – nach dem Posten wird der Entwurf gelöscht.`
+              : 'Entwurf – nach dem Posten wird er gelöscht.'}
           </IonNote>
         )}
         <IonList inset>
@@ -748,7 +855,8 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
               </IonItem>
             </IonList>
             <IonNote className="compose__note">
-              Schlechtes Netz? Der Entwurf bleibt mit allen Fotos auf diesem Gerät, bis du ihn postest.
+              Dein Beitrag wird beim Schreiben alle 30 Sekunden automatisch auf diesem Gerät gesichert. Der Entwurf bleibt
+              mit allen Fotos hier, bis du ihn postest.
             </IonNote>
           </>
         )}
