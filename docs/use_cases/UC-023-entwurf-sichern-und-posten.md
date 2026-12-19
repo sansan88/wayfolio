@@ -43,12 +43,28 @@
 
 1. System meldet, dass auf dem Gerät zu wenig Platz ist; der Dialog bleibt offen.
 
+### A5: Automatische Sicherung
+
+1. Während Reisende:r einen neuen Beitrag schreibt, sichert das System den Stand alle 30 Sekunden als Entwurf und
+   zeigt «Automatisch gesichert um ‹Zeit›».
+2. Lädt die Seite neu oder stürzt die App ab, steht der Stand unter «N Entwürfe» im Feed bereit.
+
+## Business Rules
+
+### BR-064: Automatische Sicherung
+
+Ein neuer Beitrag mit Inhalt wird alle 30 Sekunden und beim Wechsel der App in den Hintergrund automatisch als
+Entwurf gesichert, sofern sich etwas geändert hat. Fotos werden nur neu geschrieben, wenn sie sich geändert haben.
+Wählt die Person «Verwerfen», verschwindet ein nur automatisch angelegter Entwurf wieder; ein geöffneter Entwurf
+kehrt zu seinem Stand vor dem Öffnen zurück. Beim Bearbeiten bestehender Beiträge gibt es keine automatische Sicherung.
+
 ## Postconditions
 
 - Entwürfe bleiben nur in diesem Browser auf diesem Gerät; niemand sonst sieht sie.
 
 ## Technik
 
-- IndexedDB `littlefootnotes`, Store `drafts` (`src/lib/localDrafts.ts`), Dateien als Blob; `navigator.storage.persist()`
+- IndexedDB `littlefootnotes` (Version 2), Store `drafts` für Text, Ort und Zeit, Store `draftFiles` für die Dateien
+  als Blob (`src/lib/localDrafts.ts`); ältere Entwürfe mit Dateien im Datensatz werden beim nächsten Sichern umgezogen; `navigator.storage.persist()`
   gegen das automatische Löschen durch Safari.
 - Upload mit Fortschritt per XMLHttpRequest (`src/lib/uploadProgress.ts`), weil fetch keinen Upload-Fortschritt kennt.
