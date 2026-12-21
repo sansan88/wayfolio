@@ -20,6 +20,24 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
   const [sending, setSending] = useState(false)
   const [sent, setSent] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [code, setCode] = useState('')
+  const [checking, setChecking] = useState(false)
+
+  /** Code aus der E-Mail: gilt in jedem Browser und in der installierten App */
+  const verifyCode = async (event: FormEvent) => {
+    event.preventDefault()
+    setChecking(true)
+    setError(null)
+    const { error: err } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.replace(/\s/g, ''), type: 'email' })
+    setChecking(false)
+    if (err) {
+      setError(/expired|invalid/i.test(err.message) ? 'Der Code stimmt nicht oder ist abgelaufen.' : err.message)
+      return
+    }
+    // eingeloggt: Einladung bzw. Abos hier weiterführen, sonst in die App
+    if (invite || returnHere) window.location.reload()
+    else window.location.replace(`${appUrl()}feed`)
+  }
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -53,8 +71,32 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
             <IonText>
               <h2>Schau in dein Postfach</h2>
               <p>
-                Wir haben einen Anmeldelink an <strong>{email}</strong> geschickt. Öffne ihn auf diesem Gerät.
+                Wir haben einen Anmeldelink an <strong>{email}</strong> geschickt. Du kannst ihn in jedem Browser
+                öffnen – auch kopiert. Oder gib hier den Code aus der E-Mail ein:
               </p>
+              <form onSubmit={verifyCode}>
+                <IonList inset className="login__list">
+                  <IonItem>
+                    <IonInput
+                      aria-label="Code aus der E-Mail"
+                      placeholder="Code aus der E-Mail"
+                      autocomplete="one-time-code"
+                      inputmode="numeric"
+                      maxlength={10}
+                      value={code}
+                      onIonInput={(e) => setCode(String(e.detail.value ?? ''))}
+                    />
+                  </IonItem>
+                </IonList>
+                <IonButton type="submit" expand="block" disabled={checking || code.replace(/\s/g, '').length < 6} className="ion-margin-top">
+                  {checking ? <IonSpinner name="dots" /> : 'Mit Code anmelden'}
+                </IonButton>
+              </form>
+              {error && (
+                <IonText color="danger">
+                  <p>{error}</p>
+                </IonText>
+              )}
               <IonButton fill="clear" onClick={() => setSent(false)}>
                 Andere E-Mail verwenden
               </IonButton>

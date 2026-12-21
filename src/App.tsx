@@ -40,6 +40,7 @@ const SubscriptionsPage = lazy(() => import('./pages/SubscriptionsPage'))
 const UnsubscribePage = lazy(() => import('./pages/UnsubscribePage'))
 const LegalPage = lazy(() => import('./pages/LegalPage'))
 const PublicGalleryPage = lazy(() => import('./pages/PublicGalleryPage'))
+const AuthConfirmPage = lazy(() => import('./pages/AuthConfirmPage'))
 
 /** Unterpfad der App, z.B. "/wayfolio" auf GitHub Pages ("" lokal). */
 const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
@@ -51,6 +52,8 @@ const postToken = postTokenFromPath(window.location.pathname)
 const inviteToken = inviteTokenFromPath(window.location.pathname)
 const galleryToken = galleryTokenFromPath(window.location.pathname)
 const wantsLogin = path.startsWith('/login')
+/** Anmeldelink aus der E-Mail (token_hash) – funktioniert in jedem Browser */
+const authConfirm = path.startsWith('/auth/confirm')
 /** «Meine Abos» (Newsletter) – braucht ein Konto, aber keine eigene Reise */
 const wantsAbos = path.startsWith('/abos')
 /** Abmelden per Link aus der Newsletter-Mail: /abmelden/<token> */
@@ -114,6 +117,12 @@ const onLandingRoot = window.location.pathname === import.meta.env.BASE_URL && !
 
 const Root = () => {
   const { session, loading } = useAuth()
+  if (authConfirm)
+    return (
+      <Suspense fallback={<Loading />}>
+        <AuthConfirmPage />
+      </Suspense>
+    )
   if (loading) return <Loading />
   // Abo-Bestätigung: auch wenn der Link auf der Startseite gelandet ist
   if (session && (wantsAbos || hasPending()))
