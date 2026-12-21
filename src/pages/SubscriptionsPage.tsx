@@ -142,7 +142,7 @@ const SubscriptionsPage = () => {
           <IonTitle>Meine Abos</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent color="light">
+      <IonContent className="lf-column" color="light">
         <CamperRefresher onRefresh={load} />
         {subs === null ? (
           <PageSpinner />

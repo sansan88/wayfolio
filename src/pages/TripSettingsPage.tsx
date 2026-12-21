@@ -117,7 +117,7 @@ const TripSettingsPage = () => {
   return (
     <IonPage>
       <PageHeader title="Reisen" />
-      <IonContent fullscreen color="light">
+      <IonContent fullscreen className="lf-column" color="light">
         <LargeTitle title="Reisen" />
 
         <IonList inset>

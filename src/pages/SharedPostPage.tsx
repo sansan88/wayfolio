@@ -27,7 +27,7 @@ const SharedPostPage = ({ token }: { token: string }) => {
           <IonTitle>{data?.trip.title || 'Little Footnotes'}</IonTitle>
         </IonToolbar>
       </IonHeader>
-      <IonContent color="light">
+      <IonContent className="lf-column" color="light">
         {!data && !error && <PageSpinner />}
         {error && (
           <IonCard>

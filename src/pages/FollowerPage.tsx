@@ -212,7 +212,7 @@ const FollowerPage = ({ token }: { token: string }) => {
           </IonToolbar>
         )}
       </IonHeader>
-      <IonContent ref={timeline.contentRef} scrollY={tab !== 'karte'} scrollEvents onIonScroll={timeline.onScroll} color="light">
+      <IonContent ref={timeline.contentRef} className={tab === 'karte' ? undefined : 'lf-column'} scrollY={tab !== 'karte'} scrollEvents onIonScroll={timeline.onScroll} color="light">
         {tab === 'karte' ? (
           <Suspense fallback={null}>
             <RouteMap points={data.route} photos={photos} onSelect={setSelected} focus={selected} />

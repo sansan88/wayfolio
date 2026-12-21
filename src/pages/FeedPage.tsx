@@ -291,7 +291,7 @@ const FeedPage = () => {
           </IonToolbar>
         )}
       </IonHeader>
-      <IonContent ref={timeline.contentRef} color="light" scrollEvents onIonScroll={timeline.onScroll}>
+      <IonContent ref={timeline.contentRef} className="lf-column" color="light" scrollEvents onIonScroll={timeline.onScroll}>
         <CamperRefresher onRefresh={() => refresh()} />
         <GeoPermissionBanner />
         {error && (

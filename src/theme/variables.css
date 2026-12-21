@@ -314,3 +314,55 @@ ion-fab-button {
   margin-top: 12px;
   margin-bottom: 12px;
 }
+
+/* --- Desktop: App in einer zentrierten Spalte ------------------------------
+   Auf breiten Bildschirmen laufen Feed, Einstellungen usw. in einer Spalte wie bei Instagram im Web,
+   statt Fotos und Listen über die ganze Breite zu ziehen. Kopfzeilen, Zeitleiste, Tab-Leiste und der
+   «+»-Knopf richten sich an derselben Spalte aus. Karte und Startseite bleiben breit. */
+@media (min-width: 900px) {
+  :root {
+    --lf-column: 680px;
+  }
+
+  ion-header ion-toolbar {
+    --padding-start: max(8px, calc((100% - var(--lf-column)) / 2));
+    --padding-end: max(8px, calc((100% - var(--lf-column)) / 2));
+  }
+
+  ion-tab-bar {
+    padding-inline: max(0px, calc((100% - var(--lf-column)) / 2));
+  }
+
+  ion-content.lf-column {
+    --padding-start: max(0px, calc((100% - var(--lf-column)) / 2));
+    --padding-end: max(0px, calc((100% - var(--lf-column)) / 2));
+  }
+
+  ion-content.lf-column--wide {
+    --lf-column: 1040px;
+  }
+
+  /* Dialoge (Beitrag, Reise bearbeiten …): höher als Ionics 600 × 600 px, damit weniger gescrollt wird.
+     Blätter mit Rastpunkten (Karten-Sheets) behalten ihre eigene Grösse. */
+  ion-modal:not(.modal-sheet) {
+    --width: 640px;
+    --height: min(880px, calc(100vh - 64px));
+    --border-radius: 14px;
+  }
+
+  /* Zeitleiste der Tage (eigene Toolbar ohne Innenabstand) */
+  ion-header ion-toolbar.timeline-toolbar {
+    --padding-start: max(0px, calc((100% - var(--lf-column)) / 2));
+    --padding-end: max(0px, calc((100% - var(--lf-column)) / 2));
+  }
+
+  /* grosser Seitentitel (iOS «Large Title») ohne eigenen Kasten in der Spalte */
+  ion-content.lf-column ion-header.header-collapse-condense ion-toolbar {
+    --background: transparent;
+    --border-width: 0;
+  }
+
+  ion-content.lf-column ion-fab.fab-horizontal-end {
+    right: max(16px, calc((100vw - var(--lf-column)) / 2 - 72px)) !important;
+  }
+}

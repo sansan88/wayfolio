@@ -35,7 +35,7 @@ const CreateTripPage = () => {
 
   return (
     <IonPage>
-      <IonContent color="light">
+      <IonContent className="lf-column" color="light">
         <div className="login">
           {subCount > 0 && (
             <IonButton expand="block" fill="outline" href={`${import.meta.env.BASE_URL}abos`} className="ion-margin-bottom">

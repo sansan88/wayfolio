@@ -39,7 +39,7 @@ const PublicGalleryPage = ({ token }: { token: string }) => {
   return (
     <IonPage className="no-save">
       <PageHeader title={data ? data.trip.title : 'Galerie'} />
-      <IonContent fullscreen>
+      <IonContent fullscreen className="lf-column lf-column--wide">
         <LargeTitle title={data ? data.trip.title : 'Galerie'} />
         {!data ? (
           <PageSpinner />

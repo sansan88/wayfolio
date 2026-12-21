@@ -108,7 +108,7 @@ const GalleryPage = () => {
           </>
         }
       />
-      <IonContent fullscreen>
+      <IonContent fullscreen className="lf-column lf-column--wide">
         <LargeTitle title="Galerie" />
         <CamperRefresher onRefresh={() => refresh()} />
         {error && (
