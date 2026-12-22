@@ -17,9 +17,11 @@ import {
   useIonAlert,
   useIonToast,
   useIonViewWillEnter,
+  useIonActionSheet,
 } from '@ionic/react'
 import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline } from 'ionicons/icons'
 import { useRef, useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 
 import { LargeTitle, PageHeader } from '../components/PageHeader'
 import AiStyleModal from '../components/AiStyleModal'
@@ -44,7 +46,9 @@ const TripSettingsPage = () => {
   const { session, signOut } = useAuth()
   const ai = useAiConsent()
   const userId = session!.user.id
-  const { trip: current, trips, createTrip } = useTrip()
+  const { trip: current, trips, createTrip, selectTrip } = useTrip()
+  const [presentSheet] = useIonActionSheet()
+  const navigate = useNavigate()
   const [presentToast] = useIonToast()
   const [presentAlert] = useIonAlert()
   const [editing, setEditing] = useState<Trip | null>(null)
@@ -122,7 +126,29 @@ const TripSettingsPage = () => {
 
         <IonList inset>
           {trips.map((t) => (
-            <IonItem key={t.id} button detail onClick={() => setEditing(t)}>
+            <IonItem
+              key={t.id}
+              button
+              detail
+              onClick={() =>
+                t.id === current?.id
+                  ? setEditing(t)
+                  : void presentSheet({
+                      header: t.title,
+                      buttons: [
+                        {
+                          text: 'Diese Reise öffnen',
+                          handler: () => {
+                            selectTrip(t.id)
+                            navigate('/feed')
+                          },
+                        },
+                        { text: 'Bearbeiten', handler: () => setEditing(t) },
+                        { text: 'Abbrechen', role: 'cancel' },
+                      ],
+                    })
+              }
+            >
               <IonLabel>
                 <h2>{t.title}</h2>
                 <p>
@@ -143,7 +169,8 @@ const TripSettingsPage = () => {
           </IonItem>
         </IonList>
         <IonNote className="list-footnote">
-          Tippe auf eine Reise, um Details, Standort-Verzögerung und Mitreisende dieser Reise zu bearbeiten.
+          Tippe auf eine andere Reise, um sie zu öffnen oder zu bearbeiten. Die aktuelle Reise öffnet direkt Details,
+          Standort-Verzögerung und Mitreisende.
         </IonNote>
 
         <IonList inset>

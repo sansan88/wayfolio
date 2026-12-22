@@ -35,6 +35,34 @@ interface TripState {
 
 const TripContext = createContext<TripState | undefined>(undefined)
 const STORAGE_KEY = 'wayfolio-current-trip'
+
+/**
+ * Standard-Reise ohne gespeicherte Wahl: die Reise mit dem jüngsten Beitrag; ohne Beiträge eine laufende Reise
+ * (begonnen, nicht beendet), sonst die zuletzt angelegte.
+ */
+const pickDefaultTrip = async (list: Trip[]): Promise<string> => {
+  try {
+    const { data } = await supabase
+      .from('posts')
+      .select('trip_id, created_at')
+      .in(
+        'trip_id',
+        list.map((t) => t.id),
+      )
+      .not('published_at', 'is', null)
+      .order('created_at', { ascending: false })
+      .limit(1)
+    const latest = (data as { trip_id: string }[] | null)?.[0]?.trip_id
+    if (latest) return latest
+  } catch {
+    /* offline: weiter unten */
+  }
+  const today = new Date().toISOString().slice(0, 10)
+  const running = list
+    .filter((t) => (!t.starts_on || t.starts_on <= today) && (!t.ends_on || t.ends_on >= today))
+    .sort((a, b) => (b.starts_on ?? '').localeCompare(a.starts_on ?? ''))[0]
+  return (running ?? list[0]).id
+}
 const COLUMNS = 'id, owner_id, title, description, starts_on, ends_on, location_delay_minutes, reminder_days, share_tips'
 
 const remember = (id: string) => {
@@ -68,6 +96,19 @@ export const TripProvider = ({ children }: { children: ReactNode }) => {
         if (err) throw new Error(err.message)
         return (data ?? []) as Trip[]
       })
+      // In diesem Browser noch keine (gültige) Reise gewählt: die aktuelle Reise selbst bestimmen,
+      // statt einfach die zuletzt angelegte zu nehmen (das war oft eine leere Test-Reise)
+      let stored: string | null = null
+      try {
+        stored = localStorage.getItem(STORAGE_KEY)
+      } catch {
+        /* egal */
+      }
+      if (list.length > 1 && !list.some((t) => t.id === stored)) {
+        const best = await pickDefaultTrip(list)
+        remember(best)
+        setCurrentId(best)
+      }
       setTrips(list)
       setError(null)
     } catch (e) {
