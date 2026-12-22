@@ -1,6 +1,6 @@
 // Little Footnotes – Newsletter-Versand
-// POST mit Header «x-newsletter-secret» (Wert im Vault, Cron alle 2 Std.): verschickt fällige Abos
-//   – «instant»: neue Beiträge, «weekly»: höchstens alle 7 Tage eine Zusammenfassung.
+// POST mit Header «x-newsletter-secret» (Wert im Vault, vom Cron-Job mitgeschickt): verschickt fällige Abos
+//   – Cron täglich um 00:00 UTC. «daily»: die neuen Beiträge des Tages, «weekly»: höchstens alle 7 Tage eine Zusammenfassung.
 //   Ein Beitrag geht erst raus, wenn er seit QUIET_MINUTES nicht mehr bearbeitet wurde, und an jedes Abo
 //   höchstens einmal (Tabelle newsletter_sent). Welche Beiträge reif sind, bestimmt die RPC newsletter_due.
 //   Ausserdem: Erinnerung an die Reisenden, wenn seit trips.reminder_days Tagen kein Beitrag kam.
@@ -42,7 +42,7 @@ interface Due {
   trip_id: string
   trip_title: string
   token: string | null
-  frequency: 'instant' | 'weekly'
+  frequency: 'daily' | 'weekly'
   unsubscribe_token: string
   /** reife, noch nicht verschickte Beiträge (chronologisch) */
   post_ids: string[]
@@ -169,7 +169,7 @@ const renderMail = (d: Due, posts: MailPost[]) => {
   const intro =
     d.frequency === 'weekly'
       ? `Hallo ${esc(d.name)}, hier ist die Woche von «${esc(d.trip_title)}» in ${posts.length === 1 ? 'einem Update' : `${posts.length} Updates`}.`
-      : `Hallo ${esc(d.name)}, es gibt ${posts.length === 1 ? 'ein neues Update' : `${posts.length} neue Updates`} von «${esc(d.trip_title)}».`
+      : `Hallo ${esc(d.name)}, heute gibt es ${posts.length === 1 ? 'ein neues Update' : `${posts.length} neue Updates`} von «${esc(d.trip_title)}».`
 
   const cards = posts
     .map((p) => {
@@ -216,7 +216,7 @@ const renderMail = (d: Due, posts: MailPost[]) => {
     ${cards}
     <tr><td align="center" style="padding:4px 0 26px;">${button(tripUrl, 'Ganze Reise ansehen')}</td></tr>
     <tr><td style="padding:18px 4px 0;border-top:1.5px dashed ${C.line};font:13px/1.7 ${SANS};color:${C.muted};">
-      Du bekommst diese Mail, weil du «${esc(d.trip_title)}» ${d.frequency === 'weekly' ? 'wöchentlich' : 'bei jedem Beitrag'} abonniert hast.<br>
+      Du bekommst diese Mail, weil du «${esc(d.trip_title)}» ${d.frequency === 'weekly' ? 'wöchentlich' : 'täglich'} abonniert hast.<br>
       <a href="${settings}" style="color:${C.mintText};">Abo-Einstellungen</a> · <a href="${unsubscribe}" style="color:${C.mintText};">Abmelden</a><br>
       Made with ❤️ and some ☕️ · <a href="${APP}" style="color:${C.muted};">littlefootnotes.app</a> · <a href="${INSTAGRAM}" style="color:${C.muted};">Instagram @littefootnotes</a>
     </td></tr>

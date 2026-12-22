@@ -91,7 +91,7 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
       ? 'E-Mail nicht bestätigt'
       : s.status === 'paused'
         ? 'pausiert'
-        : s.frequency === 'instant' || s.frequency === 'weekly'
+        : s.frequency === 'daily' || s.frequency === 'weekly'
           ? FREQUENCY_LABEL[s.frequency]
           : 'monatlich'
 

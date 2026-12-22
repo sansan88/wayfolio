@@ -25,24 +25,31 @@ const NewsletterCard = ({
   const [mine, setMine] = useState<MySubscription | null>(null)
   const [sent, setSent] = useState(false)
   const [busy, setBusy] = useState(false)
+  /** Abo-Stand geprüft – erst dann an die Seite melden (sonst blitzt der Abo-Hinweis kurz auf) */
+  const [checked, setChecked] = useState(false)
 
   useEffect(() => {
-    onStatus?.(!!mine && mine.status !== 'unsubscribed')
+    if (checked) onStatus?.(!!mine && mine.status !== 'unsubscribed')
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mine])
+  }, [mine, checked])
 
   useEffect(() => {
     const refresh = async () => {
       const { data } = await supabase.auth.getSession()
       const user = data.session?.user ?? null
       setSignedInAs(user?.email ?? null)
-      if (!user) return setMine(null)
+      if (!user) {
+        setMine(null)
+        setChecked(true)
+        return
+      }
       try {
         const subs = await mySubscriptions()
         setMine(subs.find((s) => s.token === token && s.status !== 'unsubscribed') ?? null)
       } catch {
         setMine(null)
       }
+      setChecked(true)
     }
     void refresh()
     const { data } = supabase.auth.onAuthStateChange(() => void refresh())
@@ -79,7 +86,7 @@ const NewsletterCard = ({
         {mine ? (
           <>
             <p>
-              Du hast diese Reise abonniert: {mine.frequency === 'instant' ? 'bei jedem Beitrag' : 'wöchentlich'}
+              Du hast diese Reise abonniert: {mine.frequency === 'daily' ? 'täglich' : 'wöchentlich'}
               {mine.status === 'paused' && ' (pausiert)'}.
             </p>
             <IonButton className="ion-margin-top" fill="outline" expand="block" href={manage}>

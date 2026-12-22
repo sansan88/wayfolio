@@ -129,7 +129,7 @@ const Datenschutz = () => (
     <h3>Newsletter-Abos (Community-Konto)</h3>
     <ul>
       <li>
-        E-Mail-Adresse, freiwillig ein Name, abonnierte Reisen, gewünschte Häufigkeit (bei jedem Beitrag oder
+        E-Mail-Adresse, freiwillig ein Name, abonnierte Reisen, gewünschte Häufigkeit (täglich oder
         wöchentlich), Pausen und Versandzeitpunkte. Die Adresse wird per Link bestätigt (Double-Opt-in); erst danach
         verschicken wir Mails.
       </li>

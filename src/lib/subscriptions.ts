@@ -2,11 +2,11 @@ import { appUrl } from './auth'
 import { supabase } from './supabase'
 
 /** Newsletter-Abos von Community-Konten (Tabelle trip_subscriptions, RPCs in der Migration). */
-export type Frequency = 'instant' | 'weekly'
+export type Frequency = 'daily' | 'weekly'
 export type SubStatus = 'active' | 'paused' | 'unsubscribed'
 
 export const FREQUENCY_LABEL: Record<Frequency, string> = {
-  instant: 'Bei jedem Beitrag',
+  daily: 'Täglich',
   weekly: 'Wöchentlich',
 }
 
@@ -89,7 +89,7 @@ export const takePending = (): { token: string; frequency: Frequency } | null =>
   } catch {
     /* egal */
   }
-  if (t && /^[0-9a-f]{20,}$/i.test(t)) return { token: t, frequency: f === 'instant' ? 'instant' : 'weekly' }
+  if (t && /^[0-9a-f]{20,}$/i.test(t)) return { token: t, frequency: f === 'daily' || f === 'instant' ? 'daily' : 'weekly' }
   try {
     const raw = localStorage.getItem(PENDING_KEY)
     if (!raw) return null

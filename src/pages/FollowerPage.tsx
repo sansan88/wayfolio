@@ -24,6 +24,7 @@ import CamperRefresher from '../components/CamperRefresher'
 import PostCard, { dayNumber } from '../components/PostCard'
 import InstallHint from '../components/InstallHint'
 import NewsletterCard from '../components/NewsletterCard'
+import NewsletterHint from '../components/NewsletterHint'
 import TimelineDots from '../components/TimelineDots'
 import { Windowed, WindowedList } from '../components/Windowed'
 import { useTimeline } from '../lib/useTimeline'
@@ -48,7 +49,8 @@ const FollowerPage = ({ token }: { token: string }) => {
   const [error, setError] = useState<string | null>(null)
   // Standard ist das Tagebuch; die Route öffnet sich über den Karten-Knopf oben rechts
   const [newsletterOpen, setNewsletterOpen] = useState(false)
-  const [subscribed, setSubscribed] = useState(false)
+  /** null = Abo-Stand noch nicht geprüft */
+  const [subscribed, setSubscribed] = useState<boolean | null>(null)
   const [tab, setTabState] = useState<'feed' | 'karte'>(() => (window.location.hash === '#route' ? 'karte' : 'feed'))
   const feedScroll = useRef(0)
   const [askName, setAskName] = useState(false)
@@ -221,6 +223,7 @@ const FollowerPage = ({ token }: { token: string }) => {
           <>
             <CamperRefresher onRefresh={() => load()} />
             <InstallHint who="follower" />
+            <NewsletterHint subscribed={subscribed} onSubscribe={() => setNewsletterOpen(true)} />
             {data.posts.length === 0 && (
               <IonCard>
                 <IonCardContent>Noch keine Beiträge. Schau bald wieder vorbei!</IonCardContent>
