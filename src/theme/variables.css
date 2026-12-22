@@ -350,10 +350,10 @@ ion-fab-button {
     --border-radius: 14px;
   }
 
-  /* Zeitleiste der Tage (eigene Toolbar ohne Innenabstand) */
+  /* Zeitleiste der Tage: über die ganze Breite (nicht in die Spalte gezwängt) */
   ion-header ion-toolbar.timeline-toolbar {
-    --padding-start: max(0px, calc((100% - var(--lf-column)) / 2));
-    --padding-end: max(0px, calc((100% - var(--lf-column)) / 2));
+    --padding-start: 0;
+    --padding-end: 0;
   }
 
   /* grosser Seitentitel (iOS «Large Title») ohne eigenen Kasten in der Spalte */

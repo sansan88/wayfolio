@@ -6,8 +6,8 @@ import {
   IonFabButton,
   IonIcon,
 } from '@ionic/react'
-import { ellipsisHorizontal, location, openOutline, shareOutline } from 'ionicons/icons'
-import { useState } from 'react'
+import { chevronBack, chevronForward, ellipsisHorizontal, location, openOutline, shareOutline } from 'ionicons/icons'
+import { useRef, useState } from 'react'
 
 import { describeLink } from '../lib/links'
 import type { FeedPost } from '../lib/updates'
@@ -107,6 +107,14 @@ const ratioKey = (url: string) => {
 
 export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
   const [index, setIndex] = useState(0)
+  const track = useRef<HTMLDivElement>(null)
+  /** zu einer Folie blättern (Pfeile, Punkte, Tastatur – für Maus und Tastatur am Desktop) */
+  const go = (i: number) => {
+    const el = track.current
+    if (!el) return
+    const to = Math.max(0, Math.min(photos.length - 1, i))
+    el.scrollTo({ left: to * el.clientWidth, behavior: 'smooth' })
+  }
   // Seitenverhältnis (Breite/Höhe) je Foto, sobald es geladen ist
   const [ratios, setRatios] = useState<Record<number, number>>(() => {
     const known: Record<number, number> = {}
@@ -145,7 +153,19 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
   return (
     <div className="carousel">
       <div
+        ref={track}
         className="carousel__track"
+        tabIndex={0}
+        aria-label={`Fotos, ${index + 1} von ${photos.length}`}
+        onKeyDown={(e) => {
+          if (e.key === 'ArrowRight') {
+            e.preventDefault()
+            go(index + 1)
+          } else if (e.key === 'ArrowLeft') {
+            e.preventDefault()
+            go(index - 1)
+          }
+        }}
         onScroll={(e) => {
           const el = e.currentTarget
           setIndex(Math.round(el.scrollLeft / el.clientWidth))
@@ -160,7 +180,8 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
             <img
               src={p.mediaUrl!}
               alt=""
-              loading="lazy"
+              // nicht «lazy»: es sind ohnehin nur 2–3 Bilder im DOM, und Firefox lädt lazy-Bilder in
+              // seitlich scrollenden Bereichen teils gar nicht (leere Folie)
               decoding="async"
               className={`carousel__img--${fit(p.position)}`}
               onLoad={(e) => remember(p, e.currentTarget)}
@@ -172,9 +193,26 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
       <span className="carousel__count">
         {index + 1}/{photos.length}
       </span>
-      <div className="carousel__dots" aria-hidden="true">
+      {index > 0 && (
+        <button type="button" className="carousel__arrow carousel__arrow--prev" aria-label="Vorheriges Foto" onClick={() => go(index - 1)}>
+          <IonIcon icon={chevronBack} aria-hidden="true" />
+        </button>
+      )}
+      {index < photos.length - 1 && (
+        <button type="button" className="carousel__arrow carousel__arrow--next" aria-label="Nächstes Foto" onClick={() => go(index + 1)}>
+          <IonIcon icon={chevronForward} aria-hidden="true" />
+        </button>
+      )}
+      <div className="carousel__dots">
         {photos.map((p, i) => (
-          <span key={p.position} className={i === index ? 'active' : ''} />
+          <button
+            type="button"
+            key={p.position}
+            className={i === index ? 'active' : ''}
+            aria-label={`Foto ${i + 1}`}
+            aria-current={i === index}
+            onClick={() => go(i)}
+          />
         ))}
       </div>
     </div>
