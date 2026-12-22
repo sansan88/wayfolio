@@ -59,15 +59,21 @@ export default defineConfig({
               !/\.(mov|mp4|m4v|webm|m4a|mp3|aac|wav|ogg)$/i.test(url.pathname),
             handler: 'CacheFirst',
             options: {
-              cacheName: 'wayfolio-media',
+              // v2: früher wurden opake Antworten gespeichert – darunter auch Fehler «Adresse abgelaufen»,
+              // die dann 120 Tage lang als «?» kamen. Der alte Cache wird in main.tsx gelöscht.
+              cacheName: 'wayfolio-media-v2',
               expiration: { maxEntries: 600, maxAgeSeconds: 60 * 60 * 24 * 120 },
-              cacheableResponse: { statuses: [0, 200] },
+              // nur echte Bilder speichern, nie Fehlerantworten
+              cacheableResponse: { statuses: [200] },
               plugins: [
                 {
+                  // immer per CORS holen (Supabase sendet Access-Control-Allow-Origin: *): so ist der Status
+                  // sichtbar statt opak, und dieselbe Antwort taugt für <img> wie für fetch/Leinwand
+                  requestWillFetch: async ({ request }) => new Request(request.url, { mode: 'cors', credentials: 'omit' }),
+                  // Schlüssel ohne Token, damit Fotos mit neu signierter Adresse (und offline) wiedergefunden werden
                   cacheKeyWillBeUsed: async ({ request }) => {
                     const u = new URL(request.url)
-                    // CORS-Abrufe (fetch, Leinwand) getrennt ablegen: eine opake <img>-Antwort wäre für sie unlesbar
-                    return `${u.origin}${u.pathname}${request.mode === 'cors' ? '?cors' : ''}`
+                    return `${u.origin}${u.pathname}`
                   },
                 },
               ],

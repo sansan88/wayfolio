@@ -27,6 +27,7 @@ import {
 } from '../lib/gallery'
 import { useTrip } from '../lib/trip'
 import { useTripShare } from '../lib/useTripShare'
+import { useFreshSignedUrls } from '../lib/freshUrls'
 
 /** Private Fotogalerie der Reise: alle Fotos und Videos nach Tagen. */
 const GalleryPage = () => {
@@ -51,6 +52,7 @@ const GalleryPage = () => {
       setError((e as Error).message)
     }
   }, [trip])
+  useFreshSignedUrls(refresh)
 
   useIonViewWillEnter(() => {
     void refresh()

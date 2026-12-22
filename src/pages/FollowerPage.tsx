@@ -38,6 +38,7 @@ import PageSpinner from '../components/PageSpinner'
 import LocationSheet from '../components/LocationSheet'
 import type { RoutePoint } from '../lib/route'
 import { INSTAGRAM_URL } from '../lib/social'
+import { useFreshSignedUrls } from '../lib/freshUrls'
 
 const RouteMap = lazy(() => import('../components/RouteMap'))
 
@@ -87,6 +88,8 @@ const FollowerPage = ({ token }: { token: string }) => {
       setError((e as Error).message)
     }
   }, [api])
+  // signierte Bild-Adressen (1 h) frisch halten, sonst «?» bei lange offenem Tab
+  useFreshSignedUrls(load)
 
   useEffect(() => {
     void load()

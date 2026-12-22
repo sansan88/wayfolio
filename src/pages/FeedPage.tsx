@@ -60,6 +60,7 @@ import {
   type FeedPost,
 } from '../lib/updates'
 import './FeedPage.css'
+import { useFreshSignedUrls } from '../lib/freshUrls'
 
 const FeedPage = () => {
   const { session } = useAuth()
@@ -130,6 +131,8 @@ const FeedPage = () => {
       setLoaded(true)
     }
   }, [trip])
+  // signierte Bild-Adressen (1 h) frisch halten, sonst «?» bei lange offenem Tab
+  useFreshSignedUrls(refresh)
 
   useIonViewWillEnter(() => {
     void refresh()

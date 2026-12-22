@@ -31,6 +31,9 @@ const blockSave = (e: Event) => {
 document.addEventListener('contextmenu', blockSave, true)
 document.addEventListener('dragstart', blockSave, true)
 
+// alter Bild-Cache (bis Dez. 2026): enthielt auch gespeicherte Fehlerantworten abgelaufener Adressen («?»)
+if ('caches' in window) void caches.delete('wayfolio-media').catch(() => undefined)
+
 // Service Worker mit Update-Hinweis («Neue Version verfügbar»)
 initPwaUpdates()
 // unerwartete Neustarts (z. B. iOS beendet die Seite) lokal festhalten – sichtbar unter Reisen › App
