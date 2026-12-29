@@ -113,7 +113,9 @@ const SignedIn = () => {
 }
 
 // Startseite (Produktseite) – auch für Angemeldete; die installierte App startet direkt im Feed
-const onLandingRoot = window.location.pathname === import.meta.env.BASE_URL && !isStandalone()
+/** Frisch angemeldet über einen Anmeldelink, der auf der Startseite landet (Token in der Adresse) → direkt in die App */
+const cameFromLogin = /(^|[#&?])(access_token|code)=/.test(window.location.hash + window.location.search)
+const onLandingRoot = window.location.pathname === import.meta.env.BASE_URL && !isStandalone() && !cameFromLogin
 
 const Root = () => {
   const { session, loading } = useAuth()
