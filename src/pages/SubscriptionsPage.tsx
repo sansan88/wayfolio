@@ -37,6 +37,7 @@ import {
   mySubscriptions,
   subscribeTrip,
   takePending,
+  claimSubscriptions,
   updateSubscription,
   type Frequency,
   type MySubscription,
@@ -80,6 +81,9 @@ const SubscriptionsPage = () => {
           toast((e as Error).message, 'danger')
         }
       }
+      // auf dem Server vorgemerkte Abos (Link in einem anderen Browser geöffnet)
+      const claimed = await claimSubscriptions(userId)
+      if (claimed > 0 && !pending) toast('E-Mail-Adresse bestätigt – dein Abo ist aktiv.')
       await load()
     })()
     void supabase

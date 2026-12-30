@@ -30,7 +30,7 @@ import PageSpinner from './components/PageSpinner'
 import AppStatus from './components/AppStatus'
 import UpdateBanner from './components/UpdateBanner'
 import { isStandalone } from './lib/pwa'
-import { hasPending } from './lib/subscriptions'
+import { hasPending, useClaimedSubscriptions } from './lib/subscriptions'
 
 const FollowerPage = lazy(() => import('./pages/FollowerPage'))
 const SharedPostPage = lazy(() => import('./pages/SharedPostPage'))
@@ -101,7 +101,10 @@ const Tabs = () => (
 
 const SignedIn = () => {
   const { trip, loading } = useTrip()
-  if (loading) return <Loading />
+  const { session } = useAuth()
+  // ohne Reise erst zeigen, wenn klar ist, ob ein vorgemerktes Abo eingelöst wurde
+  const claimed = useClaimedSubscriptions(trip ? undefined : session?.user.id)
+  if (loading || (!trip && claimed === null)) return <Loading />
   if (!trip) return <CreateTripPage />
   return (
     <CaptureProvider>
@@ -119,6 +122,8 @@ const onLandingRoot = window.location.pathname === import.meta.env.BASE_URL && !
 
 const Root = () => {
   const { session, loading } = useAuth()
+  // Abo-Wunsch von der geteilten Reiseseite einlösen – egal in welchem Browser der Anmeldelink geöffnet wurde
+  const claimed = useClaimedSubscriptions(session?.user.id)
   if (authConfirm)
     return (
       <Suspense fallback={<Loading />}>
@@ -127,7 +132,7 @@ const Root = () => {
     )
   if (loading) return <Loading />
   // Abo-Bestätigung: auch wenn der Link auf der Startseite gelandet ist
-  if (session && (wantsAbos || hasPending()))
+  if (session && (wantsAbos || hasPending() || (claimed ?? 0) > 0))
     return (
       <Suspense fallback={<Loading />}>
         <SubscriptionsPage />
