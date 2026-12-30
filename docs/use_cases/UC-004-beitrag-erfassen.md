@@ -18,7 +18,7 @@
 
 1. Reisende:r tippt im Feed auf «+».
 2. System öffnet den Beitrags-Dialog mit dem aktuellen Zeitpunkt (auf 5 Minuten gerundet) und ermittelt den Ort per GPS.
-3. Reisende:r wählt ein oder mehrere Fotos oder Videos aus.
+3. Reisende:r wählt ein oder mehrere Fotos aus (Videos werden seit 30.12.2026 nicht mehr angenommen).
 4. System verkleinert die Fotos, zeigt sie in der gewählten Reihenfolge und übernimmt Ort und Aufnahmezeit aus den Fotodaten, falls vorhanden.
 5. Reisende:r schreibt optional einen Titel und einen Text.
 6. Reisende:r tippt auf «Posten».

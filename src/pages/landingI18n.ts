@@ -12,6 +12,7 @@ type Item = { title: string; text: string }
 /** Zeile der Vergleichstabelle: Kriterium, Little Footnotes, typische Reise-Apps; `ok` = Häkchen bei uns */
 type CompareRow = { label: string; us: string; others: string }
 type Faq = { q: string; a: string }
+type Plan = { name: string; tagline: string; price: string; per: string; items: string[] }
 
 export type LandingText = {
   signIn: string
@@ -54,14 +55,10 @@ export type LandingText = {
   dataPromise: string
   plansTitle: string
   plansSub: string
-  privTitle: string
-  privNote: string
-  privItems: string[]
+  /** Backpacker (gratis), Camper, Glamping */
+  plans: [Plan, Plan, Plan]
+  plansNote: string
   soon: string
-  pubTitle: string
-  pubPrice: string
-  pubNote: string
-  pubItems: string[]
   wlLabel: string
   wlPlaceholder: string
   wlSubmit: string
@@ -87,7 +84,7 @@ const de: LandingText = {
   instagramAria: 'Little Footnotes auf Instagram',
   followUs: 'Folgt uns auf Instagram',
   coffee: 'Gefällt euch Little Footnotes?',
-  coffeeText: 'Little Footnotes ist kostenlos und ohne Werbung. Mit einem Kaffee helft ihr, Server und Weiterentwicklung zu tragen.',
+  coffeeText: 'Little Footnotes ist werbefrei und im Kern kostenlos. Mit einem Kaffee helft ihr, Server und Weiterentwicklung zu tragen.',
   coffeeCta: 'Kaffee spendieren',
   themeLight: 'Helles Design',
   themeDark: 'Dunkles Design',
@@ -97,7 +94,7 @@ const de: LandingText = {
   h1em: 'Momente teilen',
   h1b: ' mit denen, die euch wichtig sind.',
   lead: 'Little Footnotes ist ein ruhiges Reisetagebuch für euch und eure Liebsten: ein Ort, ein paar Fotos, ein Satz. Familie und Freunde lesen per Link mit – ohne Feed, ohne Likes, ohne Konto.',
-  stamps: ['Private Reisen kostenlos', 'Quellcode offen', 'Daten in Zürich', 'KI nur, wenn ihr wollt'],
+  stamps: ['Kostenlos starten', 'Quellcode offen', 'Daten in Zürich', 'KI nur, wenn ihr wollt'],
   routeTag: 'Zürich → Dubai → Auckland → Wellington',
   mindfulTitle: 'Weniger posten. Mehr dort sein.',
   mindfulText:
@@ -146,31 +143,22 @@ const de: LandingText = {
   ],
   compareNote: '«Typische Reise-Apps» ist unsere allgemeine Einschätzung, keine Aussage über ein bestimmtes Angebot (Stand November 2026). Im Zweifel lohnt ein Blick in die Datenschutzbestimmungen der jeweiligen App.',
   dataPromise: 'Eure Daten liegen in Zürich und bleiben eure: Wir verwenden sie nicht weiter – kein KI-Training, kein Verkauf an Dritte. Ausnahmen gibt es nur, wenn ihr sie selbst auslöst: wenn ihr die Schreibhilfe mit Claude aktiviert (dann gehen Text und Fotos zur Verarbeitung an Anthropic) oder Bilder auf Instagram oder anderen Plattformen teilt.',
-  plansTitle: 'Privat ist kostenlos',
-  plansSub: 'Wer mitliest, zahlt nie. Ein Abo braucht es erst für öffentliche Reisen.',
-  privTitle: 'Private Reise',
-  privNote: 'für euch und eure Liebsten',
-  privItems: [
-    'Beiträge mit Fotos, Videos und Links',
-    'Route auf der Karte, Galerie, Zeitleiste',
-    'Secret Link für die Reise oder einen einzelnen Beitrag',
-    'Teilen in WhatsApp, Bild für Instagram',
-    'Updates per E-Mail für Familie und Freunde',
-    'Schreibhilfe mit Claude, wenn ihr wollt',
-    'App auf dem Home-Bildschirm, auch offline',
+  plansTitle: 'Drei Arten zu reisen',
+  plansSub: 'Wer mitliest, zahlt nie. Ihr wählt nur, wie viel Gepäck ihr mitnehmt.',
+  plans: [
+    { name: 'Backpacker', tagline: 'Leichtes Gepäck: ein Moment pro Tag', price: 'CHF 0', per: 'für immer', items: ['1 Beitrag pro Tag', '1 Foto pro Beitrag', 'Private Reise mit Secret Link', 'Route auf der Karte, Galerie, Zeitleiste', 'Updates per E-Mail für Familie und Freunde', 'Bild für Instagram, Teilen in WhatsApp', 'App auf dem Home-Bildschirm, auch offline'] },
+    { name: 'Camper', tagline: 'Mehr Platz an Bord für die ganze Reise', price: 'CHF 5', per: 'pro Monat, monatlich kündbar', items: ['Alles aus Backpacker', '3 Beiträge pro Tag', '3 Fotos pro Beitrag', 'Schreibhilfe mit Claude, wenn ihr wollt'] },
+    { name: 'Glamping', tagline: 'Eure Reise als Bühne – für alle sichtbar', price: 'CHF 15', per: 'pro Monat, monatlich kündbar', items: ['Alles aus Camper', 'Öffentliche Reise ohne Secret Link', 'Unbegrenzt Beiträge', 'Unbegrenzt Fotos pro Beitrag', 'Gedacht für Blogs und Creator (faire Nutzung)'] },
   ],
+  plansNote: 'Die Abos Camper und Glamping sind noch nicht gebaut. Bis sie starten, reist ihr ohne diese Limiten – und kostenlos.',
   soon: 'Bald verfügbar',
-  pubTitle: 'Öffentliche Reise',
-  pubPrice: 'Abo',
-  pubNote: 'Preis folgt',
-  pubItems: ['Alles aus der privaten Reise', 'Eure Reise als öffentliche Seite – für alle sichtbar, ohne Secret Link'],
   wlLabel: 'Sagt mir Bescheid, wenn es so weit ist',
   wlPlaceholder: 'eure@email.ch',
   wlSubmit: 'Eintragen',
   wlBusy: 'Moment …',
   wlHint: 'Nur diese eine Nachricht, kein Newsletter.',
   wlError: 'Das hat nicht geklappt. Bitte Adresse prüfen und nochmals versuchen.',
-  wlDone: 'Danke – ihr steht auf der Liste. Wir melden uns, sobald öffentliche Reisen bereit sind.',
+  wlDone: 'Danke – ihr steht auf der Liste. Wir melden uns, sobald die Abos bereit sind.',
   ossTitle: 'Offen gebaut',
   ossText: 'Little Footnotes ist Open Source. Der Code liegt auf GitHub – zum Nachlesen, Mitentwickeln oder selbst Betreiben.',
   ossCta: 'Quellcode ansehen',
@@ -182,7 +170,7 @@ const de: LandingText = {
     { q: 'Wo liegen unsere Daten?', a: 'Datenbank und Fotos liegen in einem Rechenzentrum in Zürich. Wir verwenden eure Daten nicht weiter – kein KI-Training, kein Verkauf an Dritte. Ausnahmen: wenn ihr die Schreibhilfe mit Claude aktiviert oder Bilder selbst auf Instagram oder anderen Plattformen teilt.' },
     { q: 'Nutzt Little Footnotes KI?', a: 'Nur wenn ihr wollt. Die Schreibhilfe mit Claude (Anthropic) macht aus Stichworten und Fotos einen Entwurf, liest Korrektur oder fasst die letzten Tage zusammen. Sie ist erst nach eurer Einwilligung aktiv und lässt sich jederzeit ausschalten; ohne sie funktioniert alles wie gewohnt.' },
     { q: 'In welcher Sprache ist die App?', a: 'Die App selbst ist derzeit auf Deutsch. Diese Seite gibt es auch auf Englisch, Französisch und Spanisch.' },
-    { q: 'Was kostet es?', a: 'Private Reisen sind kostenlos. Öffentliche Reisen kommen später als Abo – wer sich einträgt, erfährt es zuerst.' },
+    { q: 'Was kostet es?', a: 'Backpacker ist kostenlos: ein Beitrag pro Tag mit einem Foto. Camper (CHF 5 pro Monat) und Glamping (CHF 15 pro Monat, öffentliche Reisen) kommen später – bis dahin reist ihr ohne Limiten und kostenlos. Wer mitliest, zahlt nie.' },
   ],
   finalTitle: 'Die nächste Fussnote schreibt ihr.',
 }
@@ -197,7 +185,7 @@ const en: LandingText = {
   instagramAria: 'Little Footnotes on Instagram',
   followUs: 'Follow us on Instagram',
   coffee: 'Enjoying Little Footnotes?',
-  coffeeText: 'Little Footnotes is free and ad-free. A coffee helps cover servers and further development.',
+  coffeeText: 'Little Footnotes is ad-free and free at its core. A coffee helps cover servers and further development.',
   coffeeCta: 'Buy me a coffee',
   themeLight: 'Light theme',
   themeDark: 'Dark theme',
@@ -207,7 +195,7 @@ const en: LandingText = {
   h1em: 'Share the moments',
   h1b: ' with the people who matter.',
   lead: 'Little Footnotes is a calm travel journal for you and your loved ones: a place, a few photos, one line. Family and friends follow along via a link – no feed, no likes, no account.',
-  stamps: ['Private trips are free', 'Open source', 'Data stored in Zurich', 'AI only if you want it'],
+  stamps: ['Free to start', 'Open source', 'Data stored in Zurich', 'AI only if you want it'],
   routeTag: 'Zurich → Dubai → Auckland → Wellington',
   mindfulTitle: 'Post less. Be there more.',
   mindfulText:
@@ -256,31 +244,22 @@ const en: LandingText = {
   ],
   compareNote: '«Typical travel apps» is our general assessment, not a statement about any specific product (as of November 2026). When in doubt, check the privacy policy of the app in question.',
   dataPromise: 'Your data lives in Zurich and stays yours: we don’t reuse it – no AI training, no selling to third parties. The only exceptions are the ones you trigger yourself: turning on the writing help with Claude (text and photos are then sent to Anthropic for processing) or sharing images on Instagram or other platforms.',
-  plansTitle: 'Private is free',
-  plansSub: 'Followers never pay. You only need a subscription for public trips.',
-  privTitle: 'Private trip',
-  privNote: 'for you and your loved ones',
-  privItems: [
-    'Posts with photos, videos and links',
-    'Route on the map, gallery, timeline',
-    'Secret link for the trip or a single post',
-    'Share to WhatsApp, image for Instagram',
-    'Email updates for family and friends',
-    'Writing help with Claude, if you like',
-    'Home-screen app, also offline',
+  plansTitle: 'Three ways to travel',
+  plansSub: 'Followers never pay. You only choose how much luggage you bring.',
+  plans: [
+    { name: 'Backpacker', tagline: 'Travelling light: one moment a day', price: 'CHF 0', per: 'forever', items: ['1 post per day', '1 photo per post', 'Private trip with a secret link', 'Route on the map, gallery, timeline', 'Email updates for family and friends', 'Image for Instagram, share to WhatsApp', 'Home-screen app, also offline'] },
+    { name: 'Camper', tagline: 'More room on board for the whole trip', price: 'CHF 5', per: 'per month, cancel monthly', items: ['Everything in Backpacker', '3 posts per day', '3 photos per post', 'Writing help with Claude, if you like'] },
+    { name: 'Glamping', tagline: 'Your trip as a stage – visible to everyone', price: 'CHF 15', per: 'per month, cancel monthly', items: ['Everything in Camper', 'Public trip without a secret link', 'Unlimited posts', 'Unlimited photos per post', 'Made for blogs and creators (fair use)'] },
   ],
+  plansNote: 'The Camper and Glamping plans aren’t built yet. Until they launch, you travel without these limits – and for free.',
   soon: 'Coming soon',
-  pubTitle: 'Public trip',
-  pubPrice: 'Subscription',
-  pubNote: 'Pricing to follow',
-  pubItems: ['Everything in a private trip', 'Your trip as a public page – visible to everyone, no secret link needed'],
   wlLabel: 'Let me know when it’s ready',
   wlPlaceholder: 'you@email.com',
   wlSubmit: 'Notify me',
   wlBusy: 'One moment …',
   wlHint: 'Just this one message, no newsletter.',
   wlError: 'That didn’t work. Please check the address and try again.',
-  wlDone: 'Thanks – you’re on the list. We’ll let you know as soon as public trips are ready.',
+  wlDone: 'Thanks – you’re on the list. We’ll let you know as soon as the plans are ready.',
   ossTitle: 'Built in the open',
   ossText: 'Little Footnotes is open source. The code lives on GitHub – to read, contribute to or host yourself.',
   ossCta: 'View source code',
@@ -292,7 +271,7 @@ const en: LandingText = {
     { q: 'Where is our data stored?', a: 'Database and photos are stored in a data centre in Zurich. We don’t reuse your data – no AI training, no selling to third parties. Exceptions: when you turn on the writing help with Claude or share images on Instagram or other platforms yourself.' },
     { q: 'Does Little Footnotes use AI?', a: 'Only if you want it to. The writing help with Claude (Anthropic) turns notes and photos into a draft, proofreads or sums up the last few days. It only works after you consent and can be switched off at any time; without it, everything works as usual.' },
     { q: 'Which language is the app in?', a: 'The app itself is currently in German. This page is also available in English, French and Spanish.' },
-    { q: 'How much does it cost?', a: 'Private trips are free. Public trips will come later with a subscription – sign up to hear first.' },
+    { q: 'How much does it cost?', a: 'Backpacker is free: one post a day with one photo. Camper (CHF 5 per month) and Glamping (CHF 15 per month, public trips) come later – until then you travel without limits and for free. Followers never pay.' },
   ],
   finalTitle: 'The next footnote is yours to write.',
 }
@@ -307,7 +286,7 @@ const fr: LandingText = {
   instagramAria: 'Little Footnotes sur Instagram',
   followUs: 'Suivez-nous sur Instagram',
   coffee: 'Little Footnotes vous plaît ?',
-  coffeeText: 'Little Footnotes est gratuit et sans publicité. Un café aide à financer les serveurs et le développement.',
+  coffeeText: 'Little Footnotes est sans publicité et gratuit pour l’essentiel. Un café aide à financer les serveurs et le développement.',
   coffeeCta: 'Offrir un café',
   themeLight: 'Thème clair',
   themeDark: 'Thème sombre',
@@ -317,7 +296,7 @@ const fr: LandingText = {
   h1em: 'Partager les moments',
   h1b: ' avec celles et ceux qui comptent.',
   lead: 'Little Footnotes est un carnet de voyage paisible pour vous et vos proches : un lieu, quelques photos, une phrase. Famille et amis suivent via un lien – sans fil d’actualité, sans likes, sans compte.',
-  stamps: ['Voyages privés gratuits', 'Code ouvert', 'Données à Zurich', 'IA seulement si vous voulez'],
+  stamps: ['Gratuit pour commencer', 'Code ouvert', 'Données à Zurich', 'IA seulement si vous voulez'],
   routeTag: 'Zurich → Dubaï → Auckland → Wellington',
   mindfulTitle: 'Publier moins. Être là davantage.',
   mindfulText:
@@ -366,31 +345,22 @@ const fr: LandingText = {
   ],
   compareNote: '«Applis de voyage typiques» est notre appréciation générale, pas une affirmation sur un produit précis (état novembre 2026). En cas de doute, consultez la politique de confidentialité de l’appli concernée.',
   dataPromise: 'Vos données sont à Zurich et restent les vôtres : nous ne les réutilisons pas – pas d’entraînement d’IA, pas de vente à des tiers. Seules exceptions, celles que vous déclenchez vous-même : activer l’aide à la rédaction avec Claude (texte et photos sont alors envoyés à Anthropic pour traitement) ou partager des images sur Instagram ou d’autres plateformes.',
-  plansTitle: 'Le privé est gratuit',
-  plansSub: 'Celles et ceux qui suivent ne paient jamais. L’abonnement ne concerne que les voyages publics.',
-  privTitle: 'Voyage privé',
-  privNote: 'pour vous et vos proches',
-  privItems: [
-    'Articles avec photos, vidéos et liens',
-    'Itinéraire sur la carte, galerie, frise',
-    'Lien secret pour le voyage ou un seul article',
-    'Partage WhatsApp, image pour Instagram',
-    'Nouvelles par e-mail pour famille et amis',
-    'Aide à la rédaction avec Claude, si vous voulez',
-    'App sur l’écran d’accueil, aussi hors ligne',
+  plansTitle: 'Trois façons de voyager',
+  plansSub: 'Celles et ceux qui suivent ne paient jamais. Vous choisissez seulement combien de bagages vous emportez.',
+  plans: [
+    { name: 'Backpacker', tagline: 'Voyager léger : un moment par jour', price: 'CHF 0', per: 'pour toujours', items: ['1 article par jour', '1 photo par article', 'Voyage privé avec lien secret', 'Itinéraire sur la carte, galerie, frise', 'Nouvelles par e-mail pour famille et amis', 'Image pour Instagram, partage WhatsApp', 'App sur l’écran d’accueil, aussi hors ligne'] },
+    { name: 'Camper', tagline: 'Plus de place à bord pour tout le voyage', price: 'CHF 5', per: 'par mois, résiliable chaque mois', items: ['Tout Backpacker', '3 articles par jour', '3 photos par article', 'Aide à la rédaction avec Claude, si vous voulez'] },
+    { name: 'Glamping', tagline: 'Votre voyage sur scène – visible par tous', price: 'CHF 15', per: 'par mois, résiliable chaque mois', items: ['Tout Camper', 'Voyage public sans lien secret', 'Articles illimités', 'Photos illimitées par article', 'Pensé pour les blogs et créateurs (usage raisonnable)'] },
   ],
+  plansNote: 'Les abonnements Camper et Glamping ne sont pas encore prêts. D’ici là, vous voyagez sans ces limites – et gratuitement.',
   soon: 'Bientôt disponible',
-  pubTitle: 'Voyage public',
-  pubPrice: 'Abonnement',
-  pubNote: 'Prix à venir',
-  pubItems: ['Tout le voyage privé', 'Votre voyage en page publique – visible par tous, sans lien secret'],
   wlLabel: 'Prévenez-moi quand ce sera prêt',
   wlPlaceholder: 'vous@email.ch',
   wlSubmit: 'M’inscrire',
   wlBusy: 'Un instant …',
   wlHint: 'Un seul message, pas de newsletter.',
   wlError: 'Cela n’a pas fonctionné. Vérifiez l’adresse et réessayez.',
-  wlDone: 'Merci – vous êtes sur la liste. Nous vous écrirons dès que les voyages publics seront prêts.',
+  wlDone: 'Merci – vous êtes sur la liste. Nous vous écrirons dès que les abonnements seront prêts.',
   ossTitle: 'Construit en open source',
   ossText: 'Little Footnotes est open source. Le code est sur GitHub – à lire, à améliorer ou à héberger vous-même.',
   ossCta: 'Voir le code source',
@@ -402,7 +372,7 @@ const fr: LandingText = {
     { q: 'Où sont stockées nos données ?', a: 'Base de données et photos sont stockées dans un centre de données à Zurich. Nous ne réutilisons pas vos données – pas d’entraînement d’IA, pas de vente à des tiers. Exceptions : si vous activez l’aide à la rédaction avec Claude ou partagez vous-même des images sur Instagram ou d’autres plateformes.' },
     { q: 'Little Footnotes utilise-t-il l’IA ?', a: 'Seulement si vous le souhaitez. L’aide à la rédaction avec Claude (Anthropic) transforme notes et photos en brouillon, corrige ou résume les derniers jours. Elle n’est active qu’après votre accord et se désactive à tout moment ; sans elle, tout fonctionne comme d’habitude.' },
     { q: 'Dans quelle langue est l’app ?', a: 'L’app elle-même est pour l’instant en allemand. Cette page existe aussi en anglais, français et espagnol.' },
-    { q: 'Combien ça coûte ?', a: 'Les voyages privés sont gratuits. Les voyages publics viendront plus tard avec un abonnement – inscrivez-vous pour être informé en premier.' },
+    { q: 'Combien ça coûte ?', a: 'Backpacker est gratuit : un article par jour avec une photo. Camper (CHF 5 par mois) et Glamping (CHF 15 par mois, voyages publics) arriveront plus tard – d’ici là, vous voyagez sans limites et gratuitement. Celles et ceux qui suivent ne paient jamais.' },
   ],
   finalTitle: 'La prochaine note de bas de page, c’est vous qui l’écrivez.',
 }
@@ -417,7 +387,7 @@ const es: LandingText = {
   instagramAria: 'Little Footnotes en Instagram',
   followUs: 'Síguenos en Instagram',
   coffee: '¿Te gusta Little Footnotes?',
-  coffeeText: 'Little Footnotes es gratis y sin publicidad. Un café ayuda a pagar los servidores y el desarrollo.',
+  coffeeText: 'Little Footnotes no tiene publicidad y lo esencial es gratis. Un café ayuda a pagar los servidores y el desarrollo.',
   coffeeCta: 'Invitar a un café',
   themeLight: 'Tema claro',
   themeDark: 'Tema oscuro',
@@ -427,7 +397,7 @@ const es: LandingText = {
   h1em: 'Compartir momentos',
   h1b: ' con quienes más te importan.',
   lead: 'Little Footnotes es un diario de viaje tranquilo para ti y los tuyos: un lugar, unas fotos, una frase. Familia y amigos lo siguen con un enlace – sin feed, sin likes, sin cuenta.',
-  stamps: ['Viajes privados gratis', 'Código abierto', 'Datos en Zúrich', 'IA solo si quieres'],
+  stamps: ['Gratis para empezar', 'Código abierto', 'Datos en Zúrich', 'IA solo si quieres'],
   routeTag: 'Zúrich → Dubái → Auckland → Wellington',
   mindfulTitle: 'Publicar menos. Estar más presente.',
   mindfulText:
@@ -476,31 +446,22 @@ const es: LandingText = {
   ],
   compareNote: '«Apps de viaje típicas» es nuestra valoración general, no una afirmación sobre un producto concreto (a noviembre de 2026). Ante la duda, consulta la política de privacidad de cada app.',
   dataPromise: 'Tus datos están en Zúrich y siguen siendo tuyos: no los reutilizamos – nada de entrenar IA, nada de venderlos a terceros. Las únicas excepciones son las que activas tú: encender la ayuda para escribir con Claude (texto y fotos se envían entonces a Anthropic para procesarlos) o compartir imágenes en Instagram u otras plataformas.',
-  plansTitle: 'Lo privado es gratis',
-  plansSub: 'Quien te sigue nunca paga. Solo los viajes públicos necesitarán una suscripción.',
-  privTitle: 'Viaje privado',
-  privNote: 'para ti y los tuyos',
-  privItems: [
-    'Entradas con fotos, vídeos y enlaces',
-    'Ruta en el mapa, galería, línea de tiempo',
-    'Enlace secreto para el viaje o una sola entrada',
-    'Compartir en WhatsApp, imagen para Instagram',
-    'Novedades por correo para familia y amigos',
-    'Ayuda para escribir con Claude, si quieres',
-    'App en la pantalla de inicio, también sin conexión',
+  plansTitle: 'Tres formas de viajar',
+  plansSub: 'Quien te sigue nunca paga. Tú solo eliges cuánto equipaje llevas.',
+  plans: [
+    { name: 'Backpacker', tagline: 'Equipaje ligero: un momento al día', price: 'CHF 0', per: 'para siempre', items: ['1 entrada al día', '1 foto por entrada', 'Viaje privado con enlace secreto', 'Ruta en el mapa, galería, línea de tiempo', 'Novedades por correo para familia y amigos', 'Imagen para Instagram, compartir en WhatsApp', 'App en la pantalla de inicio, también sin conexión'] },
+    { name: 'Camper', tagline: 'Más espacio a bordo para todo el viaje', price: 'CHF 5', per: 'al mes, cancela cada mes', items: ['Todo lo de Backpacker', '3 entradas al día', '3 fotos por entrada', 'Ayuda para escribir con Claude, si quieres'] },
+    { name: 'Glamping', tagline: 'Tu viaje como escenario – visible para todos', price: 'CHF 15', per: 'al mes, cancela cada mes', items: ['Todo lo de Camper', 'Viaje público sin enlace secreto', 'Entradas ilimitadas', 'Fotos ilimitadas por entrada', 'Pensado para blogs y creadores (uso razonable)'] },
   ],
+  plansNote: 'Los planes Camper y Glamping aún no están listos. Hasta entonces viajas sin estos límites – y gratis.',
   soon: 'Muy pronto',
-  pubTitle: 'Viaje público',
-  pubPrice: 'Suscripción',
-  pubNote: 'Precio por anunciar',
-  pubItems: ['Todo lo del viaje privado', 'Tu viaje como página pública – visible para todos, sin enlace secreto'],
   wlLabel: 'Avísame cuando esté listo',
   wlPlaceholder: 'tu@email.com',
   wlSubmit: 'Apuntarme',
   wlBusy: 'Un momento …',
   wlHint: 'Solo este mensaje, sin newsletter.',
   wlError: 'No ha funcionado. Revisa la dirección e inténtalo de nuevo.',
-  wlDone: 'Gracias – ya estás en la lista. Te avisaremos en cuanto los viajes públicos estén listos.',
+  wlDone: 'Gracias – ya estás en la lista. Te avisaremos en cuanto los planes estén listos.',
   ossTitle: 'Hecho en abierto',
   ossText: 'Little Footnotes es de código abierto. El código está en GitHub – para leerlo, contribuir o alojarlo tú mismo.',
   ossCta: 'Ver el código',
@@ -512,7 +473,7 @@ const es: LandingText = {
     { q: '¿Dónde se guardan nuestros datos?', a: 'La base de datos y las fotos se guardan en un centro de datos en Zúrich. No reutilizamos tus datos – nada de entrenar IA, nada de venderlos a terceros. Excepciones: si activas la ayuda para escribir con Claude o compartes tú mismo imágenes en Instagram u otras plataformas.' },
     { q: '¿Usa IA Little Footnotes?', a: 'Solo si tú quieres. La ayuda para escribir con Claude (Anthropic) convierte notas y fotos en un borrador, corrige o resume los últimos días. Solo funciona tras tu consentimiento y se desactiva en cualquier momento; sin ella, todo funciona igual.' },
     { q: '¿En qué idioma está la app?', a: 'Por ahora la app está en alemán. Esta página también está en inglés, francés y español.' },
-    { q: '¿Cuánto cuesta?', a: 'Los viajes privados son gratis. Los viajes públicos llegarán más adelante con suscripción – apúntate para enterarte primero.' },
+    { q: '¿Cuánto cuesta?', a: 'Backpacker es gratis: una entrada al día con una foto. Camper (CHF 5 al mes) y Glamping (CHF 15 al mes, viajes públicos) llegarán más adelante – hasta entonces viajas sin límites y gratis. Quien te sigue nunca paga.' },
   ],
   finalTitle: 'La próxima nota al pie la escribes tú.',
 }

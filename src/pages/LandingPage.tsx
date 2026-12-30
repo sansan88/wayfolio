@@ -342,31 +342,29 @@ const LandingPage = ({ signedIn = false }: { signedIn?: boolean }) => {
             <h2>{t.plansTitle}</h2>
             <p className="lp-sub">{t.plansSub}</p>
             <div className="lp-plans">
-              <div className="lp-plan">
-                <h3>{t.privTitle}</h3>
-                <p className="lp-plan__price">CHF 0</p>
-                <p className="lp-plan__note">{t.privNote}</p>
-                <ul>
-                  {t.privItems.map((i) => (
-                    <li key={i}>{i}</li>
-                  ))}
-                </ul>
-                <button type="button" className="lp-btn lp-btn--primary" onClick={start}>
-                  {startLabel}
-                </button>
-              </div>
-              <div className="lp-plan lp-plan--soon">
-                <span className="lp-badge">{t.soon}</span>
-                <h3>{t.pubTitle}</h3>
-                <p className="lp-plan__price">{t.pubPrice}</p>
-                <p className="lp-plan__note">{t.pubNote}</p>
-                <ul>
-                  {t.pubItems.map((i) => (
-                    <li key={i}>{i}</li>
-                  ))}
-                </ul>
-                <Waitlist t={t} />
-              </div>
+              {t.plans.map((plan, n) => (
+                <div key={plan.name} className={n === 0 ? 'lp-plan' : 'lp-plan lp-plan--soon'}>
+                  {n > 0 && <span className="lp-badge">{t.soon}</span>}
+                  <h3>{plan.name}</h3>
+                  <p className="lp-plan__tagline">{plan.tagline}</p>
+                  <p className="lp-plan__price">{plan.price}</p>
+                  <p className="lp-plan__note">{plan.per}</p>
+                  <ul>
+                    {plan.items.map((i) => (
+                      <li key={i}>{i}</li>
+                    ))}
+                  </ul>
+                  {n === 0 && (
+                    <button type="button" className="lp-btn lp-btn--primary" onClick={start}>
+                      {startLabel}
+                    </button>
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="lp-plans__foot">
+              <p>{t.plansNote}</p>
+              <Waitlist t={t} />
             </div>
           </section>
 

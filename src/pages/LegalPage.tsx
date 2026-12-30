@@ -6,7 +6,7 @@ import './LandingPage.css'
 import './LegalPage.css'
 
 const CONTACT = 'team@littlefootnotes.app'
-const STAND = '15. Dezember 2026'
+const STAND = '30. Dezember 2026'
 const home = import.meta.env.BASE_URL
 
 const Impressum = () => (
@@ -76,12 +76,13 @@ const Datenschutz = () => (
     <h3>Reisende mit Konto</h3>
     <ul>
       <li>E-Mail-Adresse und Anzeigename (für Anmeldung per E-Mail-Link und zur Kennzeichnung von Beiträgen)</li>
+      <li>Passwort, falls ihr eines festlegt – gespeichert nur als Prüfwert (Hash), nie im Klartext</li>
       <li>
         Profilfoto, falls ihr eines hochladet: auf 256 × 256 Pixel verkleinert, privat gespeichert und neben eurem Namen
         an euren Beiträgen gezeigt – für Mitreisende und für alle mit eurem Reise- oder Beitrags-Link. Ihr könnt es
         jederzeit unter «Reisen › Dein Profil» ändern oder entfernen; beim Entfernen wird die Datei gelöscht.
       </li>
-      <li>Reisen und Beiträge: Texte, Fotos, Videos, Sprachnachrichten, Links</li>
+      <li>Reisen und Beiträge: Texte, Fotos, Sprachnachrichten, Links</li>
       <li>Standorte (Koordinaten, Ortsname, Zeitpunkt), die ihr bei einem Update bewusst erfasst</li>
       <li>Antworten auf Beiträge eurer Follower</li>
     </ul>

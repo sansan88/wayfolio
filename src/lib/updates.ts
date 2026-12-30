@@ -8,12 +8,14 @@ import { signAvatars } from './members'
 import { loadRoute } from './route'
 import { reverseGeocode, toWkt, type Place, type Position } from './location'
 import { supabase } from './supabase'
-import { FEED_EDGE, FEED_QUALITY, posterFromFile } from './mediaVariants'
+import { FEED_EDGE, FEED_QUALITY } from './mediaVariants'
 
 const STORY_HOURS = 24
 /** Anzeigegrösse: lange Kante 1600 px, JPEG ~82 % – scharf auf dem Handy, meist 250–500 KB */
 const MAX_IMAGE_EDGE = 1600
-export const MAX_VIDEO_MB = 100
+/** Videos wurden 2026-12-30 ausgebaut (zu viel Speicher und Datenverkehr); bestehende bleiben abspielbar. */
+export const NO_VIDEO = 'Videos werden nicht mehr unterstützt – bitte Fotos oder eine Sprachnachricht verwenden.'
+export const isVideo = (file: Blob) => file.type.startsWith('video')
 
 export type PostKind = 'story' | 'feed' | 'background' | 'route_update' | 'poll'
 export type MediaKind = 'photo' | 'video' | 'audio'
@@ -84,6 +86,7 @@ export const uploadMedia = async (
   kind: MediaKind,
   onBytes?: (loaded: number, total: number, bytesPerSec: number | null) => void,
 ): Promise<string> => {
+  if (kind === 'video') fail(NO_VIDEO)
   // Aufnahmedatum und -ort aus den Metadaten übernehmen, bevor das Verkleinern sie entfernt
   const meta = kind === 'photo' ? await readPhotoMeta(data) : { takenAt: null, position: null }
   const blob = kind === 'photo' ? await resizeImage(data) : data
@@ -96,7 +99,7 @@ export const uploadMedia = async (
     const up = await supabase.storage.from('media').upload(thumbPath, thumb, { contentType: 'image/jpeg' })
     if (up.error) thumbPath = null
   }
-  // Feed-Grösse fürs Foto bzw. Standbild fürs Video: so laden Feed und Follower-Ansicht wenig Daten
+  // Feed-Grösse fürs Foto: so laden Feed und Follower-Ansicht wenig Daten
   const extra: Record<string, unknown> = {}
   if (kind === 'photo') {
     const feed = await resizeImage(blob, FEED_EDGE, FEED_QUALITY).catch(() => null)
@@ -104,13 +107,6 @@ export const uploadMedia = async (
       const feedPath = `${ctx.tripId}/${crypto.randomUUID()}_feed.jpg`
       const up = await supabase.storage.from('media').upload(feedPath, feed, { contentType: 'image/jpeg' })
       if (!up.error) extra.feed = feedPath
-    }
-  } else if (kind === 'video') {
-    const poster = await posterFromFile(blob)
-    if (poster) {
-      const posterPath = `${ctx.tripId}/${crypto.randomUUID()}_poster.jpg`
-      const up = await supabase.storage.from('media').upload(posterPath, poster.blob, { contentType: 'image/jpeg' })
-      if (!up.error) Object.assign(extra, { poster: posterPath, w: poster.width, h: poster.height })
     }
   }
   const contentType = kind === 'photo' ? 'image/jpeg' : blob.type || (kind === 'audio' ? 'audio/webm' : 'video/mp4')

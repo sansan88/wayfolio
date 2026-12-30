@@ -25,6 +25,7 @@ import {
   type GalleryDay,
   type GalleryItem,
 } from '../lib/gallery'
+import { isVideo, NO_VIDEO } from '../lib/updates'
 import { useTrip } from '../lib/trip'
 import { useTripShare } from '../lib/useTripShare'
 import { useFreshSignedUrls } from '../lib/freshUrls'
@@ -40,7 +41,7 @@ const GalleryPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
-  const toast = (message: string, color: 'success' | 'danger' = 'success') =>
+  const toast = (message: string, color: 'success' | 'danger' | 'warning' = 'success') =>
     presentToast({ message, duration: 2500, position: 'top', color })
 
   const refresh = useCallback(async () => {
@@ -58,7 +59,9 @@ const GalleryPage = () => {
     void refresh()
   }, [refresh])
 
-  const upload = async (files: File[]) => {
+  const upload = async (picked: File[]) => {
+    const files = picked.filter((f) => !isVideo(f))
+    if (files.length < picked.length) toast(NO_VIDEO, 'warning')
     if (!trip || !session || !files.length) return
     setBusy(`${files.length} ${files.length === 1 ? 'Datei' : 'Dateien'} werden hochgeladen …`)
     try {
@@ -121,7 +124,7 @@ const GalleryPage = () => {
         {days && days.length === 0 && (
           <IonCard>
             <IonCardContent>
-              Hier sammeln sich alle Fotos und Videos eurer Reise – aus Beiträgen und Stories. Mit «+» ladet ihr
+              Hier sammeln sich alle Fotos eurer Reise – aus Beiträgen und Stories. Mit «+» ladet ihr
               zusätzliche Bilder nur in die Galerie, ohne sie zu posten.
             </IonCardContent>
           </IonCard>
@@ -130,7 +133,7 @@ const GalleryPage = () => {
         <input
           ref={fileInput}
           type="file"
-          accept="image/*,video/*"
+          accept="image/*"
           multiple
           hidden
           onChange={(e) => {
