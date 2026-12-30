@@ -26,7 +26,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useAuth } from '../lib/auth'
 import { createInvite, loadMembers, removeMember, type Member } from '../lib/members'
 import { FREQUENCY_LABEL, removeSubscriber, tripSubscribers, type Subscriber } from '../lib/subscriptions'
-import { useTrip, type Trip } from '../lib/trip'
+import { PLAN_LABEL, useTrip, type Trip } from '../lib/trip'
 import { useCardPresenter } from '../lib/modal'
 import { toLocalIso } from '../lib/datetime'
 import DateTimeSheet from './DateTimeSheet'
@@ -48,7 +48,7 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
   const [pickingDate, setPickingDate] = useState<'start' | 'end' | null>(null)
   const { session } = useAuth()
   const userId = session!.user.id
-  const { trip: current, selectTrip, updateTrip, reload } = useTrip()
+  const { trip: current, selectTrip, updateTrip, reload, setTripPublic } = useTrip()
   const [presentToast] = useIonToast()
   const [presentAlert] = useIonAlert()
   const modal = useRef<HTMLIonModalElement>(null)
@@ -60,6 +60,7 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
   const [delay, setDelay] = useState(0)
   const [reminder, setReminder] = useState<number | null>(3)
   const [shareTips, setShareTips] = useState(true)
+  const [isPublic, setIsPublic] = useState(false)
   const [members, setMembers] = useState<Member[]>([])
   const [subscribers, setSubscribers] = useState<Subscriber[] | null>(null)
   const [saving, setSaving] = useState(false)
@@ -79,6 +80,7 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
     setDelay(trip.location_delay_minutes ?? 0)
     setReminder(trip.reminder_days === undefined ? 3 : trip.reminder_days)
     setShareTips(trip.share_tips ?? true)
+    setIsPublic(!!trip.is_public)
     void refreshMembers(trip.id)
     setSubscribers(null)
     void tripSubscribers(trip.id)
@@ -109,6 +111,28 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
               .then(() => setSubscribers((l) => l?.filter((x) => x.id !== s.id) ?? null))
               .catch((e: Error) => toast(e.message, 'danger')),
         },
+      ],
+    })
+
+  const applyPublic = async (on: boolean) => {
+    if (!trip) return
+    try {
+      await setTripPublic(trip.id, on)
+      setIsPublic(on)
+      toast(on ? 'Reise als öffentlich markiert' : 'Reise ist wieder privat')
+    } catch (e) {
+      toast((e as Error).message, 'danger')
+    }
+  }
+
+  const confirmPublic = () =>
+    presentAlert({
+      header: 'Reise öffentlich machen?',
+      message:
+        'Öffentlich heisst: Alle können eure Beiträge und Fotos sehen, auch ohne Secret Link. Ihr könnt das jederzeit wieder ausschalten.',
+      buttons: [
+        { text: 'Abbrechen', role: 'cancel' },
+        { text: 'Öffentlich machen', role: 'destructive', handler: () => void applyPublic(true) },
       ],
     })
 
@@ -277,6 +301,38 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
         <IonNote className="list-footnote">
           Links aus euren Beiträgen erscheinen bei anderen Reisenden unter «In der Nähe» – ohne Namen, Texte oder Fotos,
           Ort auf etwa 1 km gerundet und frühestens 24 Stunden nach dem Beitrag.
+        </IonNote>
+
+        <IonList inset>
+          <IonItem>
+            <IonLabel>Stufe</IonLabel>
+            <IonNote slot="end">{PLAN_LABEL[trip?.plan ?? 'backpacker'] ?? 'Backpacker'}</IonNote>
+          </IonItem>
+          {trip?.plan === 'glamping' && isOwner && (
+            <IonItem>
+              <IonToggle
+                checked={isPublic}
+                color="danger"
+                onIonChange={(e) => {
+                  const on = e.detail.checked
+                  if (on === isPublic) return
+                  // der Schalter folgt erst nach der Bestätigung
+                  e.target.checked = isPublic
+                  if (on) confirmPublic()
+                  else void applyPublic(false)
+                }}
+              >
+                Reise öffentlich machen
+              </IonToggle>
+            </IonItem>
+          )}
+        </IonList>
+        <IonNote className="list-footnote">
+          {trip?.plan === 'glamping'
+            ? isPublic
+              ? 'Diese Reise ist als öffentlich markiert. Öffentliche Seiten sind noch in Arbeit – bis dahin bleibt sie nur über den Secret Link erreichbar.'
+              : 'Diese Reise ist privat: Nur wer den Secret Link hat, kann mitlesen. Öffentlich wird sie erst, wenn ihr den Schalter ausdrücklich einschaltet und bestätigt.'
+            : 'Die Stufe bestimmt, wie viel ihr posten könnt. Wechseln lässt sie sich, sobald die Abos verfügbar sind.'}
         </IonNote>
 
         <IonList inset>
