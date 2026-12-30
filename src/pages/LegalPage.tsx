@@ -1,6 +1,6 @@
 import { IonContent, IonPage } from '@ionic/react'
 
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/social'
+import { COFFEE_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/social'
 import { savedTheme } from './landingI18n'
 import './LandingPage.css'
 import './LegalPage.css'
@@ -292,6 +292,9 @@ export const LegalFooter = () => (
       </a>
       <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
         Instagram
+      </a>
+      <a href={COFFEE_URL} target="_blank" rel="noreferrer">
+        ☕ Buy me a coffee
       </a>
       <a href={`${home}impressum`}>Impressum</a>
       <a href={`${home}datenschutz`}>Datenschutz</a>

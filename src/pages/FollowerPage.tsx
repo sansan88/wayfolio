@@ -37,7 +37,7 @@ import './LoginPage.css'
 import PageSpinner from '../components/PageSpinner'
 import LocationSheet from '../components/LocationSheet'
 import type { RoutePoint } from '../lib/route'
-import { INSTAGRAM_URL } from '../lib/social'
+import { COFFEE_URL, INSTAGRAM_URL } from '../lib/social'
 import { useFreshSignedUrls } from '../lib/freshUrls'
 
 const RouteMap = lazy(() => import('../components/RouteMap'))
@@ -239,6 +239,12 @@ const FollowerPage = ({ token }: { token: string }) => {
                 <IonIcon slot="start" icon={subscribed ? notifications : notificationsOutline} />
                 {subscribed ? 'Updates per E-Mail verwalten' : 'Updates per E-Mail erhalten'}
               </IonButton>
+            </p>
+            <p className="ion-text-center">
+              Little Footnotes ist kostenlos und ohne Werbung.{' '}
+              <a href={COFFEE_URL} target="_blank" rel="noreferrer">
+                ☕ Kaffee spendieren
+              </a>
             </p>
             <p className="ion-text-center">
               <IonNote>

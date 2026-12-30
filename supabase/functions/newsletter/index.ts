@@ -15,6 +15,7 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE
 
 const APP = 'https://littlefootnotes.app'
 const INSTAGRAM = 'https://www.instagram.com/littefootnotes'
+const COFFEE = 'https://buymeacoffee.com/sandroscalco'
 const FROM = Deno.env.get('NEWSLETTER_FROM') ?? 'Little Footnotes <team@littlefootnotes.app>'
 const MAX_POSTS = 20
 const IMAGE_DAYS = 30
@@ -215,10 +216,14 @@ const renderMail = (d: Due, posts: MailPost[]) => {
     </td></tr>
     ${cards}
     <tr><td align="center" style="padding:4px 0 26px;">${button(tripUrl, 'Ganze Reise ansehen')}</td></tr>
+    <tr><td align="center" style="padding:0 4px 24px;font:15px/1.6 ${SANS};color:${C.ink};">
+      Little Footnotes ist kostenlos und ohne Werbung. Gefallen dir die Fussnoten?<br>
+      <a href="${COFFEE}" style="color:${C.mintText};font-weight:700;">☕ Spendier mir einen Kaffee</a>
+    </td></tr>
     <tr><td style="padding:18px 4px 0;border-top:1.5px dashed ${C.line};font:13px/1.7 ${SANS};color:${C.muted};">
       Du bekommst diese Mail, weil du «${esc(d.trip_title)}» ${d.frequency === 'weekly' ? 'wöchentlich' : 'täglich'} abonniert hast.<br>
       <a href="${settings}" style="color:${C.mintText};">Abo-Einstellungen</a> · <a href="${unsubscribe}" style="color:${C.mintText};">Abmelden</a><br>
-      Made with ❤️ and some ☕️ · <a href="${APP}" style="color:${C.muted};">littlefootnotes.app</a> · <a href="${INSTAGRAM}" style="color:${C.muted};">Instagram @littefootnotes</a>
+      Made with ❤️ and some ☕️ · <a href="${APP}" style="color:${C.muted};">littlefootnotes.app</a> · <a href="${INSTAGRAM}" style="color:${C.muted};">Instagram @littefootnotes</a> · <a href="${COFFEE}" style="color:${C.muted};">Buy me a coffee</a>
     </td></tr>
   </table>
 </td></tr></table>
@@ -235,6 +240,7 @@ const renderMail = (d: Due, posts: MailPost[]) => {
     `Abmelden: ${unsubscribe}`,
     '',
     `Little Footnotes auf Instagram: ${INSTAGRAM}`,
+    `Little Footnotes ist kostenlos und ohne Werbung. Spendier mir einen Kaffee: ${COFFEE}`,
   ].join('\n')
 
   const subject =
@@ -284,7 +290,7 @@ const renderReminder = (r: Reminder) => {
     <tr><td style="padding:26px 4px 0;font:13px/1.7 ${SANS};color:${C.muted};">
       <div style="border-top:1.5px dashed ${C.line};padding-top:18px;">
       Du bekommst diese Erinnerung, weil du «${esc(r.trip_title)}» verwaltest. Ausschalten oder den Abstand ändern kannst du in der App unter Reise bearbeiten › Erinnerung.<br>
-      Made with ❤️ and some ☕️ · <a href="${APP}" style="color:${C.muted};">littlefootnotes.app</a> · <a href="${INSTAGRAM}" style="color:${C.muted};">Instagram @littefootnotes</a>
+      Made with ❤️ and some ☕️ · <a href="${APP}" style="color:${C.muted};">littlefootnotes.app</a> · <a href="${INSTAGRAM}" style="color:${C.muted};">Instagram @littefootnotes</a> · <a href="${COFFEE}" style="color:${C.muted};">Buy me a coffee</a>
       </div>
     </td></tr>
   </table>
