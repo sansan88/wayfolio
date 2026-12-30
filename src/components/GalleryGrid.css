@@ -20,6 +20,10 @@
   gap: 3px;
 }
 
+.gallery__thumb:has(.gallery__play) {
+  background: #2a2622;
+}
+
 .gallery__thumb {
   position: relative;
   aspect-ratio: 1;

@@ -29,7 +29,8 @@ const GalleryGrid = ({ days, onDelete }: Props) => {
               <button key={item.id} type="button" className="gallery__thumb" onClick={() => setIndex(all.indexOf(item))}>
                 {item.kind === 'video' ? (
                   <>
-                    <video src={`${item.url}#t=0.1`} preload="metadata" muted playsInline />
+                    {/* nur das Standbild – das Video selbst lädt erst im Vollbild */}
+                    {item.poster_url && <img src={item.poster_url} alt="" loading="lazy" />}
                     <IonIcon icon={playCircle} className="gallery__play" />
                   </>
                 ) : (
@@ -45,7 +46,7 @@ const GalleryGrid = ({ days, onDelete }: Props) => {
         {open && (
           <div className="gallery-view">
             {open.kind === 'video' ? (
-              <video src={open.url} controls autoPlay playsInline />
+              <video src={open.url} poster={open.poster_url} controls autoPlay playsInline />
             ) : (
               <img src={open.url} alt="" />
             )}

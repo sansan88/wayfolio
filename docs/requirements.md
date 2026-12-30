@@ -145,6 +145,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-100 | Schreibstil für Claude      | Als Reisende:r möchte ich in meinem Profil festlegen, in welchem Stil Claude meine Beiträge schreibt und überarbeitet (Sprache, Ton, Länge, Emojis, Titel), und zum Standard zurückkehren können, damit die Texte nach mir klingen. | Medium   | Implemented |
 | FR-101 | Newsletter ohne Doppelversand | Als Abonnent:in möchte ich jeden Beitrag höchstens einmal und erst in der überarbeiteten Fassung erhalten, damit Korrekturen kurz nach dem Posten keine zweite Mail auslösen. | High     | Implemented |
 | FR-102 | Automatische Sicherung       | Als Reisende:r möchte ich, dass ein neuer Beitrag beim Schreiben alle 30 Sekunden automatisch als Entwurf auf meinem Gerät gesichert wird, damit ich nichts verliere, wenn die Seite neu lädt. | High     | Implemented |
+| FR-103 | Sparsame Medien | Als Reisende:r möchte ich, dass Feed und Follower-Ansicht Fotos in passender Grösse und Videos erst beim Abspielen laden, damit die Reise schnell lädt und wenig Daten verbraucht. | High | Implemented |
 
 ---
 

@@ -122,7 +122,12 @@ const feed = async (link: Link, device: unknown, onlyPost?: string) => {
     .filter((p) => p.post_blocks.length > 0 || p.title)
   const paths = rows.flatMap((p) =>
     p.post_blocks
-      .flatMap((b: { media: { storage_path: string; variants: { thumb?: string } | null } | null }) => [b.media?.storage_path, b.media?.variants?.thumb])
+      .flatMap((b: { media: { storage_path: string; variants: { thumb?: string; feed?: string; poster?: string } | null } | null }) => [
+        b.media?.storage_path,
+        b.media?.variants?.thumb,
+        b.media?.variants?.feed,
+        b.media?.variants?.poster,
+      ])
       .filter(Boolean),
   )
   const urls = new Map<string, string>()
@@ -165,6 +170,10 @@ const feed = async (link: Link, device: unknown, onlyPost?: string) => {
           url: b.url,
           mediaUrl: b.media ? (urls.get(b.media.storage_path) ?? null) : null,
           thumbUrl: b.media ? (urls.get(b.media.variants?.thumb ?? '') ?? urls.get(b.media.storage_path) ?? null) : null,
+          // Foto in Feed-Grösse, Standbild und Format eines Videos – damit die Ansicht wenig Daten lädt
+          viewUrl: urls.get(b.media?.variants?.feed ?? '') ?? null,
+          posterUrl: urls.get(b.media?.variants?.poster ?? '') ?? null,
+          ratio: b.media?.variants?.w && b.media?.variants?.h ? b.media.variants.w / b.media.variants.h : null,
           route: !!b.media?.variants?.route,
         })),
       reactions,
@@ -223,7 +232,8 @@ const gallery = async (link: Link) => {
   const rows = (media ?? []).filter((m) => !(m.variants as { route?: boolean } | null)?.route)
   const paths = rows.map((m) => m.storage_path)
   const thumbOf = (m: { variants: unknown }) => (m.variants as { thumb?: string } | null)?.thumb
-  const thumbs = rows.map(thumbOf).filter(Boolean) as string[]
+  const posterOf = (m: { variants: unknown }) => (m.variants as { poster?: string } | null)?.poster
+  const thumbs = rows.flatMap((m) => [thumbOf(m), posterOf(m)]).filter(Boolean) as string[]
   // nur Ansicht, keine Download-Links für die Community
   const [view, thumbView] = paths.length
     ? await Promise.all([
@@ -241,6 +251,7 @@ const gallery = async (link: Link) => {
         kind: m.kind,
         url: urlOf(view.data, m.storage_path),
         thumb_url: thumbOf(m) ? urlOf(thumbView.data, thumbOf(m)!) : undefined,
+        poster_url: posterOf(m) ? urlOf(thumbView.data, posterOf(m)!) : undefined,
         taken_at: m.taken_at ?? m.created_at,
         // Fotoort gilt wie ein Standort: erst nach der Verzögerung sichtbar
         place: Date.parse(m.taken_at ?? m.created_at) <= cutoff ? m.taken_place : null,

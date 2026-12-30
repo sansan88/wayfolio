@@ -8,6 +8,7 @@ import { signAvatars } from './members'
 import { loadRoute } from './route'
 import { reverseGeocode, toWkt, type Place, type Position } from './location'
 import { supabase } from './supabase'
+import { FEED_EDGE, FEED_QUALITY, posterFromFile } from './mediaVariants'
 
 const STORY_HOURS = 24
 /** Anzeigegrösse: lange Kante 1600 px, JPEG ~82 % – scharf auf dem Handy, meist 250–500 KB */
@@ -40,7 +41,7 @@ const fail = (message: string): never => {
 const storyExpiry = () => new Date(Date.now() + STORY_HOURS * 3600 * 1000).toISOString()
 
 /**
- * Verkleinert ein Foto im Browser auf max. 2048 px und speichert es als JPEG.
+ * Verkleinert ein Foto im Browser auf max. 1600 px und speichert es als JPEG.
  * Das Neu-Kodieren entfernt die EXIF-Daten aus der Datei; Aufnahmezeit und Ort werden vorher
  * mit readPhotoMeta gelesen und nur in der Datenbank (für Reisende/Galerie) gespeichert.
  */
@@ -95,6 +96,23 @@ export const uploadMedia = async (
     const up = await supabase.storage.from('media').upload(thumbPath, thumb, { contentType: 'image/jpeg' })
     if (up.error) thumbPath = null
   }
+  // Feed-Grösse fürs Foto bzw. Standbild fürs Video: so laden Feed und Follower-Ansicht wenig Daten
+  const extra: Record<string, unknown> = {}
+  if (kind === 'photo') {
+    const feed = await resizeImage(blob, FEED_EDGE, FEED_QUALITY).catch(() => null)
+    if (feed && feed.size < blob.size * 0.75) {
+      const feedPath = `${ctx.tripId}/${crypto.randomUUID()}_feed.jpg`
+      const up = await supabase.storage.from('media').upload(feedPath, feed, { contentType: 'image/jpeg' })
+      if (!up.error) extra.feed = feedPath
+    }
+  } else if (kind === 'video') {
+    const poster = await posterFromFile(blob)
+    if (poster) {
+      const posterPath = `${ctx.tripId}/${crypto.randomUUID()}_poster.jpg`
+      const up = await supabase.storage.from('media').upload(posterPath, poster.blob, { contentType: 'image/jpeg' })
+      if (!up.error) Object.assign(extra, { poster: posterPath, w: poster.width, h: poster.height })
+    }
+  }
   const contentType = kind === 'photo' ? 'image/jpeg' : blob.type || (kind === 'audio' ? 'audio/webm' : 'video/mp4')
   const ext = kind === 'photo' ? 'jpg' : extensionFor(contentType, kind === 'audio' ? 'webm' : 'mp4')
   const path = `${ctx.tripId}/${crypto.randomUUID()}.${ext}`
@@ -107,7 +125,7 @@ export const uploadMedia = async (
       kind,
       storage_path: path,
       // Routenbilder markieren: nicht in der Galerie und nicht als Foto auf der Karte
-      variants: thumbPath ? { thumb: thumbPath } : {},
+      variants: { ...(thumbPath ? { thumb: thumbPath } : {}), ...extra },
       taken_at: meta.takenAt?.toISOString() ?? when(ctx),
       // Ort aus den Foto-Metadaten, sonst der beim Erfassen gewählte Ort (GPS oder Pin)
       taken_location: meta.position ? toWkt(meta.position) : ctx.position ? toWkt(ctx.position) : null,
@@ -578,6 +596,13 @@ export interface FeedBlock {
   mediaUrl: string | null
   /** Vorschaubild (klein) */
   thumbUrl?: string | null
+  /** Foto in Feed-Grösse (sonst das grosse Bild verwenden) */
+  viewUrl?: string | null
+  /** Standbild eines Videos und dessen Seitenverhältnis (Breite/Höhe) */
+  posterUrl?: string | null
+  ratio?: number | null
+  /** nur für Reisende: Medien-Eintrag, um fehlende Fassungen nachzurüsten */
+  mediaId?: string
   /** automatisch erzeugtes Routenbild */
   route?: boolean
 }
@@ -612,6 +637,15 @@ export interface FeedPost {
 
 export const EMOJIS = ['❤️', '😍', '😂', '😮', '🙏', '🎉'] as const
 
+export interface MediaVariants {
+  route?: boolean
+  thumb?: string
+  feed?: string
+  poster?: string
+  w?: number
+  h?: number
+}
+
 interface RawPost {
   id: string
   kind: PostKind
@@ -620,7 +654,7 @@ interface RawPost {
   story_expires_at: string | null
   author: { display_name: string | null; avatar_path: string | null } | null
   checkin: { id: string; place_name: string | null } | null
-  post_blocks: { id: string; position: number; kind: string; text_content: string | null; url: string | null; media: { storage_path: string; variants: { route?: boolean; thumb?: string } | null } | null }[]
+  post_blocks: { id: string; position: number; kind: string; text_content: string | null; url: string | null; media: { id: string; storage_path: string; variants: MediaVariants | null } | null }[]
   reactions: { emoji: string }[]
   replies: {
     id: string
@@ -643,7 +677,7 @@ const fetchUpdates = async (tripId: string): Promise<FeedPost[]> => {
       `id, kind, title, published_at, story_expires_at,
        author:profiles(display_name, avatar_path),
        checkin:checkins(id, place_name),
-       post_blocks!post_blocks_post_id_fkey(id, position, kind, text_content, url, media(storage_path, variants)),
+       post_blocks!post_blocks_post_id_fkey(id, position, kind, text_content, url, media(id, storage_path, variants)),
        reactions(emoji),
        replies(id, body, visibility, hidden_at, created_at, author_profile_id, follower:followers(display_name))`,
     )
@@ -655,7 +689,10 @@ const fetchUpdates = async (tripId: string): Promise<FeedPost[]> => {
   if (error) fail(error.message)
 
   const paths = (data ?? []).flatMap(
-    (p) => p.post_blocks.flatMap((b) => [b.media?.storage_path, b.media?.variants?.thumb]).filter(Boolean) as string[],
+    (p) =>
+      p.post_blocks
+        .flatMap((b) => [b.media?.storage_path, b.media?.variants?.thumb, b.media?.variants?.feed, b.media?.variants?.poster])
+        .filter(Boolean) as string[],
   )
   const urls = new Map<string, string>()
   if (paths.length) {
@@ -690,6 +727,10 @@ const fetchUpdates = async (tripId: string): Promise<FeedPost[]> => {
           mediaUrl: b.media ? (urls.get(b.media.storage_path) ?? null) : null,
           // Vorschaubild; ältere Fotos ohne Vorschau nutzen das grosse Bild
           thumbUrl: b.media ? (urls.get(b.media.variants?.thumb ?? '') ?? urls.get(b.media.storage_path) ?? null) : null,
+          viewUrl: urls.get(b.media?.variants?.feed ?? '') ?? null,
+          posterUrl: urls.get(b.media?.variants?.poster ?? '') ?? null,
+          ratio: b.media?.variants?.w && b.media.variants.h ? b.media.variants.w / b.media.variants.h : null,
+          mediaId: b.media?.id,
           route: !!b.media?.variants?.route,
         })),
       reactions,
