@@ -22,6 +22,9 @@ export type LandingText = {
   sourceAria: string
   instagramAria: string
   followUs: string
+  coffee: string
+  coffeeText: string
+  coffeeCta: string
   themeLight: string
   themeDark: string
   langLabel: string
@@ -83,6 +86,9 @@ const de: LandingText = {
   sourceAria: 'Quellcode auf GitHub',
   instagramAria: 'Little Footnotes auf Instagram',
   followUs: 'Folgt uns auf Instagram',
+  coffee: 'Gefällt euch Little Footnotes?',
+  coffeeText: 'Little Footnotes ist kostenlos und ohne Werbung. Mit einem Kaffee helft ihr, Server und Weiterentwicklung zu tragen.',
+  coffeeCta: 'Kaffee spendieren',
   themeLight: 'Helles Design',
   themeDark: 'Dunkles Design',
   langLabel: 'Sprache',
@@ -190,6 +196,9 @@ const en: LandingText = {
   sourceAria: 'Source code on GitHub',
   instagramAria: 'Little Footnotes on Instagram',
   followUs: 'Follow us on Instagram',
+  coffee: 'Enjoying Little Footnotes?',
+  coffeeText: 'Little Footnotes is free and ad-free. A coffee helps cover servers and further development.',
+  coffeeCta: 'Buy me a coffee',
   themeLight: 'Light theme',
   themeDark: 'Dark theme',
   langLabel: 'Language',
@@ -297,6 +306,9 @@ const fr: LandingText = {
   sourceAria: 'Code source sur GitHub',
   instagramAria: 'Little Footnotes sur Instagram',
   followUs: 'Suivez-nous sur Instagram',
+  coffee: 'Little Footnotes vous plaît ?',
+  coffeeText: 'Little Footnotes est gratuit et sans publicité. Un café aide à financer les serveurs et le développement.',
+  coffeeCta: 'Offrir un café',
   themeLight: 'Thème clair',
   themeDark: 'Thème sombre',
   langLabel: 'Langue',
@@ -404,6 +416,9 @@ const es: LandingText = {
   sourceAria: 'Código fuente en GitHub',
   instagramAria: 'Little Footnotes en Instagram',
   followUs: 'Síguenos en Instagram',
+  coffee: '¿Te gusta Little Footnotes?',
+  coffeeText: 'Little Footnotes es gratis y sin publicidad. Un café ayuda a pagar los servidores y el desarrollo.',
+  coffeeCta: 'Invitar a un café',
   themeLight: 'Tema claro',
   themeDark: 'Tema oscuro',
   langLabel: 'Idioma',

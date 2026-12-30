@@ -761,6 +761,65 @@
   text-decoration: none;
 }
 
+.lp-coffee {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  max-width: 620px;
+  margin: 40px auto 0;
+  padding: 22px 24px;
+  border: 1.5px dashed #e0b400;
+  border-radius: 20px;
+  background: rgba(255, 221, 0, 0.12);
+  text-align: left;
+}
+
+.lp-coffee h3 {
+  margin: 0 0 6px;
+}
+
+.lp-coffee p {
+  margin: 0 0 16px;
+}
+
+.lp-btn--coffee {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #ffdd00;
+  color: #1a1a1a;
+  text-decoration: none;
+}
+
+.lp-btn--coffee ion-icon {
+  font-size: 20px;
+}
+
+/* QR-Code nur auf grossen Bildschirmen – am Handy genügt der Knopf */
+.lp-coffee__qr {
+  display: none;
+  flex: none;
+  padding: 8px;
+  border-radius: 14px;
+  background: #fff;
+  line-height: 0;
+}
+
+@media (min-width: 900px) {
+  .lp-coffee__qr {
+    display: block;
+  }
+}
+
+@media (max-width: 560px) {
+  .lp-coffee {
+    text-align: center;
+  }
+}
+
 .lp-follow ion-icon {
   font-size: 20px;
 }

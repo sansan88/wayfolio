@@ -7,6 +7,7 @@ import {
   locationOutline,
   lockClosedOutline,
   logoGithub,
+  cafeOutline,
   logoInstagram,
   mailOutline,
   mapOutline,
@@ -19,7 +20,7 @@ import {
 
 import { joinWaitlist } from '../lib/waitlist'
 import { LegalFooter } from './LegalPage'
-import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/social'
+import { COFFEE_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/social'
 import {
   initialLang,
   LANGS,
@@ -402,6 +403,19 @@ const LandingPage = ({ signedIn = false }: { signedIn?: boolean }) => {
                 {t.followUs} · @{INSTAGRAM_HANDLE}
               </span>
             </a>
+            <aside className="lp-coffee">
+              <div className="lp-coffee__text">
+                <h3>{t.coffee}</h3>
+                <p>{t.coffeeText}</p>
+                <a className="lp-btn lp-btn--coffee" href={COFFEE_URL} target="_blank" rel="noreferrer">
+                  <IonIcon icon={cafeOutline} aria-hidden="true" />
+                  {t.coffeeCta}
+                </a>
+              </div>
+              <a className="lp-coffee__qr" href={COFFEE_URL} target="_blank" rel="noreferrer" aria-hidden="true" tabIndex={-1}>
+                <img src={`${import.meta.env.BASE_URL}coffee-qr.webp`} alt="" width="120" height="120" loading="lazy" />
+              </a>
+            </aside>
           </section>
 
           <LegalFooter />

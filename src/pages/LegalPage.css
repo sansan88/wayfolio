@@ -46,7 +46,12 @@
 
 .legal-links {
   display: inline-flex;
-  gap: 16px;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+.legal-links a {
+  white-space: nowrap;
 }
 
 .legal-love {
