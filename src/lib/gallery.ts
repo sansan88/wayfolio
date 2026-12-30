@@ -14,6 +14,11 @@ export interface GalleryItem {
   /** kleines Vorschaubild fürs Raster */
   thumb_url?: string
   thumb_path?: string
+  /** Standbild eines Videos */
+  poster_url?: string
+  poster_path?: string
+  /** Foto in Feed-Grösse (nur zum Mitlöschen) */
+  feed_path?: string
   /** Ort aus den Foto-Metadaten */
   place?: string | null
   storage_path?: string
@@ -64,7 +69,9 @@ const fetchGallery = async (tripId: string): Promise<GalleryDay[]> => {
   const rows = (data ?? []).filter((r) => !(r.variants as { route?: boolean } | null)?.route)
   const paths = rows.map((r) => r.storage_path)
   const thumbOf = (r: { variants: unknown }) => (r.variants as { thumb?: string } | null)?.thumb
-  const thumbs = rows.map(thumbOf).filter(Boolean) as string[]
+  const posterOf = (r: { variants: unknown }) => (r.variants as { poster?: string } | null)?.poster
+  // Vorschaubilder der Fotos und Standbilder der Videos
+  const thumbs = rows.flatMap((r) => [thumbOf(r), posterOf(r)]).filter(Boolean) as string[]
   const [view, download, route, thumbView] = await Promise.all([
     paths.length ? supabase.storage.from('media').createSignedUrls(paths, 3600) : Promise.resolve({ data: [] }),
     paths.length ? supabase.storage.from('media').createSignedUrls(paths, 3600, { download: true }) : Promise.resolve({ data: [] }),
@@ -81,6 +88,9 @@ const fetchGallery = async (tripId: string): Promise<GalleryDay[]> => {
       download_url: urlOf(download.data, r.storage_path),
       thumb_path: thumbOf(r),
       thumb_url: thumbOf(r) ? urlOf(thumbView.data, thumbOf(r)!) : undefined,
+      poster_path: posterOf(r),
+      feed_path: (r.variants as { feed?: string } | null)?.feed,
+      poster_url: posterOf(r) ? urlOf(thumbView.data, posterOf(r)!) : undefined,
       taken_at: r.taken_at ?? r.created_at,
       place: r.taken_place,
     }))
@@ -99,7 +109,7 @@ export const uploadToGallery = async (tripId: string, userId: string, files: Fil
 /** Datei aus Speicher und Galerie entfernen (Bausteine in Beiträgen verlieren das Bild). */
 export const deleteMedia = async (item: GalleryItem) => {
   if (item.storage_path) {
-    const { error } = await supabase.storage.from('media').remove([item.storage_path, ...(item.thumb_path ? [item.thumb_path] : [])])
+    const { error } = await supabase.storage.from('media').remove([item.storage_path, ...(item.thumb_path ? [item.thumb_path] : []), ...(item.poster_path ? [item.poster_path] : []), ...(item.feed_path ? [item.feed_path] : [])])
     if (error) throw new Error(error.message)
   }
   const { error } = await supabase.from('media').delete().eq('id', item.id)

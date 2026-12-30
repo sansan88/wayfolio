@@ -11,6 +11,7 @@ import { useRef, useState } from 'react'
 
 import { describeLink } from '../lib/links'
 import type { FeedPost } from '../lib/updates'
+import { queueFeedVariant, savePosterOnce } from '../lib/mediaVariants'
 import './PostCard.css'
 
 export const formatTime = (iso: string) =>
@@ -37,8 +38,14 @@ interface Props {
  * Video mit Hinweis, falls das Gerät das Format nicht abspielen kann (iPhone-Videos sind oft HEVC,
  * das viele Android- und Windows-Browser nicht kennen) – statt einer stummen schwarzen Fläche.
  */
-const VideoBlock = ({ src }: { src: string }) => {
+/**
+ * Video: geladen wird erst beim Abspielen (`preload="none"`) – vorher zeigt die Karte nur das Standbild.
+ * Ein Video ohne Standbild bekommt bei Reisenden eines, sobald es zum ersten Mal läuft.
+ */
+const VideoBlock = ({ block }: { block: FeedPost['blocks'][number] }) => {
   const [failed, setFailed] = useState(false)
+  const src = block.mediaUrl!
+  const capture = !!block.mediaId && !block.posterUrl
   if (failed)
     return (
       <p className="post__video-error">
@@ -48,13 +55,18 @@ const VideoBlock = ({ src }: { src: string }) => {
     )
   return (
     <video
-      className="post__media"
-      src={`${src}#t=0.1`}
+      className="post__media post__video"
+      src={src}
+      poster={block.posterUrl ?? undefined}
+      style={{ aspectRatio: String(block.ratio ?? 16 / 9) }}
+      // Leinwand fürs Standbild braucht CORS; sonst unverändert laden
+      crossOrigin={capture ? 'anonymous' : undefined}
+      onTimeUpdate={capture ? (e) => e.currentTarget.currentTime > 0.3 && void savePosterOnce(block.mediaId!, e.currentTarget) : undefined}
       controls
       controlsList="nodownload"
       disablePictureInPicture
       playsInline
-      preload="metadata"
+      preload="none"
       onError={(e) => {
         // nur echte Format-/Dekodierfehler, nicht abgebrochene Ladevorgänge
         const code = e.currentTarget.error?.code
@@ -73,7 +85,7 @@ export const MediaBlocks = ({ post, route = false, other = false }: { post: Feed
         if (b.kind === 'photo' && b.mediaUrl)
           return <img key={b.position} className={route ? 'post__media post__route' : 'post__media'} src={b.mediaUrl} alt={route ? 'Routenkarte' : ''} loading="lazy" decoding="async" />
         if (b.kind === 'video' && b.mediaUrl)
-          return <VideoBlock key={b.position} src={b.mediaUrl} />
+          return <VideoBlock key={b.position} block={b} />
         if (b.kind === 'audio' && b.mediaUrl)
           return <audio key={b.position} className="post__audio" src={b.mediaUrl} controls preload="metadata" />
         return null
@@ -128,6 +140,8 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
     const { naturalWidth: w, naturalHeight: h } = img
     if (!w || !h) return
     if (p.mediaUrl) knownRatios.set(ratioKey(p.mediaUrl), w / h)
+    // älteres Foto ohne Feed-Grösse: bei Reisenden nebenbei nachrüsten
+    if (p.mediaId && !p.viewUrl && p.mediaUrl && !p.route) queueFeedVariant(p.mediaId, p.mediaUrl)
     setRatios((cur) => (cur[p.position] ? cur : { ...cur, [p.position]: w / h }))
   }
   const first = ratios[photos[0]?.position]
@@ -141,7 +155,7 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
     return (
       <img
         className="post__media post__photo"
-        src={photos[0].mediaUrl!}
+        src={photos[0].viewUrl ?? photos[0].mediaUrl!}
         alt=""
         loading="lazy"
         decoding="async"
@@ -178,7 +192,7 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
           <div key={p.position} className="carousel__slide" style={{ aspectRatio: String(frame) }}>
             {Math.abs(i - index) <= 1 && (
             <img
-              src={p.mediaUrl!}
+              src={p.viewUrl ?? p.mediaUrl!}
               alt=""
               // nicht «lazy»: es sind ohnehin nur 2–3 Bilder im DOM, und Firefox lädt lazy-Bilder in
               // seitlich scrollenden Bereichen teils gar nicht (leere Folie)

@@ -6,6 +6,11 @@
   background: #000;
 }
 
+.post__video {
+  height: auto;
+  object-fit: contain;
+}
+
 .post__media + .post__media {
   margin-top: 2px;
 }
