@@ -149,6 +149,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-104 | Anmelden mit Passwort | Als Reisende:r möchte ich in meinem Profil zusätzlich zum Anmeldelink ein Passwort (mindestens 10 Zeichen) festlegen und mich damit anmelden, damit ich nicht jedes Mal auf eine E-Mail warten muss. | Medium | Implemented |
 | FR-105 | Keine Videos | Als Betreiber möchte ich, dass keine Videos mehr hochgeladen werden können, damit Speicher und Datenverkehr klein bleiben; bestehende Videos bleiben abspielbar. | High | Implemented |
 | FR-106 | Drei Stufen | Als Betreiber möchte ich die Stufen Backpacker (gratis, 1 Beitrag pro Tag mit 1 Foto), Camper (3 Beiträge pro Tag, 3 Fotos pro Beitrag) und Glamping (öffentlich, unbegrenzt) anbieten, damit der Betrieb gedeckt ist (siehe `docs/konzept-preismodell.md`). | Medium | Proposed |
+| FR-107 | Stufe und Öffentlich-Schalter | Als Besitzer:in einer Glamping-Reise möchte ich meine Stufe sehen und die Reise nur über einen Schalter mit Bestätigung öffentlich machen können, damit sie nie versehentlich öffentlich wird. | High | Implemented (öffentliche Seite offen) |
 
 ---
 

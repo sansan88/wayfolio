@@ -64,6 +64,11 @@ Annahmen: Limiten werden voll ausgeschöpft; jede Leserin sieht jedes Foto einma
   «unbegrenzt» braucht darum eine Regel für faire Nutzung, z. B. 100 GB Datenverkehr pro Monat inklusive
   (kostet CHF 9, es bleiben CHF 5). Darüber: Rücksprache oder ein höherer Preis.
 
+## Stand der Umsetzung
+
+- `trips.plan` und `trips.is_public` bestehen (Migration `20261230000100_trip_plan.sql`). Die Stufe vergibt der Betrieb per SQL, die App kann sie nicht ändern.
+- Glamping-Reisen sind standardmässig privat; öffentlich nur über den Schalter mit Bestätigung im Reise-Dialog (nur Owner).
+
 ## Offene Punkte vor dem Start
 
 - Limiten technisch durchsetzen (Zählung pro Tag und Reise, Meldung im Verfassen-Dialog) – am besten in der Datenbank.

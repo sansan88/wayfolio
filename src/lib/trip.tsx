@@ -17,7 +17,14 @@ export interface Trip {
   reminder_days: number | null
   /** Links dieser Reise erscheinen anonym als Tipps «In der Nähe» bei anderen Reisenden */
   share_tips: boolean
+  /** Stufe der Reise – vergibt der Betrieb, nicht die App */
+  plan: TripPlan
+  /** öffentlich sichtbar (nur Glamping, nur durch Owner ausdrücklich gesetzt) */
+  is_public: boolean
 }
+
+export type TripPlan = 'backpacker' | 'camper' | 'glamping'
+export const PLAN_LABEL: Record<TripPlan, string> = { backpacker: 'Backpacker', camper: 'Camper', glamping: 'Glamping' }
 
 export type TripDetails = Pick<Trip, 'title' | 'description' | 'starts_on' | 'ends_on' | 'location_delay_minutes' | 'reminder_days' | 'share_tips'>
 
@@ -30,6 +37,8 @@ interface TripState {
   createTrip: (title: string, startsOn: string | null) => Promise<void>
   /** Details einer beliebigen eigenen oder geteilten Reise ändern */
   updateTrip: (id: string, details: TripDetails) => Promise<void>
+  /** Reise öffentlich machen oder wieder privat stellen (nur Owner, nur Glamping) */
+  setTripPublic: (id: string, isPublic: boolean) => Promise<void>
   reload: () => Promise<void>
 }
 
@@ -63,7 +72,7 @@ const pickDefaultTrip = async (list: Trip[]): Promise<string> => {
     .sort((a, b) => (b.starts_on ?? '').localeCompare(a.starts_on ?? ''))[0]
   return (running ?? list[0]).id
 }
-const COLUMNS = 'id, owner_id, title, description, starts_on, ends_on, location_delay_minutes, reminder_days, share_tips'
+const COLUMNS = 'id, owner_id, title, description, starts_on, ends_on, location_delay_minutes, reminder_days, share_tips, plan, is_public'
 
 const remember = (id: string) => {
   try {
@@ -146,8 +155,14 @@ export const TripProvider = ({ children }: { children: ReactNode }) => {
     setTrips((list) => list.map((t) => (t.id === id ? (data as Trip) : t)))
   }
 
+  const setTripPublic = async (id: string, isPublic: boolean) => {
+    const { data, error: err } = await supabase.from('trips').update({ is_public: isPublic }).eq('id', id).select(COLUMNS).single()
+    if (err) throw new Error(err.message)
+    setTrips((list) => list.map((t) => (t.id === id ? (data as Trip) : t)))
+  }
+
   return (
-    <TripContext.Provider value={{ trips, trip, loading, error, selectTrip, createTrip, updateTrip, reload }}>
+    <TripContext.Provider value={{ trips, trip, loading, error, selectTrip, createTrip, updateTrip, setTripPublic, reload }}>
       {children}
     </TripContext.Provider>
   )
