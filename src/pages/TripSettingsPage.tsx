@@ -19,12 +19,13 @@ import {
   useIonViewWillEnter,
   useIonActionSheet,
 } from '@ionic/react'
-import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline } from 'ionicons/icons'
+import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline, keyOutline } from 'ionicons/icons'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { LargeTitle, PageHeader } from '../components/PageHeader'
 import AiStyleModal from '../components/AiStyleModal'
+import PasswordModal from '../components/PasswordModal'
 import TripEditorModal from '../components/TripEditorModal'
 import { useAiConsent } from '../lib/aiConsent'
 import { useAuth } from '../lib/auth'
@@ -63,6 +64,8 @@ const TripSettingsPage = () => {
   const update = usePwaUpdate()
   const [checking, setChecking] = useState(false)
   const [styleOpen, setStyleOpen] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
+  const hasPassword = !!session?.user.user_metadata?.has_password
 
   const toast = (message: string, color: 'success' | 'danger' = 'success') =>
     presentToast({ message, duration: 2500, position: 'top', color })
@@ -234,6 +237,10 @@ const TripSettingsPage = () => {
             <IonLabel>E-Mail</IonLabel>
             <IonNote slot="end">{session?.user.email}</IonNote>
           </IonItem>
+          <IonItem button detail onClick={() => setPasswordOpen(true)}>
+            <IonIcon slot="start" icon={keyOutline} color="primary" />
+            <IonLabel>{hasPassword ? 'Passwort ändern' : 'Passwort festlegen'}</IonLabel>
+          </IonItem>
           <IonItem button href={`${import.meta.env.BASE_URL}abos`} detail>
             <IonIcon slot="start" icon={mailOutline} color="primary" />
             <IonLabel>Meine Abos</IonLabel>
@@ -385,6 +392,7 @@ const TripSettingsPage = () => {
 
         <TripEditorModal trip={editing} onClose={() => setEditing(null)} />
         <AiStyleModal userId={userId} isOpen={styleOpen} onClose={() => setStyleOpen(false)} />
+        <PasswordModal hasPassword={hasPassword} isOpen={passwordOpen} onClose={() => setPasswordOpen(false)} />
       </IonContent>
     </IonPage>
   )

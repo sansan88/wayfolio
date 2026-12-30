@@ -47,7 +47,7 @@ import { deleteDraft, draftFiles, restoreDraft, saveDraft, type LocalDraft } fro
 import type { PostProgress, ProgressFn } from '../lib/uploadProgress'
 import type { Place, Position } from '../lib/location'
 import { useCardPresenter } from '../lib/modal'
-import { canvasToJpeg } from '../lib/updates'
+import { canvasToJpeg, isVideo, NO_VIDEO } from '../lib/updates'
 import DateTimeSheet from './DateTimeSheet'
 import LinksEditor from './LinksEditor'
 import LocationPicker from './LocationPicker'
@@ -296,7 +296,10 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
   }, [kind, initial])
 
   /** Fotos mit Ortsdaten: Ort und Aufnahmezeit gleich im Formular zeigen (ausser Ort/Zeit sind gewählt) */
-  const addFiles = async (added: File[]) => {
+  const addFiles = async (picked: File[]) => {
+    // Videos wurden ausgebaut: gar nicht erst aufnehmen
+    const added = picked.filter((f) => !isVideo(f))
+    if (added.length < picked.length) void presentToast({ message: NO_VIDEO, duration: 4000, color: 'warning', position: 'top' })
     setFiles((cur) => [...cur, ...added])
     if (kind !== 'post') return
     for (const f of added) {
@@ -830,14 +833,14 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
             </IonReorderGroup>
             <IonItem button detail={false} onClick={() => fileInput.current?.click()}>
               <IonIcon slot="start" icon={images} color="primary" />
-              <IonLabel color="primary">{kind === 'background' ? 'Fotos hinzufügen' : 'Fotos, Videos, Audio hinzufügen'}</IonLabel>
+              <IonLabel color="primary">{kind === 'background' ? 'Fotos hinzufügen' : 'Fotos oder Audio hinzufügen'}</IonLabel>
             </IonItem>
             <input
               ref={fileInput}
               type="file"
               multiple
               hidden
-              accept={kind === 'background' ? 'image/*' : 'image/*,video/*,audio/*'}
+              accept={kind === 'background' ? 'image/*' : 'image/*,audio/*'}
               onChange={(e) => {
                 void addFiles(Array.from(e.target.files ?? []))
                 e.target.value = ''

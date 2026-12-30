@@ -4,7 +4,7 @@ import { canvasToJpeg, resizeImage } from './updates'
 /**
  * Kleinere Fassungen der Medien, damit Feed und Follower-Ansicht wenig Daten laden:
  * `variants.feed` = Foto in Feed-Grösse, `variants.poster` (+ `w`/`h`) = Standbild eines Videos.
- * Neue Medien bekommen sie beim Upload; ältere rüsten Reisende hier nebenbei nach – aus dem Bild, das der
+ * Neue Fotos bekommen sie beim Upload (Videos lassen sich seit 2026-12-30 nicht mehr hochladen); ältere rüsten Reisende hier nebenbei nach – aus dem Bild, das der
  * Service Worker bereits im Cache hat, bzw. aus dem Video, das gerade abgespielt wird (kein zusätzlicher Abruf).
  */
 export const FEED_EDGE = 1080
@@ -32,34 +32,6 @@ export const posterFromElement = async (video: HTMLVideoElement): Promise<Poster
     return null
   }
 }
-
-/** Standbild aus einer Videodatei vor dem Upload. Klappt nicht mit jedem Format in jedem Browser – dann `null`. */
-export const posterFromFile = (file: Blob): Promise<PosterResult | null> =>
-  new Promise((resolve) => {
-    const url = URL.createObjectURL(file)
-    const video = document.createElement('video')
-    let done = false
-    const finish = (result: PosterResult | null) => {
-      if (done) return
-      done = true
-      clearTimeout(timer)
-      video.removeAttribute('src')
-      video.load()
-      URL.revokeObjectURL(url)
-      resolve(result)
-    }
-    const timer = setTimeout(() => finish(null), 8000)
-    video.muted = true
-    video.playsInline = true
-    video.preload = 'auto'
-    video.onerror = () => finish(null)
-    video.onloadeddata = () => {
-      // ein Stück hinein: das allererste Bild ist oft schwarz
-      video.currentTime = Math.min(0.5, (video.duration || 1) / 2)
-    }
-    video.onseeked = () => void posterFromElement(video).then(finish)
-    video.src = url
-  })
 
 type Variants = Record<string, unknown>
 

@@ -609,6 +609,22 @@
   font-size: 1.3rem;
 }
 
+.lp-plan__tagline {
+  margin-top: 4px !important;
+  color: var(--lp-muted);
+}
+
+.lp-plans__foot {
+  max-width: 560px;
+  margin: 28px auto 0;
+  text-align: center;
+}
+
+.lp-plans__foot > p {
+  margin-bottom: 14px;
+  color: var(--lp-muted);
+}
+
 .lp-plan__price {
   margin-top: 8px !important;
   font-family: var(--lp-serif);
@@ -975,7 +991,7 @@
   }
 
   .lp-plans {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
     align-items: stretch;
   }
 

@@ -11,7 +11,7 @@ import {
 } from '@ionic/react'
 import { useState, type FormEvent } from 'react'
 
-import { appUrl } from '../lib/auth'
+import { appUrl, signInWithPassword } from '../lib/auth'
 import { supabase } from '../lib/supabase'
 import './LoginPage.css'
 
@@ -22,6 +22,9 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
   const [error, setError] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [checking, setChecking] = useState(false)
+  /** Anmelden mit Passwort statt Link (nur wer eines festgelegt hat) */
+  const [usePassword, setUsePassword] = useState(false)
+  const [password, setPassword] = useState('')
 
   /** Code aus der E-Mail: gilt in jedem Browser und in der installierten App */
   const verifyCode = async (event: FormEvent) => {
@@ -43,6 +46,19 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
     event.preventDefault()
     setSending(true)
     setError(null)
+    if (usePassword) {
+      try {
+        await signInWithPassword(email, password)
+      } catch (e) {
+        setSending(false)
+        setError((e as Error).message)
+        return
+      }
+      // eingeloggt: Einladung bzw. Abos hier weiterführen, sonst in die App
+      if (invite || returnHere) window.location.reload()
+      else window.location.replace(`${appUrl()}feed`)
+      return
+    }
     const { error: err } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       // Bei Einladungen zurück auf den Einladungslink, sonst an den Anfang der App
@@ -116,13 +132,39 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
                     onIonInput={(e) => setEmail(String(e.detail.value ?? ''))}
                   />
                 </IonItem>
+                {usePassword && (
+                  <IonItem>
+                    <IonInput
+                      type="password"
+                      aria-label="Passwort"
+                      placeholder="Passwort"
+                      autocomplete="current-password"
+                      required
+                      value={password}
+                      onIonInput={(e) => setPassword(String(e.detail.value ?? ''))}
+                    />
+                  </IonItem>
+                )}
               </IonList>
-              <IonButton type="submit" expand="block" disabled={sending || !email} className="ion-margin-top">
-                {sending ? <IonSpinner name="dots" /> : 'Anmeldelink senden'}
+              <IonButton type="submit" expand="block" disabled={sending || !email || (usePassword && !password)} className="ion-margin-top">
+                {sending ? <IonSpinner name="dots" /> : usePassword ? 'Anmelden' : 'Anmeldelink senden'}
+              </IonButton>
+              <IonButton
+                fill="clear"
+                expand="block"
+                size="small"
+                onClick={() => {
+                  setUsePassword(!usePassword)
+                  setError(null)
+                }}
+              >
+                {usePassword ? 'Lieber per Link anmelden' : 'Mit Passwort anmelden'}
               </IonButton>
               <IonNote>
-                Kein Passwort nötig – du bekommst einen Link per E-Mail. Mit der Anmeldung gilt die{' '}
-                <a href={`${import.meta.env.BASE_URL}datenschutz`}>Datenschutzerklärung</a>.
+                {usePassword
+                  ? 'Passwort vergessen oder noch keines? Melde dich per Link an und lege es unter Reisen › Dein Profil fest. '
+                  : 'Kein Passwort nötig – du bekommst einen Link per E-Mail. '}
+                Mit der Anmeldung gilt die <a href={`${import.meta.env.BASE_URL}datenschutz`}>Datenschutzerklärung</a>.
               </IonNote>
               {error && (
                 <IonText color="danger">

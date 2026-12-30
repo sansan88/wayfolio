@@ -12,7 +12,7 @@ Live: **https://littlefootnotes.app**
 
 **Für Reisende (mit Konto, Anmeldung per E-Mail-Link)**
 
-- **Beitrag:** eine einzige Art, Inhalte zu erfassen – Titel (optional, sonst der Ort), Text, Fotos/Videos, Links, Ort und Zeitpunkt. Der Ort kommt automatisch per GPS oder aus den Fotodaten und lässt sich per Suche oder Pin ändern; die Uhrzeit wählt man in 5-Minuten-Schritten. Fotos, Videos und Audio lassen sich beim Erfassen und Bearbeiten über den Griff rechts in die gewünschte Reihenfolge ziehen.
+- **Beitrag:** eine einzige Art, Inhalte zu erfassen – Titel (optional, sonst der Ort), Text, Fotos, Links, Ort und Zeitpunkt. Der Ort kommt automatisch per GPS oder aus den Fotodaten und lässt sich per Suche oder Pin ändern; die Uhrzeit wählt man in 5-Minuten-Schritten. Fotos, Videos und Audio lassen sich beim Erfassen und Bearbeiten über den Griff rechts in die gewünschte Reihenfolge ziehen.
 - **Newsletter-Abos sehen:** Im Reise-Editor (Reisen › Reise antippen) stehen alle Abonnent:innen mit Name, E-Mail, Häufigkeit und Status; einzelne lassen sich entfernen. Ältere, nie bestätigte Anmeldungen erscheinen als «E-Mail nicht bestätigt».
 - **Links:** Beiträge können mehrere Links haben (Unterkunft, Museum, Google-Maps-Ort, Instagram-Profil …). Angezeigt wird nie die ganze Adresse, sondern ein Symbol, darunter der Dienst: bei Google Maps der Ortsname, bei Airbnb/Booking die Unterkunft (z. B. «Apartment · Kerikeri»), bei Instagram «@profil», sonst der Seitentitel. Titel liest die Edge Function `link-title` beim Speichern; ältere Links ohne Titel ergänzt die App einmalig im Hintergrund.
 - **Mit Claude schreiben:** Im Beitrags-Dialog machen ein paar Stichworte und/oder Fotos auf Knopfdruck einen ausformulierten Entwurf (Titel + Text, Schweizer Rechtschreibung, Stil der bisherigen Beiträge). Der Entwurf lässt sich anpassen oder rückgängig machen; gespeichert wird erst beim Posten.
@@ -52,11 +52,13 @@ Live: **https://littlefootnotes.app**
 
 ## Preise
 
-| | Private Reise | Öffentliche Reise |
-| --- | --- | --- |
-| Preis | kostenlos | Abo, **bald verfügbar** |
-| Sichtbar für | wer den Secret Link hat | alle, ohne Secret Link |
-| Status | umgesetzt | noch nicht gebaut – Interessierte tragen sich auf der Startseite in eine Warteliste ein |
+| | Backpacker | Camper | Glamping |
+| --- | --- | --- | --- |
+| Preis | kostenlos | CHF 5 pro Monat, **bald verfügbar** | CHF 15 pro Monat, **bald verfügbar** |
+| Umfang | 1 Beitrag pro Tag, 1 Foto | 3 Beiträge pro Tag, 3 Fotos pro Beitrag | unbegrenzt, öffentliche Reise |
+| Status | umgesetzt (Limiten gelten noch nicht) | noch nicht gebaut | noch nicht gebaut |
+
+Herleitung und Kostenrechnung: `docs/konzept-preismodell.md`. Interessierte tragen sich auf der Startseite in eine Warteliste ein.
 
 Follower zahlen nie.
 

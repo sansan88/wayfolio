@@ -36,12 +36,12 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 
 | ID     | Title                   | User Story                                                                                                                                             | Priority | Status      |
 | ------ | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------- |
-| FR-010 | Beitrag erfassen        | Als Reisende:r möchte ich einen Beitrag mit Text, Fotos, Videos und Ort erfassen, damit ich einen Moment festhalte.                                    | High     | Implemented |
+| FR-010 | Beitrag erfassen        | Als Reisende:r möchte ich einen Beitrag mit Text, Fotos und Ort erfassen, damit ich einen Moment festhalte.                                    | High     | Implemented |
 | FR-011 | Titel optional          | Als Reisende:r möchte ich einen Beitrag ohne Titel posten, damit ein Foto und ein Satz genügen; die Karte zeigt dann den Ort.                          | High     | Implemented |
 | FR-012 | Ort automatisch         | Als Reisende:r möchte ich, dass der Ort aus GPS oder den Fotodaten (EXIF) übernommen wird, damit ich ihn nicht eintippen muss.                        | High     | Implemented |
 | FR-013 | Ort manuell             | Als Reisende:r möchte ich den Ort per Suche oder Pin ändern, damit auch ein falscher oder fehlender Ort stimmt.                                       | High     | Implemented |
 | FR-014 | Zeitpunkt frei wählen   | Als Reisende:r möchte ich Datum und Uhrzeit (5-Minuten-Schritte) frei wählen, damit ich einen Tag nachträglich erfassen kann.                         | High     | Implemented |
-| FR-015 | Medien sortieren        | Als Reisende:r möchte ich die Reihenfolge der Fotos und Videos per Ziehen festlegen, damit das wichtigste Bild zuerst erscheint.                     | Medium   | Implemented |
+| FR-015 | Medien sortieren        | Als Reisende:r möchte ich die Reihenfolge der Fotos per Ziehen festlegen, damit das wichtigste Bild zuerst erscheint.                     | Medium   | Implemented |
 | FR-016 | Links anhängen          | Als Reisende:r möchte ich beliebig viele Links an einen Beitrag hängen, damit Follower Unterkunft oder Ort nachschlagen können.                      | Medium   | Implemented |
 | FR-017 | Links lesbar anzeigen   | Als Follower möchte ich Links als Dienst mit Namen und Symbol sehen statt als ganze URL, damit ich weiss, wohin sie führen.                           | Medium   | Implemented |
 | FR-018 | Beitrag bearbeiten      | Als Reisende:r möchte ich einen Beitrag nachträglich bearbeiten, damit ich Fehler korrigieren und Fotos ergänzen kann.                               | High     | Implemented |
@@ -146,6 +146,9 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-101 | Newsletter ohne Doppelversand | Als Abonnent:in möchte ich jeden Beitrag höchstens einmal und erst in der überarbeiteten Fassung erhalten, damit Korrekturen kurz nach dem Posten keine zweite Mail auslösen. | High     | Implemented |
 | FR-102 | Automatische Sicherung       | Als Reisende:r möchte ich, dass ein neuer Beitrag beim Schreiben alle 30 Sekunden automatisch als Entwurf auf meinem Gerät gesichert wird, damit ich nichts verliere, wenn die Seite neu lädt. | High     | Implemented |
 | FR-103 | Sparsame Medien | Als Reisende:r möchte ich, dass Feed und Follower-Ansicht Fotos in passender Grösse und Videos erst beim Abspielen laden, damit die Reise schnell lädt und wenig Daten verbraucht. | High | Implemented |
+| FR-104 | Anmelden mit Passwort | Als Reisende:r möchte ich in meinem Profil zusätzlich zum Anmeldelink ein Passwort (mindestens 10 Zeichen) festlegen und mich damit anmelden, damit ich nicht jedes Mal auf eine E-Mail warten muss. | Medium | Implemented |
+| FR-105 | Keine Videos | Als Betreiber möchte ich, dass keine Videos mehr hochgeladen werden können, damit Speicher und Datenverkehr klein bleiben; bestehende Videos bleiben abspielbar. | High | Implemented |
+| FR-106 | Drei Stufen | Als Betreiber möchte ich die Stufen Backpacker (gratis, 1 Beitrag pro Tag mit 1 Foto), Camper (3 Beiträge pro Tag, 3 Fotos pro Beitrag) und Glamping (öffentlich, unbegrenzt) anbieten, damit der Betrieb gedeckt ist (siehe `docs/konzept-preismodell.md`). | Medium | Proposed |
 
 ---
 

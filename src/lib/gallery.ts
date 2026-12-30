@@ -98,10 +98,10 @@ const fetchGallery = async (tripId: string): Promise<GalleryDay[]> => {
   return groupByDay(items, route)
 }
 
-/** Fotos/Videos nur in die Galerie laden (ohne Beitrag). */
+/** Fotos nur in die Galerie laden (ohne Beitrag). */
 export const uploadToGallery = async (tripId: string, userId: string, files: File[]) => {
   for (const file of files) {
-    const kind: MediaKind = file.type.startsWith('video') ? 'video' : 'photo'
+    const kind: MediaKind = 'photo'
     await uploadMedia({ tripId, userId, position: null, place: null }, file, kind)
   }
 }
