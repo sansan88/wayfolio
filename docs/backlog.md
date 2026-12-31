@@ -55,6 +55,9 @@ allein schon den Schutz.
 | ---------------------- | ------------------------------------------- | ---------- | ----------------------------------------- |
 | FR-047                 | Aktionen am Beitrag (Teilen, «…» als FAB)   | 2026-11-27 | UC-018 `Implemented`, Branch `claude/lucid-wozniak-8020ra` |
 | FR-057, FR-058, FR-059 | Bild für Instagram (Story, Beitrag, Motiv)  | 2026-11-27 | UC-018 `Implemented`, Branch `claude/lucid-wozniak-8020ra` |
+| FR-114 – FR-118 | Konto in der App löschen, Datenschutz in der App | 2026-12-31 | UC-025 `Implemented`, Löschung mit Testkonto auf dem Server geprüft |
+| FR-109 – FR-111, FR-113 | Ohne Netz posten und Reisen verwalten | 2026-12-31 | UC-024 `Implemented` |
+| FR-100 – FR-105, FR-107, FR-108, FR-119 – FR-125 | Anmeldung, Newsletter, Entwürfe, Medien, Unterstützung | 2026-12 | UC-001, UC-013, UC-015, UC-023, UC-026 – UC-028 `Implemented`, live |
 | FR-001 – FR-074, FR-082 (ohne FR-020, FR-056, FR-075) | Bestehende Funktionen (siehe requirements.md) | vor 2026-11-27 | live auf littlefootnotes.app; noch nicht `Verified` |
 
 ## Bewusst nicht

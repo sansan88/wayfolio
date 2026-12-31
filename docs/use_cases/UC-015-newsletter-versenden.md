@@ -9,7 +9,7 @@
 **Goal:** Neue Beiträge gemäss gewählter Häufigkeit per E-Mail an aktive Abonnent:innen bringen  
 **Status:** Implemented
 
-**Anforderungen:** FR-064, NFR-012, C-013
+**Anforderungen:** FR-064, FR-101, NFR-012, C-013
 
 ## Preconditions
 
@@ -17,9 +17,9 @@
 
 ## Main Success Scenario
 
-1. System startet alle zwei Stunden einen Versandlauf.
-2. System ermittelt die fälligen Abos: aktiv, E-Mail bestätigt, Häufigkeit «bei jedem Beitrag» oder letzte Mail vor
-   mindestens sieben Tagen, und mit reifen, noch nicht verschickten Beiträgen (BR-045, BR-062, BR-063).
+1. System startet einmal täglich um Mitternacht (UTC) einen Versandlauf.
+2. System ermittelt die fälligen Abos: aktiv, E-Mail bestätigt, Häufigkeit «täglich» oder letzte Mail vor mindestens
+   sieben Tagen, und mit reifen, noch nicht verschickten Beiträgen (BR-045, BR-062, BR-063).
 3. System sammelt pro Abo diese Beiträge der Reise, die ältesten zuerst.
 4. System stellt die Mail zusammen: Begrüssung mit Namen, pro Beitrag Titel (sonst Ort), Ort, Datum, Text, erstes
    Foto, Links mit lesbarem Namen und «Im Tagebuch ansehen →», dazu «Ganze Reise ansehen», «Abo-Einstellungen» und

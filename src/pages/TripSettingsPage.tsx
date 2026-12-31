@@ -19,13 +19,14 @@ import {
   useIonViewWillEnter,
   useIonActionSheet,
 } from '@ionic/react'
-import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline, keyOutline } from 'ionicons/icons'
+import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline, keyOutline, shieldCheckmarkOutline, trashOutline } from 'ionicons/icons'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { LargeTitle, PageHeader } from '../components/PageHeader'
 import CachedImg from '../components/CachedImg'
 import AiStyleModal from '../components/AiStyleModal'
+import DeleteAccountModal from '../components/DeleteAccountModal'
 import PasswordModal from '../components/PasswordModal'
 import TripEditorModal from '../components/TripEditorModal'
 import { useAiConsent } from '../lib/aiConsent'
@@ -67,6 +68,7 @@ const TripSettingsPage = () => {
   const update = usePwaUpdate()
   const [checking, setChecking] = useState(false)
   const [styleOpen, setStyleOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
   const hasPassword = !!session?.user.user_metadata?.has_password
 
@@ -436,14 +438,23 @@ const TripSettingsPage = () => {
         </IonList>
 
         <IonList inset>
+          <IonItem button detail href={`${import.meta.env.BASE_URL}datenschutz`}>
+            <IonIcon slot="start" icon={shieldCheckmarkOutline} color="primary" />
+            <IonLabel>Datenschutz</IonLabel>
+          </IonItem>
           <IonItem button detail={false} onClick={leave}>
             <IonIcon slot="start" icon={logOutOutline} color="danger" />
             <IonLabel color="danger">Abmelden</IonLabel>
+          </IonItem>
+          <IonItem button detail onClick={() => setDeleteOpen(true)}>
+            <IonIcon slot="start" icon={trashOutline} color="danger" />
+            <IonLabel color="danger">Konto löschen</IonLabel>
           </IonItem>
         </IonList>
 
         <TripEditorModal trip={editing} onClose={() => setEditing(null)} />
         <AiStyleModal userId={userId} isOpen={styleOpen} onClose={() => setStyleOpen(false)} />
+        <DeleteAccountModal userId={userId} email={session?.user.email} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} />
         <PasswordModal hasPassword={hasPassword} isOpen={passwordOpen} onClose={() => setPasswordOpen(false)} />
       </IonContent>
     </IonPage>

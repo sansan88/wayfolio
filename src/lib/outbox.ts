@@ -594,3 +594,11 @@ export const discardTrip = async (item: QueuedTrip) => {
     throw new Error('Für diese Reise warten noch Beiträge. Lege sie zuerst in die Entwürfe oder lösche sie.')
   await drop(item.id)
 }
+
+/** Alles Wartende eines Kontos entfernen (Konto gelöscht). Liefert die betroffenen Reisen. */
+export const forgetQueued = async (userId: string): Promise<string[]> => {
+  await load()
+  const mine = state.items.filter((x) => x.userId === userId)
+  for (const i of mine) await drop(i.id)
+  return mine.map((i) => i.tripId)
+}

@@ -8,7 +8,7 @@
 **Goal:** Eine Reise anlegen, ihre Details aktuell halten und zwischen mehreren Reisen wechseln  
 **Status:** Implemented
 
-**Anforderungen:** FR-002, FR-003, FR-006, FR-082
+**Anforderungen:** FR-002, FR-003, FR-006, FR-082, FR-110, FR-122
 
 ## Preconditions
 
@@ -16,7 +16,7 @@
 
 ## Main Success Scenario
 
-1. System zeigt nach der ersten Anmeldung «Eure erste Reise» mit Feldern für Name und Start (heute vorausgefüllt).
+1. Reisende:r wählt nach der ersten Anmeldung «Eine eigene Reise starten»; das System zeigt «Eure erste Reise» mit Feldern für Name und Start (heute vorausgefüllt).
 2. Reisende:r gibt einen Namen ein, passt bei Bedarf das Startdatum an und tippt auf «Reise anlegen».
 3. System legt die Reise an, macht sie zur aktuellen Reise und öffnet ihren Feed.
 4. Reisende:r öffnet später im Tab «Reisen» die Reise.
@@ -71,10 +71,11 @@
 
 ### A6: Speichern schlägt fehl
 
-**Trigger:** Keine Verbindung oder Serverfehler (Schritt 3 oder 7)
+**Trigger:** Serverfehler (Schritt 3 oder 7)
 **Flow:**
 
 1. System zeigt eine Fehlermeldung; die Eingaben bleiben erhalten.
+2. Ohne Netz merkt das System die Reise bzw. die Änderung vor, siehe [UC-024](UC-024-ohne-netz-posten.md).
 
 ### A7: Bearbeiten abbrechen
 
@@ -109,7 +110,7 @@ Standortverzögerung ändern.
 ### BR-025: Aktuelle Reise
 
 Feed, Karte und Galerie zeigen immer genau eine Reise, die aktuelle. Das Gerät merkt sich die zuletzt gewählte
-Reise; ohne Wahl gilt die zuletzt angelegte.
+Reise; ohne Wahl gilt die Reise mit dem jüngsten Beitrag, sonst eine laufende, sonst die zuletzt angelegte.
 
 ### Weitere Regeln
 

@@ -1,6 +1,7 @@
 import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonList, IonPage, IonSpinner, IonText } from '@ionic/react'
 import { useEffect, useState, type FormEvent } from 'react'
 
+import DeleteAccountModal from '../components/DeleteAccountModal'
 import { useAuth } from '../lib/auth'
 import { mySubscriptions } from '../lib/subscriptions'
 import { useTrip } from '../lib/trip'
@@ -8,7 +9,8 @@ import './LoginPage.css'
 
 const CreateTripPage = () => {
   const { createTrip } = useTrip()
-  const { signOut } = useAuth()
+  const { session, signOut } = useAuth()
+  const [deleteOpen, setDeleteOpen] = useState(false)
   // Wer sich angemeldet hat, will nicht zwingend selbst reisen: zuerst fragen
   const [mode, setMode] = useState<'choice' | 'trip' | 'follow'>('choice')
   const [link, setLink] = useState('')
@@ -137,7 +139,18 @@ const CreateTripPage = () => {
           <IonButton fill="clear" size="small" onClick={signOut}>
             Abmelden
           </IonButton>
+          {mode === 'choice' && (
+            <IonButton fill="clear" size="small" color="medium" onClick={() => setDeleteOpen(true)}>
+              Konto löschen
+            </IonButton>
+          )}
         </div>
+        <DeleteAccountModal
+          userId={session!.user.id}
+          email={session!.user.email}
+          isOpen={deleteOpen}
+          onClose={() => setDeleteOpen(false)}
+        />
       </IonContent>
     </IonPage>
   )
