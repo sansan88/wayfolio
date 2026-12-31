@@ -16,7 +16,7 @@
     "@capacitor/filesystem": "^8.1.7",
     "@capacitor/geolocation": "^8.2.5",
     "@capacitor/haptics": "^8.0.3",
-    "@capacitor/ios": "^8.7.2",
+    "@capacitor/ios": "8.6.2",
     "@capacitor/keyboard": "^8.0.7",
     "@capacitor/network": "^8.0.2",
     "@capacitor/preferences": "^8.0.2",
@@ -34,7 +34,7 @@
     "react-router-dom": "^6.30.6"
   },
   "devDependencies": {
-    "@capacitor/cli": "^8.7.2",
+    "@capacitor/cli": "8.6.2",
     "@fontsource/gelasio": "^6.0.2",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
