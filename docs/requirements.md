@@ -2,7 +2,7 @@
 
 Abgeleitet aus [docs/vision.md](vision.md) (Stand 2026-11-27). Status «Implemented» heisst: umgesetzt und live,
 aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sind vom Product Owner bestätigt
-(2026-11-27). Die Schwellen in NFR-025 bis NFR-030 beschreiben den gebauten Stand und sind noch zu bestätigen.
+(2026-11-27). Die Schwellen in NFR-025 bis NFR-031 beschreiben den gebauten Stand und sind noch zu bestätigen.
 
 **Rollen**
 
@@ -154,7 +154,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-109 | Offline posten | Als Reisende:r möchte ich Beiträge mit Fotos ohne Netz posten können; sie warten auf dem Gerät und gehen von selbst hoch, sobald Netz da ist, damit ich im Funkloch nicht daran denken muss. | High | Implemented |
 | FR-110 | Reisen offline verwalten | Als Reisende:r möchte ich Reisen ohne Netz anlegen und bearbeiten und in einer neuen Reise sofort schreiben, damit ich unterwegs nicht blockiert bin. | High | Implemented |
 | FR-111 | Wartende Beiträge steuern | Als Reisende:r möchte ich wartende Beiträge mit Stand und Fehler im Feed sehen und sie sofort hochladen, weiter bearbeiten oder löschen, damit ich die Kontrolle behalte. | High | Implemented |
-| FR-112 | Native iOS-App | Als Reisende:r möchte ich Little Footnotes als iOS-App nutzen, damit meine noch nicht hochgeladenen Beiträge sicher auf dem iPhone liegen. | High | In Arbeit (Projekt steht, Test auf dem Gerät und App Store offen) |
+| FR-112 | Native iOS-App | Als Reisende:r möchte ich Little Footnotes als iOS-App nutzen, damit meine noch nicht hochgeladenen Beiträge sicher auf dem iPhone liegen. | High | In Arbeit (Projekt, Store-Texte und Bilder stehen; Test auf dem Gerät und Einreichung offen) |
 | FR-113 | Offline angemeldet bleiben | Als Reisende:r möchte ich ohne Netz auch nach Tagen angemeldet bleiben, damit ich im Funkloch weiterschreiben kann. | High | Implemented |
 | FR-114 | Konto in der App löschen | Als Person mit Konto möchte ich mein Konto samt Daten selbst in der App löschen, damit ich ohne Anfrage an den Betreiber gehen kann (Pflicht im App Store, Richtlinie 5.1.1). | High | Implemented |
 | FR-115 | Folgen vor dem Löschen sehen | Als Person mit Konto möchte ich vor dem Löschen sehen, was mit jeder meiner Reisen passiert, damit ich nichts aus Versehen verliere. | High | Implemented |
@@ -168,6 +168,8 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-123 | Hinweis auf den Newsletter | Als Follower möchte ich im Tagebuch einmalig auf den Newsletter hingewiesen werden und den Hinweis ausblenden können, damit ich das Abo finde, ohne gestört zu werden. | Medium | Implemented |
 | FR-124 | Projekt unterstützen | Als Leser:in möchte ich das Projekt über «Buy me a coffee» freiwillig unterstützen, damit Little Footnotes kostenlos bleiben kann (Startseite, Follower-Ansicht, Newsletter; nicht in der iOS-App). | High | Implemented |
 | FR-125 | Fotos am Computer blättern | Als Follower möchte ich Fotos mit Pfeilen, Punkten und den Tasten ← und → blättern, damit das Karussell auch ohne Touchscreen funktioniert. | Medium | Implemented |
+| FR-126 | Links öffnen die App | Als Reisende:r möchte ich, dass Anmelde- und Einladungslinks auf dem iPhone direkt in der installierten App aufgehen, damit ich keinen Code abtippen und nicht zwischen Browser und App wechseln muss. | High | In Arbeit (gebaut; wirkt, sobald die Apple Team ID im Xcode-Projekt steht) |
+| FR-127 | Hilfe und Kontakt | Als Leser:in oder Reisende:r möchte ich eine Hilfeseite mit Kontaktadresse ohne Anmeldung öffnen, damit ich bei Fragen, Fehlern oder unpassenden Inhalten weiss, an wen ich mich wende. | High | Implemented |
 
 ---
 
@@ -202,6 +204,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | NFR-028 | Bilder bleiben sichtbar | Signierte Bild-Adressen gelten 1 Stunde; wird die App nach mehr als 45 Minuten wieder sichtbar oder lädt ein Bild nicht, holt sie neue. Fehlerantworten landen nie im Bild-Speicher. | Availability | High | Implemented |
 | NFR-029 | Löschung vollständig | Nach dem Löschen eines Kontos gibt es 0 Datensätze mit seiner Kennung oder E-Mail-Adresse in den Tabellen der App. Dateien, die sich nicht sofort entfernen lassen, werden mindestens einmal täglich erneut versucht. | Security | High | Implemented |
 | NFR-030 | Löschung ganz oder gar nicht | Schlägt das Löschen eines Kontos in der Datenbank fehl, bleiben 100 % der Daten unverändert. | Security | High | Implemented |
+| NFR-031 | Nur eigene Links | Die iOS-App öffnet aus Links nur `/auth/confirm` und `/einladung/…` von `https://littlefootnotes.app`; 0 andere Adressen oder Domains lösen eine Navigation aus, auch nicht als Ziel nach der Anmeldung. | Security | High | Implemented |
 
 ---
 
@@ -225,7 +228,8 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | C-014 | Echte Reisedaten        | Echte Reisedaten werden nur gelesen; Tests laufen mit dem Testkonto, Testdaten werden danach gelöscht.                  | Operational | High     | Implemented |
 | C-015 | Horizont Produkt-Ziel   | Das Produkt-Ziel «Reisen bleiben lebendig» wird am 27.02.2027 überprüft.                                                | Schedule    | High     | Open        |
 | C-016 | Ein Entwickler          | Entwicklung und Betrieb durch eine Person (Sandro Scalco).                                                              | Business    | Medium   | Implemented |
-| C-017 | App-Store-Regeln        | Die iOS-App erfüllt die Richtlinien von Apple: Kontolöschung in der App (5.1.1), Datenschutzerklärung in der App, keine Beiträge an die Entwicklung ohne In-App-Kauf (3.1.1). | Regulatory  | High     | Implemented |
+| C-017 | App-Store-Regeln        | Die iOS-App erfüllt die Richtlinien von Apple: Kontolöschung in der App (5.1.1), Datenschutzerklärung und Kontakt in der App (1.2, 1.5), keine Beiträge an die Entwicklung ohne In-App-Kauf und keine angekündigten Bezahlstufen (2.1, 3.1.1). | Regulatory  | High     | Implemented |
+| C-018 | App-Store-Eintrag | Texte und Bilder im App Store zeigen nur umgesetzte Funktionen und eine erfundene Demo-Reise ohne Fotos echter Reisen oder Personen; ein Eintrag pro Sprache, die die App kann (heute Deutsch). | Regulatory  | High     | Implemented |
 
 ---
 

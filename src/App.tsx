@@ -59,7 +59,7 @@ const authConfirm = path.startsWith('/auth/confirm')
 const wantsAbos = path.startsWith('/abos')
 /** Abmelden per Link aus der Newsletter-Mail: /abmelden/<token> */
 const unsubscribeToken = path.match(/^\/abmelden\/([0-9a-f]{20,})/i)?.[1] ?? null
-const legalPage = path.startsWith('/impressum') ? 'impressum' : path.startsWith('/datenschutz') ? 'datenschutz' : null
+const legalPage = (['impressum', 'datenschutz', 'hilfe'] as const).find((p) => path.startsWith(`/${p}`)) ?? null
 
 const Loading = () => (
   <IonPage>

@@ -2,7 +2,8 @@ import { IonButton, IonContent, IonPage, IonSpinner, IonText } from '@ionic/reac
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { useState } from 'react'
 
-import { localUrl } from '../lib/platform'
+import { toLocalUrl } from '../lib/deepLinks'
+import { isNativeApp, localUrl } from '../lib/platform'
 import { supabase } from '../lib/supabase'
 import './LoginPage.css'
 
@@ -19,6 +20,11 @@ const targetFrom = (search: string) => {
   let raw = search.slice(i + 5)
   try {
     if (/^https?%3A/i.test(raw)) raw = decodeURIComponent(raw)
+    // iOS-App: Das Ziel in der Mail ist die öffentliche Adresse – dieselbe Seite in der App öffnen
+    if (isNativeApp()) {
+      const target = toLocalUrl(raw)
+      return !target || target === localUrl() ? fallback : target
+    }
     const url = new URL(raw, window.location.origin)
     if (url.origin !== window.location.origin) return fallback
     // Startseite als Ziel: direkt in die App
@@ -75,7 +81,7 @@ const AuthConfirmPage = () => {
             </IonText>
           ) : (
             <>
-              <p className="login__claim">Tippe auf den Knopf, um dich in diesem Browser anzumelden.</p>
+              <p className="login__claim">Tippe auf den Knopf, um dich {isNativeApp() ? 'in der App' : 'in diesem Browser'} anzumelden.</p>
               <IonButton expand="block" onClick={() => void confirm()} disabled={busy}>
                 {busy ? <IonSpinner name="dots" /> : 'Jetzt anmelden'}
               </IonButton>

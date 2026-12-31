@@ -1,9 +1,38 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { readFileSync } from 'node:fs'
+import { defineConfig, type Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 // Unterpfad für das Hosting, z.B. BASE_PATH=/wayfolio/ für GitHub Pages. Lokal: "/".
 const base = process.env.BASE_PATH ?? '/'
+
+/**
+ * Universal Links: iOS öffnet diese Pfade in der App statt im Browser, wenn die App installiert ist.
+ * Muss zu APP_PATHS in src/lib/deepLinks.ts passen.
+ */
+const UNIVERSAL_LINK_PATHS = ['/auth/confirm', '/einladung/*']
+
+/**
+ * Schreibt /.well-known/apple-app-site-association. Die Team ID stammt aus dem Xcode-Projekt (dort entsteht sie bei
+ * der Wahl des Teams), die Bundle-ID ebenfalls. Ohne Team ID gibt es keine Datei, und die Links gehen in den Browser.
+ */
+const appleAppSiteAssociation = (): Plugin => ({
+  name: 'apple-app-site-association',
+  apply: 'build',
+  generateBundle() {
+    const project = readFileSync('ios/App/App.xcodeproj/project.pbxproj', 'utf8')
+    const team = project.match(/DEVELOPMENT_TEAM = "?([A-Z0-9]{10})"?;/)?.[1]
+    const bundleId = project.match(/PRODUCT_BUNDLE_IDENTIFIER = "?([\w.-]+)"?;/)?.[1]
+    if (!team || !bundleId) return
+    this.emitFile({
+      type: 'asset',
+      fileName: '.well-known/apple-app-site-association',
+      source: JSON.stringify({
+        applinks: { details: [{ appIDs: [`${team}.${bundleId}`], components: UNIVERSAL_LINK_PATHS.map((path) => ({ '/': path })) }] },
+      }),
+    })
+  },
+})
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -13,6 +42,7 @@ export default defineConfig({
   define: { __APP_BUILD__: JSON.stringify(new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC') },
   plugins: [
     react(),
+    appleAppSiteAssociation(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,

@@ -4,7 +4,7 @@ import { Capacitor } from '@capacitor/core'
 export const isNativeApp = () => Capacitor.isNativePlatform()
 
 /** Öffentliche Adresse der App – für alles, was die App verlässt (Reise-Links, Einladungen, Anmelde-Mails). */
-const PUBLIC_URL = 'https://littlefootnotes.app/'
+export const PUBLIC_URL = 'https://littlefootnotes.app/'
 
 /**
  * Adresse für Links nach aussen. In der iOS-App liegt die Oberfläche unter capacitor://localhost – damit könnte

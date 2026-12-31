@@ -19,7 +19,8 @@ import {
   useIonViewWillEnter,
   useIonActionSheet,
 } from '@ionic/react'
-import { addCircle, locationOutline, logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline, keyOutline, shieldCheckmarkOutline, trashOutline } from 'ionicons/icons'
+import { addCircle, locationOutline, helpCircleOutline,
+  logOutOutline, phonePortraitOutline, mailOutline, refreshOutline, sparklesOutline, pulseOutline, createOutline, keyOutline, shieldCheckmarkOutline, trashOutline } from 'ionicons/icons'
 import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
@@ -438,6 +439,10 @@ const TripSettingsPage = () => {
         </IonList>
 
         <IonList inset>
+          <IonItem button detail href={`${import.meta.env.BASE_URL}hilfe`}>
+            <IonIcon slot="start" icon={helpCircleOutline} color="primary" />
+            <IonLabel>Hilfe und Kontakt</IonLabel>
+          </IonItem>
           <IonItem button detail href={`${import.meta.env.BASE_URL}datenschutz`}>
             <IonIcon slot="start" icon={shieldCheckmarkOutline} color="primary" />
             <IonLabel>Datenschutz</IonLabel>
