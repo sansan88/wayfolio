@@ -8,7 +8,7 @@
 **Goal:** Eine Reisebegleitung zur Reise hinzufügen, damit beide Beiträge erfassen und bearbeiten  
 **Status:** Implemented
 
-**Anforderungen:** FR-004, FR-005
+**Anforderungen:** FR-004, FR-005, FR-126
 
 ## Preconditions
 
@@ -68,6 +68,16 @@
 
 1. Mitreisende:r tippt in der Mitgliederliste beim eigenen Eintrag («(du)») auf das Symbol zum Verlassen.
 2. System fragt «Reise verlassen?»; nach «Verlassen» verschwindet die Reise aus der eigenen Liste.
+
+### A6: Einladung öffnet die iOS-App
+
+**Trigger:** Die iOS-App ist installiert (Schritt 4)
+**Flow:**
+
+1. iOS öffnet den Einladungslink in der App statt im Browser (BR-081).
+2. Ist die Person noch nicht angemeldet, zeigt die App «Du bist eingeladen»; die Einladung bleibt über die Anmeldung
+   hinweg erhalten.
+3. Use Case wird bei Schritt 5 fortgesetzt.
 
 ## Postconditions
 

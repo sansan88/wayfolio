@@ -42,6 +42,7 @@ flowchart LR
         UC026[UC-026\nProfil pflegen]
         UC027[UC-027\nReise öffentlich schalten]
         UC028[UC-028\nProjekt unterstützen]
+        UC029[UC-029\nHilfe und Kontakt]
     end
     instagram([📷 Instagram])
 
@@ -87,6 +88,9 @@ flowchart LR
     reisende --> UC027
     besucher --> UC028
     follower --> UC028
+    reisende --> UC029
+    follower --> UC029
+    besucher --> UC029
     UC006 --> claude
     UC007 --> claude
     UC018 --> instagram
@@ -99,9 +103,9 @@ der Reise.
 
 | Use Case | Titel                           | Akteure                       | Anforderungen                          |
 | -------- | ------------------------------- | ----------------------------- | -------------------------------------- |
-| [UC-001](use_cases/UC-001-anmelden.md) | Anmelden                        | Reisende:r, Mitreisende:r     | FR-001, FR-104, FR-119 – FR-121 |
+| [UC-001](use_cases/UC-001-anmelden.md) | Anmelden                        | Reisende:r, Mitreisende:r     | FR-001, FR-104, FR-119 – FR-121, FR-126 |
 | [UC-002](use_cases/UC-002-reise-anlegen-und-verwalten.md) | Reise anlegen und verwalten     | Reisende:r                    | FR-002, FR-003, FR-006, FR-082, FR-110, FR-122 |
-| [UC-003](use_cases/UC-003-mitreisende-einladen.md) | Mitreisende einladen            | Reisende:r, Mitreisende:r     | FR-004, FR-005                         |
+| [UC-003](use_cases/UC-003-mitreisende-einladen.md) | Mitreisende einladen            | Reisende:r, Mitreisende:r     | FR-004, FR-005, FR-126                 |
 | [UC-004](use_cases/UC-004-beitrag-erfassen.md) | Beitrag erfassen                | Reisende:r, Mitreisende:r     | FR-010 – FR-016, FR-021                |
 | [UC-005](use_cases/UC-005-beitrag-bearbeiten-oder-loeschen.md) | Beitrag bearbeiten oder löschen | Reisende:r, Mitreisende:r     | FR-015, FR-018, FR-019, FR-047         |
 | [UC-006](use_cases/UC-006-mit-claude-schreiben.md) | Mit Claude schreiben            | Reisende:r, Mitreisende:r     | FR-030 – FR-033, FR-035                |
@@ -127,3 +131,4 @@ der Reise.
 | [UC-026](use_cases/UC-026-profil-pflegen.md) | Profil pflegen | Reisende:r, Mitreisende:r | FR-077, FR-100, FR-104, FR-118 |
 | [UC-027](use_cases/UC-027-reise-oeffentlich-schalten.md) | Reise öffentlich schalten | Reisende:r | FR-107 |
 | [UC-028](use_cases/UC-028-projekt-unterstuetzen.md) | Projekt unterstützen | Besucher:in, Follower | FR-124 |
+| [UC-029](use_cases/UC-029-hilfe-und-kontakt.md) | Hilfe finden und Kontakt aufnehmen | Reisende:r, Follower, Besucher:in | FR-127 |

@@ -27,6 +27,7 @@ import { canShare, openShareSheet } from '../lib/shareSheet'
 import { useAuth } from '../lib/auth'
 import { createInvite, loadMembers, removeMember, type Member } from '../lib/members'
 import { FREQUENCY_LABEL, removeSubscriber, tripSubscribers, type Subscriber } from '../lib/subscriptions'
+import { isNativeApp } from '../lib/platform'
 import { PLAN_LABEL, useTrip, type Trip } from '../lib/trip'
 import { useCardPresenter } from '../lib/modal'
 import { toLocalIso } from '../lib/datetime'
@@ -304,37 +305,42 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
           Ort auf etwa 1 km gerundet und frühestens 24 Stunden nach dem Beitrag.
         </IonNote>
 
-        <IonList inset>
-          <IonItem>
-            <IonLabel>Stufe</IonLabel>
-            <IonNote slot="end">{PLAN_LABEL[trip?.plan ?? 'backpacker'] ?? 'Backpacker'}</IonNote>
-          </IonItem>
-          {trip?.plan === 'glamping' && isOwner && (
-            <IonItem>
-              <IonToggle
-                checked={isPublic}
-                color="danger"
-                onIonChange={(e) => {
-                  const on = e.detail.checked
-                  if (on === isPublic) return
-                  // der Schalter folgt erst nach der Bestätigung
-                  e.target.checked = isPublic
-                  if (on) confirmPublic()
-                  else void applyPublic(false)
-                }}
-              >
-                Reise öffentlich machen
-              </IonToggle>
-            </IonItem>
-          )}
-        </IonList>
-        <IonNote className="list-footnote">
-          {trip?.plan === 'glamping'
-            ? isPublic
-              ? 'Diese Reise ist als öffentlich markiert. Öffentliche Seiten sind noch in Arbeit – bis dahin bleibt sie nur über den Secret Link erreichbar.'
-              : 'Diese Reise ist privat: Nur wer den Secret Link hat, kann mitlesen. Öffentlich wird sie erst, wenn ihr den Schalter ausdrücklich einschaltet und bestätigt.'
-            : 'Die Stufe bestimmt, wie viel ihr posten könnt. Wechseln lässt sie sich, sobald die Abos verfügbar sind.'}
-        </IonNote>
+        {/* iOS-App: keine Stufen ankündigen, die man dort nicht kaufen kann (Apple-Regeln 2.1 und 3.1.1) */}
+        {(!isNativeApp() || trip?.plan === 'glamping') && (
+          <>
+            <IonList inset>
+              <IonItem>
+                <IonLabel>Stufe</IonLabel>
+                <IonNote slot="end">{PLAN_LABEL[trip?.plan ?? 'backpacker'] ?? 'Backpacker'}</IonNote>
+              </IonItem>
+              {trip?.plan === 'glamping' && isOwner && (
+                <IonItem>
+                  <IonToggle
+                    checked={isPublic}
+                    color="danger"
+                    onIonChange={(e) => {
+                      const on = e.detail.checked
+                      if (on === isPublic) return
+                      // der Schalter folgt erst nach der Bestätigung
+                      e.target.checked = isPublic
+                      if (on) confirmPublic()
+                      else void applyPublic(false)
+                    }}
+                  >
+                    Reise öffentlich machen
+                  </IonToggle>
+                </IonItem>
+              )}
+            </IonList>
+            <IonNote className="list-footnote">
+              {trip?.plan === 'glamping'
+                ? isPublic
+                  ? 'Diese Reise ist als öffentlich markiert. Öffentliche Seiten sind noch in Arbeit – bis dahin bleibt sie nur über den Secret Link erreichbar.'
+                  : 'Diese Reise ist privat: Nur wer den Secret Link hat, kann mitlesen. Öffentlich wird sie erst, wenn ihr den Schalter ausdrücklich einschaltet und bestätigt.'
+                : 'Die Stufe bestimmt, wie viel ihr posten könnt. Wechseln lässt sie sich, sobald die Abos verfügbar sind.'}
+            </IonNote>
+          </>
+        )}
 
         <IonList inset>
           <IonListHeader>

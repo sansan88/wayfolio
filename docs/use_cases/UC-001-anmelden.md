@@ -8,7 +8,7 @@
 **Goal:** Mit der E-Mail-Adresse in die App gelangen und dort die eigenen Reisen sehen  
 **Status:** Implemented
 
-**Anforderungen:** FR-001, FR-104, FR-119, FR-120, FR-121, C-013
+**Anforderungen:** FR-001, FR-104, FR-119, FR-120, FR-121, C-013, FR-126, NFR-031
 
 ## Preconditions
 
@@ -97,6 +97,16 @@
 
 1. System zeigt «Dieser Link ist abgelaufen oder wurde schon verwendet.» und «Zur Anmeldung».
 2. Use Case wird bei Schritt 2 fortgesetzt.
+
+### A10: Link öffnet die iOS-App
+
+**Trigger:** Die iOS-App ist installiert, und Reisende:r tippt in der Mail auf den Link (Schritt 5)
+**Flow:**
+
+1. iOS öffnet die App statt des Browsers.
+2. System zeigt «Tippe auf den Knopf, um dich in der App anzumelden».
+3. Reisende:r tippt auf «Jetzt anmelden»; System meldet die Person in der App an und öffnet das Ziel des Links, sonst den
+   Feed (BR-081).
 
 ## Postconditions
 

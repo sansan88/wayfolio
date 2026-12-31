@@ -181,7 +181,7 @@ const Datenschutz = () => (
     <h2>4. Sichtbarkeit</h2>
     <p>
       Reisen sind nicht öffentlich auffindbar. Inhalte sieht nur, wer den geheimen Reise-Link hat – ein Link für
-      Tagebuch, Karte und Fotos (ansehen und herunterladen). Die Reisenden können den Link jederzeit sperren und
+      Tagebuch, Karte und Fotos, zum Ansehen ohne Download-Knopf. Die Reisenden können den Link jederzeit sperren und
       ersetzen und Standorte für Follower zeitverzögert anzeigen lassen. Fotos werden vor dem Hochladen verkleinert;
       dabei werden die eingebetteten Metadaten aus der Datei entfernt. Aufnahmezeit und Aufnahmeort werden vorher
       gelesen und nur zur Einordnung in Galerie und Karte gespeichert.
@@ -292,12 +292,66 @@ const Datenschutz = () => (
   </>
 )
 
+/** Support-Seite, auch als Support-URL im App Store hinterlegt */
+const Hilfe = () => (
+  <>
+    <h1>Hilfe und Kontakt</h1>
+    <p>
+      Fragen, Fehler oder Ideen? Schreibt an <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Hilfreich sind euer Gerät, die
+      App-Version (weiter unten im Tab «Reisen») und was ihr zuletzt gemacht habt. Bitte schickt keine Passwörter und keine
+      Anmeldecodes mit.
+    </p>
+
+    <h2>Anmelden</h2>
+    <p>
+      Gebt eure E-Mail-Adresse ein. Ihr bekommt eine E-Mail mit einem Link und einem Code, beide gelten eine Stunde. In der
+      iOS-App gebt ihr den Code ein. Kommt nichts an, schaut im Spam-Ordner nach. Unter «Reisen › Dein Profil» könnt ihr
+      zusätzlich ein Passwort festlegen.
+    </p>
+
+    <h2>Familie und Freunde einladen</h2>
+    <p>
+      Tippt oben rechts im Feed auf das Teilen-Symbol und verschickt den Reise-Link. Wer ihn hat, liest im Browser mit, ohne
+      App und ohne Konto. Wer mitschreiben soll, braucht eine Einladung: «Reisen», eure Reise bearbeiten, «Mitreisende».
+    </p>
+
+    <h2>Schreiben ohne Netz</h2>
+    <p>
+      Neue Beiträge und Reisen könnt ihr auch ohne Netz erfassen. Sie warten auf eurem Gerät und werden hochgeladen, sobald
+      ihr wieder online seid und die App offen ist. Einen Beitrag, der schon veröffentlicht ist, könnt ihr nur mit Netz
+      ändern.
+    </p>
+
+    <h2>Ort stimmt nicht oder fehlt</h2>
+    <p>
+      Tippt im Beitrag auf «Ort» und sucht ihn oder setzt den Pin. Damit die App den Ort selbst findet, erlaubt ihr den
+      Standort in den iPhone-Einstellungen unter «Little Footnotes».
+    </p>
+
+    <h2>Unpassende Inhalte melden</h2>
+    <p>
+      Seht ihr unter «In der Nähe» oder in einem geteilten Tagebuch etwas Unpassendes, schickt uns den Link oder ein
+      Bildschirmfoto an <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Wir prüfen es und entfernen unzulässige Inhalte.
+    </p>
+
+    <h2>Konto löschen</h2>
+    <p>
+      Ganz unten im Tab «Reisen» unter «Konto löschen». Was dabei genau gelöscht wird, steht in der{' '}
+      <a href={`${home}datenschutz`}>Datenschutzerklärung</a> unter Ziffer 7.
+    </p>
+  </>
+)
+
 /** Gleiches Design wie auf der Startseite: gespeicherte Wahl, sonst Systemeinstellung. */
 const pageTheme = () =>
   savedTheme() ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 
-/** Impressum und Datenschutzerklärung – ohne Anmeldung erreichbar. */
-const LegalPage = ({ page }: { page: 'impressum' | 'datenschutz' }) => (
+const PAGES = { impressum: Impressum, datenschutz: Datenschutz, hilfe: Hilfe }
+
+/** Impressum, Datenschutzerklärung und Hilfe – ohne Anmeldung erreichbar. */
+const LegalPage = ({ page }: { page: keyof typeof PAGES }) => {
+  const Page = PAGES[page]
+  return (
   <IonPage>
     <IonContent>
       <div className="lp" data-theme={pageTheme()}>
@@ -308,12 +362,13 @@ const LegalPage = ({ page }: { page: 'impressum' | 'datenschutz' }) => (
             </a>
           </div>
         </header>
-        <article className="legal">{page === 'impressum' ? <Impressum /> : <Datenschutz />}</article>
+        <article className="legal"><Page /></article>
         <LegalFooter />
       </div>
     </IonContent>
   </IonPage>
-)
+  )
+}
 
 export const LegalFooter = () => (
   <footer className="lp-footer">
@@ -336,6 +391,7 @@ export const LegalFooter = () => (
           ☕ Buy me a coffee
         </a>
       )}
+      <a href={`${home}hilfe`}>Hilfe</a>
       <a href={`${home}impressum`}>Impressum</a>
       <a href={`${home}datenschutz`}>Datenschutz</a>
     </span>

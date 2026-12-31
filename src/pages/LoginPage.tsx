@@ -63,10 +63,11 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
       else window.location.replace(`${localUrl()}feed`)
       return
     }
+    const here = window.location.pathname.slice(import.meta.env.BASE_URL.length) + window.location.search
     const { error: err } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       // Bei Einladungen zurück auf den Einladungslink, sonst an den Anfang der App
-      options: { emailRedirectTo: (invite || returnHere) && !native ? window.location.href : appUrl() },
+      options: { emailRedirectTo: invite || returnHere ? `${appUrl()}${here}` : appUrl() },
     })
     setSending(false)
     if (err) setError(err.message)
@@ -95,8 +96,7 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
               <p>
                 {native ? (
                   <>
-                    Wir haben eine E-Mail an <strong>{email}</strong> geschickt. Gib hier den Code daraus ein – der Link in
-                    der Mail würde den Browser anmelden, nicht diese App.
+                    Wir haben eine E-Mail an <strong>{email}</strong> geschickt. Gib hier den Code daraus ein:
                   </>
                 ) : (
                   <>

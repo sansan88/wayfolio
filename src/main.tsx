@@ -17,6 +17,7 @@ import '@ionic/react/css/palettes/dark.system.css'
 import './theme/variables.css'
 import { captureInstallPrompt } from './lib/pwa'
 import { initCrashWatch } from './lib/crashWatch'
+import { initDeepLinks } from './lib/deepLinks'
 import { initNetwork } from './lib/offline'
 import { initOutbox } from './lib/outbox'
 import { isNativeApp } from './lib/platform'
@@ -40,6 +41,7 @@ if ('caches' in window) void caches.delete('wayfolio-media').catch(() => undefin
 // Service Worker mit Update-Hinweis («Neue Version verfügbar») – die iOS-App bringt ihre Dateien selbst mit
 if (isNativeApp()) document.documentElement.classList.add('native-app')
 else initPwaUpdates()
+initDeepLinks()
 // unerwartete Neustarts (z. B. iOS beendet die Seite) lokal festhalten – sichtbar unter Reisen › App
 initCrashWatch(__APP_BUILD__)
 

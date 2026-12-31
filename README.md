@@ -33,8 +33,9 @@ Live: **https://littlefootnotes.app**
 - **In der Nähe entdecken:** Kompass oben links im Feed. Rund um den Standort (sonst den letzten Ort der Reise) drei Reiter: «Reisende» (Links aus Beiträgen anderer Reisen – ohne Namen, Texte oder Fotos, Ort auf ~1 km gerundet, frühestens 24 h später; pro Reise abschaltbar unter Reise bearbeiten › «Links als Tipps teilen»), «Wikipedia» und «Orte» (OpenStreetMap). Umkreis 5–50 km.
 - **Erinnerung bei Funkstille:** Kommt bei einer laufenden Reise 3 Tage lang kein Beitrag, bekommen die Besitzer:innen eine Mail «Bist du noch da?». Höchstens eine pro Pause; unter Reise bearbeiten › Erinnerung auf 2, 3, 5 oder 7 Tage stellen oder ausschalten.
 - **Mehrere Reisen und Stufe:** Unter Reisen zwischen Reisen wechseln und neue anlegen. Bei der Stufe Glamping gibt es den Schalter «Reise öffentlich machen» (nur Besitzer:in, mit Bestätigung; die öffentlichen Seiten sind noch nicht gebaut).
-- **Anmeldung:** Der Link aus der E-Mail funktioniert in jedem Browser, der Code auch auf einem anderen Gerät und in der iOS-App. Unter Reisen › Dein Profil lässt sich zusätzlich ein Passwort festlegen.
+- **Anmeldung:** Der Link aus der E-Mail funktioniert in jedem Browser, der Code auch auf einem anderen Gerät und in der iOS-App. Ist die iOS-App installiert, öffnet der Link sie direkt (siehe «Universal Links»). Unter Reisen › Dein Profil lässt sich zusätzlich ein Passwort festlegen.
 - **Konto löschen:** ganz unten unter Reisen (ohne Reise auf der Willkommensseite oder unter «Meine Abos»). Die App zeigt vorher, was mit jeder Reise passiert: Reisen ohne Mitreisende werden samt Fotos gelöscht, gemeinsame gehen an die Person, die am längsten mitreist; die eigenen Beiträge darin kann man löschen oder ohne Namen stehen lassen.
+- **Hilfe und Kontakt:** `/hilfe`, ohne Anmeldung erreichbar; im Tab «Reisen», in der Fusszeile der Startseite und als Support-Link im App Store.
 - **PWA:** installierbar auf dem Home-Bildschirm, offline nutzbar (zuletzt geladene Beiträge, Fotos, Kartenkacheln; Beiträge und Reisen erfassen, hochgeladen wird später), Hinweis bei neuen Versionen.
 
 **Für Familie und Freunde (ohne Konto)**
@@ -111,6 +112,8 @@ supabase/functions/ai-draft/       Beitragsentwürfe mit Claude
 supabase/functions/delete-account/ Konto löschen
                          weitere: newsletter, link-title, nearby
 ios/                     Xcode-Projekt der iOS-App (Capacitor)
+resources/store/         Texte und Bilder für den App Store
+scripts/store/           Demo-Reise und Skripte dafür
 docs/                    Vision, Anforderungen, Use Cases, Backlog, Konzepte
 ```
 
@@ -150,11 +153,28 @@ npx cap open ios
 
 In Xcode: Target «App» → *Signing & Capabilities* → eigenes Team wählen, iPhone anschliessen, ▶. Mit einer kostenlosen Apple-ID läuft die App 7 Tage, für TestFlight und App Store braucht es das Apple Developer Program. Nach jeder Änderung am Code wieder `npm run cap:sync`.
 
-**Anmelden:** mit dem Code aus der E-Mail oder mit Passwort. Der Link in der Mail öffnet den Browser, nicht die App.
+**Anmelden:** mit dem Code aus der E-Mail, mit Passwort oder über den Link in der Mail, sobald die Universal Links aktiv sind.
+
+**Universal Links:** Anmelde- und Einladungslinks (`/auth/confirm`, `/einladung/…`) öffnen die App. Dafür braucht es die Team ID aus dem Apple Developer Program:
+
+1. In Xcode unter *Signing & Capabilities* das bezahlte Team wählen. Xcode schreibt `DEVELOPMENT_TEAM` in `project.pbxproj`; diese Änderung einchecken.
+2. Beim nächsten Deploy entsteht daraus `https://littlefootnotes.app/.well-known/apple-app-site-association` (`vite.config.ts`).
+3. Prüfen, was Apple davon sieht: `https://app-site-association.cdn-apple.com/a/v1/littlefootnotes.app`. Danach die App neu installieren.
+
+Mit einer kostenlosen Apple-ID lässt sich die App wegen «Associated Domains» nicht signieren. Wer vor dem Beitritt testen will, entfernt diese Capability in Xcode vorübergehend.
 
 **Prüfung ohne Mac:** `.github/workflows/ios.yml` kompiliert die App auf einem macOS-Runner für den Simulator, startet sie und legt ein Bildschirmfoto als Artefakt ab.
 
-**Noch offen für den App Store:** Universal Links für Anmelde- und Reise-Links (brauchen die Apple Team ID), Store-Texte und Bilder.
+**App Store:** Texte, Links, Datenschutz-Angaben, Altersfreigabe und Review-Hinweise stehen in `resources/store/de/apple.md`, die Bilder daneben (`iphone-69/`, `ipad-13/`). Sie zeigen eine erfundene Demo-Reise mit Illustrationen. Neu erzeugen:
+
+```bash
+npm i --no-save playwright && npx playwright install chromium
+BASE_PATH=/ npm run build && BASE_PATH=/ npx vite preview --port 4173   # in einem zweiten Terminal offen lassen
+node scripts/store/screenshots.cjs                # alle; oder z. B.: iphone-69 karte
+node scripts/store/count.cjs                      # Zeichen der Texte zählen
+```
+
+**Noch offen für den App Store:** Beitritt zum Apple Developer Program, Test auf einem echten iPhone, Demo-Konto für das Review, Einreichung in App Store Connect.
 
 **Grenzen:** Karten zeigen ohne Netz keine Kacheln. Bereits veröffentlichte Beiträge lassen sich nur mit Netz ändern. Wechselt die App in den Hintergrund, pausiert das Hochladen und geht beim nächsten Öffnen weiter.
 
