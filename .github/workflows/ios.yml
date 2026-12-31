@@ -19,7 +19,12 @@ concurrency:
 
 jobs:
   simulator:
-    runs-on: macos-26
+    # zwei Maschinen-Gruppen, weil GitHub die macOS-Runner zeitweise nicht zuteilen kann
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -28,6 +33,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
+
+      # Capacitor 8 braucht Xcode 26
+      - name: Xcode wählen
+        run: |
+          ls -d /Applications/Xcode*.app
+          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          test -n "$XCODE"
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
 
       - run: npm ci
 
@@ -38,7 +52,6 @@ jobs:
 
       - name: Kompilieren
         run: |
-          xcodebuild -version
           xcodebuild build \
             -project ios/App/App.xcodeproj \
             -scheme App \
@@ -66,6 +79,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-start
+          name: ios-start-${{ matrix.runner }}
           path: start.png
           if-no-files-found: ignore
