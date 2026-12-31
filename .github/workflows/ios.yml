@@ -57,23 +57,8 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             -quiet
 
-      - name: Im Simulator starten
-        run: |
-          UDID=$(xcrun simctl list devices available -j | python3 -c "
-          import json, sys
-          d = json.load(sys.stdin)['devices']
-          print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
-          xcrun simctl boot "$UDID"
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$UDID" app.littlefootnotes
-          sleep 25
-          xcrun simctl io "$UDID" screenshot start.png
-          # läuft die App noch?
-          xcrun simctl spawn "$UDID" launchctl list | grep app.littlefootnotes
-
-      # «App läuft» heisst noch nicht, dass die Oberfläche geladen ist (weisser Bildschirm): Text im Bild suchen
-      - name: Anmeldeseite sichtbar?
+      # Texterkennung vorab übersetzen: das dauert auf dem Runner länger als der Start der App
+      - name: Texterkennung vorbereiten
         run: |
           cat > ocr.swift <<'EOF'
           import AppKit
@@ -84,9 +69,42 @@ jobs:
           try VNImageRequestHandler(cgImage: image).perform([request])
           for o in request.results ?? [] { print(o.topCandidates(1).first?.string ?? "") }
           EOF
-          swift ocr.swift | tee text.txt
-          grep -q "Anmelden" text.txt
-          grep -q "Code per E-Mail" text.txt
+          swiftc ocr.swift -o ocr
+
+      - name: Im Simulator starten
+        run: |
+          UDID=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)['devices']
+          print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          echo "UDID=$UDID" >> "$GITHUB_ENV"
+          xcrun simctl boot "$UDID"
+          xcrun simctl bootstatus "$UDID" -b
+          xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl launch "$UDID" app.littlefootnotes
+
+      # «App läuft» heisst noch nicht, dass die Oberfläche geladen ist (weisser Bildschirm): Text im Bild suchen.
+      # Der Simulator ist hier unterschiedlich schnell, darum bis zu 3 Minuten lang nachsehen statt fest zu warten.
+      - name: Anmeldeseite sichtbar?
+        run: |
+          START=$SECONDS
+          while true; do
+            xcrun simctl io "$UDID" screenshot start.png
+            ./ocr > text.txt
+            if grep -q "Anmelden" text.txt && grep -q "Code per E-Mail" text.txt; then
+              echo "sichtbar nach $((SECONDS - START)) s"
+              break
+            fi
+            if [ $((SECONDS - START)) -gt 180 ]; then
+              echo "nach 3 Minuten nicht sichtbar, erkannter Text:"
+              cat text.txt
+              xcrun simctl spawn "$UDID" log show --last 6m --style compact --predicate 'process == "App"' | grep -iE "error|fault|capacitor|js|console" | tail -80
+              exit 1
+            fi
+            sleep 5
+          done
+          # läuft die App noch?
+          xcrun simctl spawn "$UDID" launchctl list | grep app.littlefootnotes
 
       - uses: actions/upload-artifact@v4
         if: always()
