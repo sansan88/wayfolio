@@ -52,6 +52,8 @@ export const followerApi = (token: string) => ({
   react: (postId: string, emoji: string) => call(token, 'react', { post_id: postId, emoji }),
   reply: (postId: string, body: string, isPrivate: boolean) => call(token, 'reply', { post_id: postId, body, private: isPrivate }),
   subscribe: (email: string, frequency: string) => call(token, 'subscribe', { email, frequency }),
+  /** Newsletter-Wunsch auf dem Server vormerken – eingelöst nach der Anmeldung, egal in welchem Browser */
+  subscribeIntent: (email: string, frequency: string) => call(token, 'subscribe_intent', { email, frequency }),
   unsubscribe: () => call(token, 'unsubscribe'),
 })
 

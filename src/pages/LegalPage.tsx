@@ -132,7 +132,8 @@ const Datenschutz = () => (
       <li>
         E-Mail-Adresse, freiwillig ein Name, abonnierte Reisen, gewünschte Häufigkeit (täglich oder
         wöchentlich), Pausen und Versandzeitpunkte. Die Adresse wird per Link bestätigt (Double-Opt-in); erst danach
-        verschicken wir Mails.
+        verschicken wir Mails. Den Abo-Wunsch (E-Mail-Adresse, Reise, Häufigkeit) merken wir uns bis zur Bestätigung,
+        höchstens 14 Tage.
       </li>
       <li>
         Die Reisenden einer Reise sehen Name, E-Mail-Adresse, Häufigkeit und Status ihrer Abonnent:innen und können

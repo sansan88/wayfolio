@@ -9,6 +9,10 @@ import './LoginPage.css'
 const CreateTripPage = () => {
   const { createTrip } = useTrip()
   const { signOut } = useAuth()
+  // Wer sich angemeldet hat, will nicht zwingend selbst reisen: zuerst fragen
+  const [mode, setMode] = useState<'choice' | 'trip' | 'follow'>('choice')
+  const [link, setLink] = useState('')
+  const followToken = link.match(/\/t\/([0-9a-f]{32,})/i)?.[1] ?? null
   const [title, setTitle] = useState('')
   const [startsOn, setStartsOn] = useState(new Date().toISOString().slice(0, 10))
   const [saving, setSaving] = useState(false)
@@ -42,9 +46,58 @@ const CreateTripPage = () => {
               Meine Abos ({subCount})
             </IonButton>
           )}
-          <h1>Eure erste Reise</h1>
-          <p className="login__claim">Gib ihr einen Namen – den sehen später auch eure Follower.</p>
-          <form onSubmit={submit}>
+          {mode === 'choice' && (
+            <>
+              <h1>Willkommen</h1>
+              <p className="login__claim">Was möchtest du tun?</p>
+              <IonButton expand="block" onClick={() => setMode('trip')}>
+                Eine eigene Reise starten
+              </IonButton>
+              <IonButton expand="block" fill="outline" className="ion-margin-top" onClick={() => setMode('follow')}>
+                Einer Reise folgen
+              </IonButton>
+            </>
+          )}
+          {mode === 'follow' && (
+            <>
+              <h1>Einer Reise folgen</h1>
+              <p className="login__claim">
+                Füge den Link ein, den dir die Reisenden geschickt haben. Auf der Reiseseite kannst du die Updates per
+                E-Mail abonnieren.
+              </p>
+              <IonList inset className="login__list">
+                <IonItem>
+                  <IonInput
+                    type="url"
+                    inputmode="url"
+                    aria-label="Link zur Reise"
+                    placeholder="https://littlefootnotes.app/t/…"
+                    value={link}
+                    onIonInput={(e) => setLink(String(e.detail.value ?? ''))}
+                  />
+                </IonItem>
+              </IonList>
+              <IonButton
+                expand="block"
+                className="ion-margin-top"
+                disabled={!followToken}
+                href={followToken ? `${import.meta.env.BASE_URL}t/${followToken}` : undefined}
+              >
+                Reise öffnen
+              </IonButton>
+              {link.trim() && !followToken && (
+                <IonText color="medium">
+                  <p>Das sieht nicht nach einem Reise-Link aus. Er enthält «/t/» und eine lange Zeichenfolge.</p>
+                </IonText>
+              )}
+              <IonButton fill="clear" size="small" onClick={() => setMode('choice')}>
+                Zurück
+              </IonButton>
+            </>
+          )}
+          {mode === 'trip' && <h1>Eure erste Reise</h1>}
+          {mode === 'trip' && <p className="login__claim">Gib ihr einen Namen – den sehen später auch eure Follower.</p>}
+          <form onSubmit={submit} hidden={mode !== 'trip'}>
             <IonList inset className="login__list">
               <IonItem>
                 <IonInput
@@ -76,6 +129,11 @@ const CreateTripPage = () => {
               </IonText>
             )}
           </form>
+          {mode === 'trip' && (
+            <IonButton fill="clear" size="small" onClick={() => setMode('choice')}>
+              Zurück
+            </IonButton>
+          )}
           <IonButton fill="clear" size="small" onClick={signOut}>
             Abmelden
           </IonButton>

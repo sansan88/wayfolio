@@ -343,6 +343,21 @@ Deno.serve(async (req) => {
         return json({ ok: true, status: 'pending' })
       }
 
+      // Newsletter-Wunsch vormerken (Konto folgt per Anmeldelink); eingelöst wird er von claim_subscriptions()
+      case 'subscribe_intent': {
+        const email = String(body.email ?? '').trim().toLowerCase()
+        if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpError(400, 'E-Mail-Adresse ungültig.')
+        const frequency = body.frequency === 'daily' ? 'daily' : 'weekly'
+        // nicht eingelöste Wünsche nach 14 Tagen entfernen
+        await supabase.from('subscription_intents').delete().lt('created_at', new Date(Date.now() - 14 * 864e5).toISOString())
+        const { error } = await supabase.from('subscription_intents').upsert(
+          { email, trip_id: link.trip_id, share_link_id: link.id, frequency, created_at: new Date().toISOString() },
+          { onConflict: 'email,trip_id' },
+        )
+        if (error) throw new HttpError(500, error.message)
+        return json({ ok: true })
+      }
+
       case 'unsubscribe': {
         const f = await requireFollower(link, body.device)
         await supabase

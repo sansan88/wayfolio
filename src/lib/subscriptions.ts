@@ -1,4 +1,7 @@
+import { useEffect, useState } from 'react'
+
 import { appUrl } from './auth'
+import { followerApi } from './follower'
 import { supabase } from './supabase'
 
 /** Newsletter-Abos von Community-Konten (Tabelle trip_subscriptions, RPCs in der Migration). */
@@ -53,6 +56,36 @@ export const updateSubscription = async (id: string, change: Partial<{ frequency
 export const deleteSubscription = async (id: string) => {
   const { error } = await supabase.from('trip_subscriptions').delete().eq('id', id)
   if (error) fail('Abo konnte nicht beendet werden.')
+}
+
+/**
+ * Vorgemerkte Abos (auf der geteilten Reiseseite mit dieser E-Mail-Adresse bestellt) einlösen.
+ * Pro Konto und Sitzung genau ein Aufruf; liefert die Zahl der neu angelegten Abos.
+ */
+const claims = new Map<string, Promise<number>>()
+export const claimSubscriptions = (userId: string): Promise<number> => {
+  let p = claims.get(userId)
+  if (!p) {
+    p = Promise.resolve(supabase.rpc('claim_subscriptions'))
+      .then(({ data, error }) => (error ? 0 : Number(data ?? 0)))
+      .catch(() => 0)
+    claims.set(userId, p)
+  }
+  return p
+}
+
+/** Zahl der soeben eingelösten Abos; `null`, solange die Abfrage läuft (ohne Konto sofort 0). */
+export const useClaimedSubscriptions = (userId: string | undefined) => {
+  const [claimed, setClaimed] = useState<number | null>(userId ? null : 0)
+  useEffect(() => {
+    if (!userId) return setClaimed(0)
+    let alive = true
+    void claimSubscriptions(userId).then((n) => alive && setClaimed(n))
+    return () => {
+      alive = false
+    }
+  }, [userId])
+  return claimed
 }
 
 /** Für Reise-Admins: wer hat den Newsletter abonniert? */
@@ -114,6 +147,10 @@ export const hasPending = () => {
  */
 export const requestSubscription = async (email: string, token: string, frequency: Frequency) => {
   savePending(token, frequency)
+  // zusätzlich auf dem Server merken: der Link aus der Mail öffnet sich oft in einem anderen Browser
+  await followerApi(token)
+    .subscribeIntent(email.trim(), frequency)
+    .catch(() => undefined)
   const redirect = `${appUrl()}abos?t=${encodeURIComponent(token)}&f=${frequency}`
   const { error } = await supabase.auth.signInWithOtp({
     email: email.trim(),
