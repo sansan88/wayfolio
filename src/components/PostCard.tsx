@@ -12,6 +12,7 @@ import { useRef, useState } from 'react'
 import { describeLink } from '../lib/links'
 import type { FeedPost } from '../lib/updates'
 import { queueFeedVariant, savePosterOnce } from '../lib/mediaVariants'
+import CachedImg from './CachedImg'
 import './PostCard.css'
 
 export const formatTime = (iso: string) =>
@@ -83,7 +84,7 @@ export const MediaBlocks = ({ post, route = false, other = false }: { post: Feed
       .filter((b) => (route ? b.route : other ? !b.route && b.kind !== 'photo' : !b.route))
       .map((b) => {
         if (b.kind === 'photo' && b.mediaUrl)
-          return <img key={b.position} className={route ? 'post__media post__route' : 'post__media'} src={b.mediaUrl} alt={route ? 'Routenkarte' : ''} loading="lazy" decoding="async" />
+          return <CachedImg key={b.position} className={route ? 'post__media post__route' : 'post__media'} src={b.mediaUrl} alt={route ? 'Routenkarte' : ''} loading="lazy" decoding="async" />
         if (b.kind === 'video' && b.mediaUrl)
           return <VideoBlock key={b.position} block={b} />
         if (b.kind === 'audio' && b.mediaUrl)
@@ -153,7 +154,7 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
   }
   if (photos.length === 1)
     return (
-      <img
+      <CachedImg
         className="post__media post__photo"
         src={photos[0].viewUrl ?? photos[0].mediaUrl!}
         alt=""
@@ -191,7 +192,7 @@ export const PhotoCarousel = ({ photos }: { photos: FeedPost['blocks'] }) => {
           // grosse Bilder im Speicher.
           <div key={p.position} className="carousel__slide" style={{ aspectRatio: String(frame) }}>
             {Math.abs(i - index) <= 1 && (
-            <img
+            <CachedImg
               src={p.viewUrl ?? p.mediaUrl!}
               alt=""
               // nicht «lazy»: es sind ohnehin nur 2–3 Bilder im DOM, und Firefox lädt lazy-Bilder in
@@ -304,7 +305,7 @@ const PostCard = ({ post, onMenu, onShare, day, onPlace }: Props) => {
             // wer geschrieben hat: Profilfoto (oder Anfangsbuchstabe) und Name – auch für Follower
             <span className="post__author-chip">
               {post.author_avatar ? (
-                <img className="post__avatar" src={post.author_avatar} alt="" loading="lazy" decoding="async" />
+                <CachedImg className="post__avatar" src={post.author_avatar} alt="" loading="lazy" decoding="async" />
               ) : (
                 <span className="post__avatar post__avatar--initial" aria-hidden="true">
                   {post.author_name.trim().charAt(0).toUpperCase()}

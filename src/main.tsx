@@ -17,6 +17,9 @@ import '@ionic/react/css/palettes/dark.system.css'
 import './theme/variables.css'
 import { captureInstallPrompt } from './lib/pwa'
 import { initCrashWatch } from './lib/crashWatch'
+import { initNetwork } from './lib/offline'
+import { initOutbox } from './lib/outbox'
+import { isNativeApp } from './lib/platform'
 import { initPwaUpdates } from './lib/pwaUpdate'
 
 // iOS-Stil auf allen Plattformen (Zielgruppe: iPhone; PWA und spätere iOS-App sehen gleich aus)
@@ -34,13 +37,18 @@ document.addEventListener('dragstart', blockSave, true)
 // alter Bild-Cache (bis Dez. 2026): enthielt auch gespeicherte Fehlerantworten abgelaufener Adressen («?»)
 if ('caches' in window) void caches.delete('wayfolio-media').catch(() => undefined)
 
-// Service Worker mit Update-Hinweis («Neue Version verfügbar»)
-initPwaUpdates()
+// Service Worker mit Update-Hinweis («Neue Version verfügbar») – die iOS-App bringt ihre Dateien selbst mit
+if (isNativeApp()) document.documentElement.classList.add('native-app')
+else initPwaUpdates()
 // unerwartete Neustarts (z. B. iOS beendet die Seite) lokal festhalten – sichtbar unter Reisen › App
 initCrashWatch(__APP_BUILD__)
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-)
+// zuerst wissen, ob Netz da ist: davon hängt ab, ob gespeicherte Inhalte sofort gezeigt werden
+void initNetwork().finally(() => {
+  initOutbox()
+  createRoot(document.getElementById('root')!).render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  )
+})

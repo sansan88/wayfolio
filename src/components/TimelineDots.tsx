@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef } from 'react'
 
 import type { FeedPost } from '../lib/updates'
 import { dayNumber } from './PostCard'
+import CachedImg from './CachedImg'
 import './TimelineDots.css'
 
 interface Props {
@@ -115,7 +116,7 @@ const TimelineDots = ({ posts, activeId, start, onSelect, missingDays }: Props) 
             onClick={() => onSelect(p)}
           >
             <span className="timeline__circle">
-              {img ? <img src={img.thumbUrl ?? img.mediaUrl ?? ''} alt="" loading="lazy" /> : <IonIcon icon={iconFor(p)} />}
+              {img ? <CachedImg src={img.thumbUrl ?? img.mediaUrl ?? ''} alt="" loading="lazy" /> : <IonIcon icon={iconFor(p)} />}
             </span>
             {item.posts.length > 1 && <span className="timeline__count">{item.posts.length}</span>}
             <span className="timeline__label">{label}</span>

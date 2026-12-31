@@ -126,7 +126,8 @@ interface Props {
 /** Netzwerkfehler verständlich machen («Failed to fetch», Safari: «Load failed»). */
 const friendlyError = (e: unknown) => {
   const m = (e as Error)?.message ?? ''
-  if (!navigator.onLine || /failed to fetch|load failed|networkerror|network request failed|keine verbindung/i.test(m))
+  // nicht aus «offline» schliessen: neue Beiträge brauchen kein Netz, dann ist es z. B. der volle Speicher
+  if (/failed to fetch|load failed|networkerror|network request failed|keine verbindung/i.test(m))
     return 'Keine Verbindung zum Internet.'
   return /[.!?]$/.test(m.trim()) ? m.trim() : `${m.trim()}.`
 }

@@ -1,12 +1,13 @@
 import { IonContent, IonPage } from '@ionic/react'
 
+import { isNativeApp } from '../lib/platform'
 import { COFFEE_URL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../lib/social'
 import { savedTheme } from './landingI18n'
 import './LandingPage.css'
 import './LegalPage.css'
 
 const CONTACT = 'team@littlefootnotes.app'
-const STAND = '30. Dezember 2026'
+const STAND = '31. Dezember 2026'
 const home = import.meta.env.BASE_URL
 
 const Impressum = () => (
@@ -115,6 +116,11 @@ const Datenschutz = () => (
       Beitragsentwürfe (Text, Fotos, Ort, Zeit, Links) speichert die App nur lokal im Browser des Geräts (IndexedDB).
       Sie werden nicht an uns übertragen, bis ihr den Beitrag postet, und lassen sich in der Entwurfsliste jederzeit
       löschen.
+    </p>
+    <p>
+      Gepostete Beiträge und neue oder geänderte Reisen liegen bis zum Hochladen ebenfalls auf dem Gerät – im Browser
+      (IndexedDB) oder im Ordner der iOS-App. Ohne Netz warten sie dort, danach wird die Kopie gelöscht. Die iOS-App
+      behält zudem angezeigte Fotos als Kopie auf dem Gerät, damit sie auch offline zu sehen sind.
     </p>
 
     <h3>Tipps «In der Nähe»</h3>
@@ -230,7 +236,8 @@ const Datenschutz = () => (
     <h2>6. Cookies und lokale Speicherung</h2>
     <p>
       Little Footnotes verwendet keine Tracking- oder Werbe-Cookies und keine Analysedienste. Im Browser gespeichert werden
-      nur die Anmeldesitzung, das Geräte-Kennzeichen für Follower und die zuletzt gewählte Reise.
+      nur die Anmeldesitzung, das Geräte-Kennzeichen für Follower, die zuletzt gewählte Reise sowie Entwürfe, wartende
+      Beiträge und Kopien zuletzt geladener Inhalte für die Nutzung ohne Netz.
     </p>
 
     <h2>7. Aufbewahrung</h2>
@@ -295,9 +302,12 @@ export const LegalFooter = () => (
       <a href={INSTAGRAM_URL} target="_blank" rel="noreferrer">
         Instagram
       </a>
-      <a href={COFFEE_URL} target="_blank" rel="noreferrer">
-        ☕ Buy me a coffee
-      </a>
+      {/* nicht in der iOS-App: Apple verlangt für Beiträge an die Entwicklung den In-App-Kauf */}
+      {!isNativeApp() && (
+        <a href={COFFEE_URL} target="_blank" rel="noreferrer">
+          ☕ Buy me a coffee
+        </a>
+      )}
       <a href={`${home}impressum`}>Impressum</a>
       <a href={`${home}datenschutz`}>Datenschutz</a>
     </span>

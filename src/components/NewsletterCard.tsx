@@ -1,7 +1,7 @@
 import { IonButton, IonCard, IonCardContent, IonCardHeader, IonCardTitle, IonInput, IonNote, IonSegment, IonSegmentButton, IonLabel } from '@ionic/react'
 import { useEffect, useState } from 'react'
 
-import { appUrl } from '../lib/auth'
+import { localUrl } from '../lib/platform'
 import { supabase } from '../lib/supabase'
 import { FREQUENCY_LABEL, mySubscriptions, requestSubscription, subscribeTrip, type Frequency, type MySubscription } from '../lib/subscriptions'
 
@@ -56,7 +56,7 @@ const NewsletterCard = ({
     return () => data.subscription.unsubscribe()
   }, [token])
 
-  const manage = `${appUrl()}abos`
+  const manage = `${localUrl()}abos`
 
   const subscribe = async () => {
     setBusy(true)

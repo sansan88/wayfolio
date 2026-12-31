@@ -23,6 +23,7 @@ import {
 import { logOutOutline, mailOutline, openOutline, personAddOutline, trashOutline } from 'ionicons/icons'
 import { useEffect, useRef, useState } from 'react'
 
+import { canShare, openShareSheet } from '../lib/shareSheet'
 import { useAuth } from '../lib/auth'
 import { createInvite, loadMembers, removeMember, type Member } from '../lib/members'
 import { FREQUENCY_LABEL, removeSubscriber, tripSubscribers, type Subscriber } from '../lib/subscriptions'
@@ -140,7 +141,7 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
     if (!trip) return
     setSaving(true)
     try {
-      await updateTrip(trip.id, {
+      const sent = await updateTrip(trip.id, {
         title: title.trim(),
         description: description.trim() || null,
         starts_on: startsOn || null,
@@ -149,7 +150,7 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
         reminder_days: reminder,
         share_tips: shareTips,
       })
-      toast('Reise gespeichert')
+      toast(sent ? 'Reise gespeichert' : 'Auf dem Gerät gespeichert – wird übertragen, sobald du Netz hast')
       await modal.current?.dismiss()
     } catch (e) {
       toast((e as Error).message, 'danger')
@@ -163,7 +164,7 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
     try {
       const url = await createInvite(trip.id, userId)
       const text = `Reist du mit? Hier kannst du bei unserer Reise «${trip.title}» mitschreiben:`
-      if (navigator.share) await navigator.share({ title: 'Einladung zu Little Footnotes', text, url }).catch(() => undefined)
+      if (canShare()) await openShareSheet({ title: 'Einladung zu Little Footnotes', text, url }).catch(() => undefined)
       else {
         await navigator.clipboard.writeText(url)
         toast('Einladungslink kopiert (7 Tage gültig)')

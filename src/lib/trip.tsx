@@ -1,8 +1,9 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 
 import { useAuth } from './auth'
+import { onSent, queueTrip, settle, useOutbox, type QueuedItem } from './outbox'
 import { supabase } from './supabase'
-import { cachedLoad } from './offline'
+import { cachedLoad, isLocalTrip, isNetworkError, isOnline } from './offline'
 
 export interface Trip {
   id: string
@@ -34,9 +35,10 @@ interface TripState {
   loading: boolean
   error: string | null
   selectTrip: (id: string) => void
-  createTrip: (title: string, startsOn: string | null) => Promise<void>
-  /** Details einer beliebigen eigenen oder geteilten Reise ändern */
-  updateTrip: (id: string, details: TripDetails) => Promise<void>
+  /** Neue Reise anlegen, auch ohne Netz. `false` = wartet noch auf die Verbindung */
+  createTrip: (title: string, startsOn: string | null) => Promise<boolean>
+  /** Details einer beliebigen eigenen oder geteilten Reise ändern, auch ohne Netz. `false` = wartet noch */
+  updateTrip: (id: string, details: TripDetails) => Promise<boolean>
   /** Reise öffentlich machen oder wieder privat stellen (nur Owner, nur Glamping) */
   setTripPublic: (id: string, isPublic: boolean) => Promise<void>
   reload: () => Promise<void>
@@ -82,11 +84,42 @@ const remember = (id: string) => {
   }
 }
 
+/** Vorgemerkte Reisen und Änderungen über die geladene Liste legen – so ist alles sofort sichtbar, auch offline. */
+const withQueued = (list: Trip[], items: QueuedItem[]): Trip[] => {
+  let out = list
+  for (const i of items) {
+    if (i.op === 'post') continue
+    if (out.some((t) => t.id === i.tripId)) out = out.map((t) => (t.id === i.tripId ? { ...t, ...i.details } : t))
+    else if (i.op === 'trip')
+      out = [
+        {
+          id: i.tripId,
+          owner_id: i.userId,
+          title: '',
+          description: null,
+          starts_on: null,
+          ends_on: null,
+          location_delay_minutes: 0,
+          reminder_days: 3,
+          share_tips: true,
+          plan: 'backpacker',
+          is_public: false,
+          ...i.details,
+        },
+        ...out,
+      ]
+  }
+  return out
+}
+
 /** Alle Reisen, bei denen die Person Owner oder Mitreisende ist, plus die aktuell gewählte. */
 export const TripProvider = ({ children }: { children: ReactNode }) => {
   const { session } = useAuth()
   const userId = session?.user.id
-  const [trips, setTrips] = useState<Trip[]>([])
+  const [loadedTrips, setTrips] = useState<Trip[]>([])
+  const outbox = useOutbox()
+  const queued = outbox.items
+  const trips = useMemo(() => withQueued(loadedTrips, queued.filter((i) => i.userId === userId)), [loadedTrips, queued, userId])
   const [currentId, setCurrentId] = useState<string | null>(() => {
     try {
       return localStorage.getItem(STORAGE_KEY)
@@ -113,7 +146,8 @@ export const TripProvider = ({ children }: { children: ReactNode }) => {
       } catch {
         /* egal */
       }
-      if (list.length > 1 && !list.some((t) => t.id === stored)) {
+      // eine offline angelegte Reise steht noch nicht auf dem Server: die Wahl trotzdem behalten
+      if (list.length > 1 && !list.some((t) => t.id === stored) && !(stored && isLocalTrip(stored))) {
         const best = await pickDefaultTrip(list)
         remember(best)
         setCurrentId(best)
@@ -130,6 +164,17 @@ export const TripProvider = ({ children }: { children: ReactNode }) => {
     void reload()
   }, [reload])
 
+  // Reise ist auf dem Server: in die geladene Liste übernehmen, bevor sie den Ausgang verlässt (kein Flackern)
+  useEffect(
+    () =>
+      onSent((item) => {
+        if (item.op === 'post' || item.userId !== userId) return
+        setTrips((list) => withQueued(list, [item]))
+        void reload()
+      }),
+    [reload, userId],
+  )
+
   const trip = trips.find((t) => t.id === currentId) ?? trips[0] ?? null
 
   const selectTrip = (id: string) => {
@@ -139,25 +184,28 @@ export const TripProvider = ({ children }: { children: ReactNode }) => {
 
   const createTrip = async (title: string, startsOn: string | null) => {
     if (!userId) throw new Error('Nicht angemeldet')
-    const { data, error: err } = await supabase
-      .from('trips')
-      .insert({ owner_id: userId, title, starts_on: startsOn })
-      .select(COLUMNS)
-      .single()
-    if (err) throw new Error(err.message)
-    setTrips((list) => [data as Trip, ...list])
-    selectTrip((data as Trip).id)
+    const id = crypto.randomUUID()
+    const item = await queueTrip('trip', id, userId, { title, starts_on: startsOn })
+    selectTrip(id)
+    return settle(item)
   }
 
   const updateTrip = async (id: string, details: TripDetails) => {
-    const { data, error: err } = await supabase.from('trips').update(details).eq('id', id).select(COLUMNS).single()
-    if (err) throw new Error(err.message)
-    setTrips((list) => list.map((t) => (t.id === id ? (data as Trip) : t)))
+    if (!userId) throw new Error('Nicht angemeldet')
+    // nur, was sich wirklich geändert hat: offline Vorgemerktes soll Änderungen von Mitreisenden nicht überschreiben
+    const before = trips.find((t) => t.id === id)
+    const changed = Object.fromEntries(
+      Object.entries(details).filter(([k, v]) => !before || before[k as keyof TripDetails] !== v),
+    ) as Partial<TripDetails>
+    if (!Object.keys(changed).length) return true
+    return settle(await queueTrip('trip-update', id, userId, changed))
   }
 
   const setTripPublic = async (id: string, isPublic: boolean) => {
+    // bewusst nicht vormerken: ob eine Reise öffentlich ist, soll nie verzögert umschalten
+    if (!isOnline()) throw new Error('Dafür braucht es eine Verbindung zum Internet.')
     const { data, error: err } = await supabase.from('trips').update({ is_public: isPublic }).eq('id', id).select(COLUMNS).single()
-    if (err) throw new Error(err.message)
+    if (err) throw new Error(isNetworkError(err) ? 'Keine Verbindung zum Internet.' : err.message)
     setTrips((list) => list.map((t) => (t.id === id ? (data as Trip) : t)))
   }
 

@@ -28,7 +28,7 @@ Live: **https://littlefootnotes.app**
 - **Aktionen am Beitrag:** zwei kleine FAB-Knöpfe – Teilen (Link oder Instagram-Bild) oben links im Bild, «…» (Bearbeiten, Beitrags-Links sperren, Löschen) an der unteren Bildkante; ohne Bild beide oben rechts.
 - **Mitreisende** per Einladung.
 - **Profilfoto:** unter Reisen › Dein Profil wählen, ändern oder entfernen. Es wird im Browser quadratisch auf 256 px zugeschnitten, privat gespeichert (Bucket `avatars`) und an jedem Beitrag klein neben dem Namen gezeigt – für Mitreisende und Follower. Ohne Foto erscheint der Anfangsbuchstabe.
-- **PWA:** installierbar auf dem Home-Bildschirm, offline nutzbar (zuletzt geladene Beiträge, Fotos, Kartenkacheln), Hinweis bei neuen Versionen.
+- **PWA:** installierbar auf dem Home-Bildschirm, offline nutzbar (zuletzt geladene Beiträge, Fotos, Kartenkacheln; Beiträge und Reisen erfassen, hochgeladen wird später), Hinweis bei neuen Versionen.
 
 **Für Familie und Freunde (ohne Konto)**
 
@@ -73,7 +73,7 @@ Follower zahlen nie.
 | KI-Entwürfe | Claude (Anthropic API) über die Edge Function `ai-draft` |
 | E-Mail | Supabase Auth über SMTP von Infomaniak (`team@littlefootnotes.app`) |
 | Hosting | GitHub Pages mit eigener Domain, Deploy über GitHub Actions |
-| iOS (vorbereitet) | Capacitor, `@capacitor/geolocation` |
+| iOS-App | Capacitor 8 mit Swift Package Manager (`ios/`), Ausgang im Dateisystem, Anmeldung in Preferences |
 
 ## Lokal starten
 
@@ -120,14 +120,28 @@ supabase/functions/ai-draft/       Beitragsentwürfe mit Claude
 
 Jeder Push auf `main` baut und veröffentlicht die App über `.github/workflows/deploy-pages.yml` auf GitHub Pages (`littlefootnotes.app`).
 
-## iOS-App: Standort (Capacitor Geolocation)
+## iOS-App
 
-Nach `npx cap add ios` in `ios/App/App/Info.plist` ergänzen:
+Dieselbe Oberfläche als native App für Reisende (Capacitor, Ordner `ios/`). Beiträge und Reisen lassen sich ohne Netz erfassen; sie liegen im App-Ordner auf dem Gerät und werden hochgeladen, sobald Netz da ist.
 
-```xml
-<key>NSLocationWhenInUseUsageDescription</key>
-<string>Little Footnotes setzt euren aktuellen Ort für Beiträge und Fotos.</string>
+**Bauen und auf dem eigenen iPhone starten** (Mac mit Xcode 26 oder neuer, Node 22):
+
+```bash
+npm ci
+cp .env.example .env.local
+npm run cap:sync      # baut die Web-App und kopiert sie ins Xcode-Projekt
+npx cap open ios
 ```
+
+In Xcode: Target «App» → *Signing & Capabilities* → eigenes Team wählen, iPhone anschliessen, ▶. Mit einer kostenlosen Apple-ID läuft die App 7 Tage, für TestFlight und App Store braucht es das Apple Developer Program. Nach jeder Änderung am Code wieder `npm run cap:sync`.
+
+**Anmelden:** mit dem Code aus der E-Mail oder mit Passwort. Der Link in der Mail öffnet den Browser, nicht die App.
+
+**Prüfung ohne Mac:** `.github/workflows/ios.yml` kompiliert die App auf einem macOS-Runner für den Simulator, startet sie und legt ein Bildschirmfoto als Artefakt ab.
+
+**Noch offen für den App Store:** Kontolöschung in der App (Pflicht nach Richtlinie 5.1.1), Universal Links für Anmelde- und Reise-Links (brauchen die Apple Team ID), Store-Texte und Bilder.
+
+**Grenzen:** Karten zeigen ohne Netz keine Kacheln. Bereits veröffentlichte Beiträge lassen sich nur mit Netz ändern. Wechselt die App in den Hintergrund, pausiert das Hochladen und geht beim nächsten Öffnen weiter.
 
 ## Lizenz
 

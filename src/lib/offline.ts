@@ -1,6 +1,52 @@
+import { Network } from '@capacitor/network'
 import { useEffect, useState } from 'react'
 
+import { isNativeApp } from './platform'
+
 const PREFIX = 'wayfolio-cache:'
+
+// ---------------------------------------------------------------------------
+// Verbindung: im Browser navigator.onLine, in der iOS-App das Network-Plugin (meldet Wechsel zuverlässig)
+// ---------------------------------------------------------------------------
+
+let nativeOnline: boolean | null = null
+const onlineListeners = new Set<(online: boolean) => void>()
+
+export const isOnline = () => nativeOnline ?? (typeof navigator === 'undefined' ? true : navigator.onLine)
+
+/** Auf Verbindungswechsel hören; liefert die Funktion zum Abmelden. */
+export const onOnlineChange = (listener: (online: boolean) => void) => {
+  onlineListeners.add(listener)
+  return () => {
+    onlineListeners.delete(listener)
+  }
+}
+const notifyOnline = () => onlineListeners.forEach((l) => l(isOnline()))
+
+/** Einmal beim Start aufrufen (main.tsx), bevor die App Daten lädt. */
+export const initNetwork = async () => {
+  if (!isNativeApp()) {
+    window.addEventListener('online', notifyOnline)
+    window.addEventListener('offline', notifyOnline)
+    return
+  }
+  try {
+    nativeOnline = (await Network.getStatus()).connected
+    await Network.addListener('networkStatusChange', (s) => {
+      nativeOnline = s.connected
+      notifyOnline()
+    })
+  } catch {
+    nativeOnline = null
+  }
+}
+
+/** Reisen, die erst auf diesem Gerät existieren (offline angelegt, noch im Ausgang). Pflegt lib/outbox.ts. */
+let localTrips = new Set<string>()
+export const setLocalTrips = (ids: string[]) => {
+  localTrips = new Set(ids)
+}
+export const isLocalTrip = (id: string) => localTrips.has(id)
 
 /**
  * Daten laden und die letzte erfolgreiche Antwort lokal speichern. Ohne Verbindung
@@ -16,7 +62,7 @@ export const cachedLoad = async <T>(key: string, load: () => Promise<T>): Promis
       return undefined
     }
   }
-  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+  if (!isOnline()) {
     const cached = read()
     if (cached !== undefined) return cached
   }
@@ -32,27 +78,21 @@ export const cachedLoad = async <T>(key: string, load: () => Promise<T>): Promis
     // nur bei fehlender Verbindung auf die gespeicherte Kopie ausweichen (nicht z.B. bei gesperrtem Link)
     const cached = isNetworkError(e) ? read() : undefined
     if (cached !== undefined) return cached
+    if (isNetworkError(e)) throw new Error('Keine Verbindung – hier ist noch nichts auf diesem Gerät gespeichert.')
     throw e
   }
 }
 
-const isNetworkError = (e: unknown) =>
-  (typeof navigator !== 'undefined' && !navigator.onLine) ||
-  e instanceof TypeError ||
-  /fetch|network|load failed|keine verbindung|timed? ?out/i.test(String((e as Error)?.message ?? e))
+export const isNetworkError = (e: unknown) =>
+  !isOnline() ||
+  /fetch|network|load failed|internet connection|keine verbindung|verbindung ist zu langsam|timed? ?out/i.test(String((e as Error)?.message ?? e))
 
 /** Online-Status des Geräts (für den Offline-Hinweis). */
 export const useOnline = () => {
-  const [online, setOnline] = useState(() => (typeof navigator === 'undefined' ? true : navigator.onLine))
+  const [online, setOnline] = useState(isOnline)
   useEffect(() => {
-    const on = () => setOnline(true)
-    const off = () => setOnline(false)
-    window.addEventListener('online', on)
-    window.addEventListener('offline', off)
-    return () => {
-      window.removeEventListener('online', on)
-      window.removeEventListener('offline', off)
-    }
+    setOnline(isOnline())
+    return onOnlineChange(setOnline)
   }, [])
   return online
 }

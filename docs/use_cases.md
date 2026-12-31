@@ -37,6 +37,7 @@ flowchart LR
         UC021[UC-021\nErinnerung bei Funkstille]
         UC022[UC-022\nIn der Nähe entdecken]
         UC023[UC-023\nEntwurf sichern und posten]
+        UC024[UC-024\nOhne Netz posten und Reisen verwalten]
     end
     instagram([📷 Instagram])
 
@@ -73,6 +74,7 @@ flowchart LR
     reisende --> UC021
     reisende --> UC022
     reisende --> UC023
+    reisende --> UC024
     UC006 --> claude
     UC007 --> claude
     UC018 --> instagram
@@ -108,3 +110,4 @@ der Reise.
 | [UC-021](use_cases/UC-021-erinnerung-bei-funkstille.md) | Erinnerung bei Funkstille | System, Reisende:r | FR-084, FR-085 |
 | [UC-022](use_cases/UC-022-in-der-naehe-entdecken.md) | In der Nähe entdecken | Reisende:r | FR-086, FR-087 |
 | [UC-023](use_cases/UC-023-entwurf-sichern-und-posten.md) | Entwurf sichern und später posten | Reisende:r | FR-088, FR-089 |
+| [UC-024](use_cases/UC-024-ohne-netz-posten.md) | Ohne Netz posten und Reisen verwalten | Reisende:r | FR-109, FR-110, FR-111, FR-113 |

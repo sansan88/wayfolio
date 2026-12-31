@@ -24,6 +24,7 @@ import { useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
 import { LargeTitle, PageHeader } from '../components/PageHeader'
+import CachedImg from '../components/CachedImg'
 import AiStyleModal from '../components/AiStyleModal'
 import PasswordModal from '../components/PasswordModal'
 import TripEditorModal from '../components/TripEditorModal'
@@ -34,6 +35,8 @@ import { installHelp, useInstall } from '../lib/pwa'
 import { clearCrashLog, crashLog } from '../lib/crashWatch'
 import { APP_BUILD, usePwaUpdate } from '../lib/pwaUpdate'
 import { loadOwnAvatar, loadOwnName, removeOwnAvatar, saveOwnAvatar, saveOwnName } from '../lib/members'
+import { discardTrip, flushOutbox, useOutbox, type QueuedTrip } from '../lib/outbox'
+import { isNativeApp } from '../lib/platform'
 import { useTrip, type Trip } from '../lib/trip'
 
 const formatRange = (t: Trip) => {
@@ -103,6 +106,40 @@ const TripSettingsPage = () => {
     }
   }
 
+  // Reisen und Änderungen, die noch auf die Verbindung warten
+  const outbox = useOutbox()
+  const waiting = outbox.items.filter((i) => i.userId === userId)
+  const queuedTrip = (id: string) => waiting.find((i): i is QueuedTrip => i.op !== 'post' && i.tripId === id)
+
+  /** Der Server hat die vorgemerkte Änderung abgelehnt: nochmals versuchen oder verwerfen */
+  const resolveQueued = (item: QueuedTrip) =>
+    presentAlert({
+      header: 'Nicht übertragen',
+      message: item.error ?? '',
+      buttons: [
+        { text: 'Nochmals versuchen', handler: () => void flushOutbox() },
+        {
+          text: item.op === 'trip' ? 'Reise verwerfen' : 'Änderung verwerfen',
+          role: 'destructive',
+          handler: () => void discardTrip(item).catch((e: Error) => toast(e.message, 'danger')),
+        },
+        { text: 'Schliessen', role: 'cancel' },
+      ],
+    })
+
+  const leave = () => {
+    const n = waiting.length
+    if (!n) return void signOut()
+    void presentAlert({
+      header: 'Noch nicht alles hochgeladen',
+      message: `${n === 1 ? 'Ein Eintrag wartet' : `${n} Einträge warten`} auf diesem Gerät auf die Verbindung. Sie bleiben gespeichert und werden hochgeladen, sobald du dich hier wieder anmeldest.`,
+      buttons: [
+        { text: 'Angemeldet bleiben', role: 'cancel' },
+        { text: 'Trotzdem abmelden', role: 'destructive', handler: () => void signOut() },
+      ],
+    })
+  }
+
   const newTrip = () =>
     presentAlert({
       header: 'Neue Reise',
@@ -114,7 +151,7 @@ const TripSettingsPage = () => {
           handler: (v: { title: string }) => {
             if (!v.title?.trim()) return false
             void createTrip(v.title.trim(), new Date().toISOString().slice(0, 10))
-              .then(() => toast('Neue Reise angelegt und geöffnet'))
+              .then((sent) => toast(sent ? 'Neue Reise angelegt und geöffnet' : 'Neue Reise auf dem Gerät angelegt – wird übertragen, sobald du Netz hast'))
               .catch((e: Error) => toast(e.message, 'danger'))
           },
         },
@@ -134,7 +171,9 @@ const TripSettingsPage = () => {
               button
               detail
               onClick={() =>
-                t.id === current?.id
+                queuedTrip(t.id)?.error
+                  ? void resolveQueued(queuedTrip(t.id)!)
+                  : t.id === current?.id
                   ? setEditing(t)
                   : void presentSheet({
                       header: t.title,
@@ -155,7 +194,7 @@ const TripSettingsPage = () => {
               <IonLabel>
                 <h2>{t.title}</h2>
                 <p>
-                  {[formatRange(t), t.owner_id !== userId ? 'als Mitreisende' : null].filter(Boolean).join(' · ') ||
+                  {[formatRange(t), t.owner_id !== userId ? 'als Mitreisende' : null, queuedTrip(t.id) ? (queuedTrip(t.id)!.error ? 'nicht übertragen – tippen' : 'wartet auf Netz') : null].filter(Boolean).join(' · ') ||
                     'Details, Mitreisende'}
                 </p>
               </IonLabel>
@@ -186,7 +225,7 @@ const TripSettingsPage = () => {
               {avatarBusy ? (
                 <IonSpinner name="crescent" />
               ) : myAvatar ? (
-                <img src={myAvatar} alt="Dein Profilfoto" />
+                <CachedImg src={myAvatar} alt="Dein Profilfoto" />
               ) : (
                 <span className="profile-avatar__initial" aria-hidden="true">
                   {(myName.trim().charAt(0) || '?').toUpperCase()}
@@ -293,7 +332,7 @@ const TripSettingsPage = () => {
               if (geo.state === 'denied')
                 return presentAlert({ header: 'Standortzugriff gesperrt', message: geoDeniedHelp(), buttons: ['OK'] })
               const s = await geo.request()
-              if (s === 'granted') toast('Standort freigegeben – der Browser merkt sich das')
+              if (s === 'granted') toast(isNativeApp() ? 'Standort freigegeben' : 'Standort freigegeben – der Browser merkt sich das')
               else if (s === 'denied') presentAlert({ header: 'Standortzugriff gesperrt', message: geoDeniedHelp(), buttons: ['OK'] })
             }}
           >
@@ -306,43 +345,56 @@ const TripSettingsPage = () => {
         </IonList>
         <IonNote className="list-footnote">Für Standort-Updates und Fotos ohne Ortsdaten.</IonNote>
 
-        <IonList inset>
-          <IonItem
-            button
-            detail={app.mode !== 'installed'}
-            onClick={async () => {
-              if (app.mode === 'installed') return toast('Little Footnotes ist installiert')
-              if (app.mode === 'prompt') return void (await app.install())
-              presentAlert({ header: 'Auf den Home-Bildschirm', message: installHelp(), buttons: ['OK'] })
-            }}
-          >
-            <IonIcon slot="start" icon={phonePortraitOutline} color="primary" />
-            <IonLabel>Als App installieren</IonLabel>
-            <IonNote slot="end" color={app.mode === 'installed' ? 'success' : 'medium'}>
-              {app.mode === 'installed' ? 'Installiert' : 'Anleitung'}
-            </IonNote>
-          </IonItem>
-        </IonList>
-        <IonNote className="list-footnote">Startet vom Home-Bildschirm und zeigt die zuletzt geladenen Beiträge auch offline.</IonNote>
+        {/* in der iOS-App gegenstandslos */}
+        {!isNativeApp() && (
+          <>
+            <IonList inset>
+              <IonItem
+                button
+                detail={app.mode !== 'installed'}
+                onClick={async () => {
+                  if (app.mode === 'installed') return toast('Little Footnotes ist installiert')
+                  if (app.mode === 'prompt') return void (await app.install())
+                  presentAlert({ header: 'Auf den Home-Bildschirm', message: installHelp(), buttons: ['OK'] })
+                }}
+              >
+                <IonIcon slot="start" icon={phonePortraitOutline} color="primary" />
+                <IonLabel>Als App installieren</IonLabel>
+                <IonNote slot="end" color={app.mode === 'installed' ? 'success' : 'medium'}>
+                  {app.mode === 'installed' ? 'Installiert' : 'Anleitung'}
+                </IonNote>
+              </IonItem>
+            </IonList>
+            <IonNote className="list-footnote">Startet vom Home-Bildschirm und zeigt die zuletzt geladenen Beiträge auch offline.</IonNote>
+          </>
+        )}
 
         <IonList inset>
-          <IonItem
-            button
-            detail={false}
-            disabled={checking}
-            onClick={async () => {
-              if (update.needRefresh) return void update.applyUpdate()
-              setChecking(true)
-              const found = await update.checkForUpdate()
-              setChecking(false)
-              if (found) void update.applyUpdate()
-              else toast('Du hast die neueste Version')
-            }}
-          >
-            <IonIcon slot="start" icon={refreshOutline} color="primary" />
-            <IonLabel>{update.needRefresh ? 'Jetzt aktualisieren' : checking ? 'Suche nach Updates …' : 'Nach Updates suchen'}</IonLabel>
-            <IonNote slot="end">{APP_BUILD}</IonNote>
-          </IonItem>
+          {isNativeApp() ? (
+            <IonItem>
+              <IonIcon slot="start" icon={refreshOutline} color="primary" />
+              <IonLabel>Version</IonLabel>
+              <IonNote slot="end">{APP_BUILD}</IonNote>
+            </IonItem>
+          ) : (
+            <IonItem
+              button
+              detail={false}
+              disabled={checking}
+              onClick={async () => {
+                if (update.needRefresh) return void update.applyUpdate()
+                setChecking(true)
+                const found = await update.checkForUpdate()
+                setChecking(false)
+                if (found) void update.applyUpdate()
+                else toast('Du hast die neueste Version')
+              }}
+            >
+              <IonIcon slot="start" icon={refreshOutline} color="primary" />
+              <IonLabel>{update.needRefresh ? 'Jetzt aktualisieren' : checking ? 'Suche nach Updates …' : 'Nach Updates suchen'}</IonLabel>
+              <IonNote slot="end">{APP_BUILD}</IonNote>
+            </IonItem>
+          )}
           {/* Diagnose: unerwartete Neustarts der Seite, nur auf diesem Gerät gespeichert */}
           <IonItem
             button={crashes.length > 0}
@@ -384,7 +436,7 @@ const TripSettingsPage = () => {
         </IonList>
 
         <IonList inset>
-          <IonItem button detail={false} onClick={signOut}>
+          <IonItem button detail={false} onClick={leave}>
             <IonIcon slot="start" icon={logOutOutline} color="danger" />
             <IonLabel color="danger">Abmelden</IonLabel>
           </IonItem>

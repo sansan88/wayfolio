@@ -1,5 +1,6 @@
 import { useIonActionSheet, useIonToast } from '@ionic/react'
 
+import { canShare, openShareSheet } from './shareSheet'
 import { useTrip } from './trip'
 import { getOrCreateShareLink, rotateShareLink } from './updates'
 
@@ -15,7 +16,7 @@ export const useTripShare = () => {
 
   const shareUrl = async (url: string) => {
     const text = `Folgt unserer Reise «${trip?.title}» – ohne App und ohne Konto:`
-    if (navigator.share) await navigator.share({ title: trip?.title, text, url }).catch(() => undefined)
+    if (canShare()) await openShareSheet({ title: trip?.title, text, url }).catch(() => undefined)
     else {
       await navigator.clipboard.writeText(url)
       toast('Reise-Link kopiert')

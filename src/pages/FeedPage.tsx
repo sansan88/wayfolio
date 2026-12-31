@@ -33,6 +33,7 @@ import DraftsModal from '../components/DraftsModal'
 import FeedSkeleton from '../components/FeedSkeleton'
 import GeoPermissionBanner from '../components/GeoPermissionBanner'
 import NearbyModal from '../components/NearbyModal'
+import QueuedPosts from '../components/QueuedPosts'
 import PostCard, { dayNumber } from '../components/PostCard'
 import ShareImageModal from '../components/ShareImageModal'
 import TimelineDots from '../components/TimelineDots'
@@ -42,7 +43,8 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import { useCapture } from '../lib/capture'
 import { listDrafts, type LocalDraft } from '../lib/localDrafts'
-import { peekCache } from '../lib/offline'
+import { isOnline, peekCache } from '../lib/offline'
+import { onSent, queuePost } from '../lib/outbox'
 import { sharePost } from '../lib/share'
 import { useTimeline } from '../lib/useTimeline'
 import { useTripShare } from '../lib/useTripShare'
@@ -50,7 +52,6 @@ import { loadRoute, type RoutePoint } from '../lib/route'
 import { useTrip } from '../lib/trip'
 import {
   addOwnerReply,
-  createPost,
   deletePost,
   hideReply,
   loadUpdates,
@@ -137,6 +138,17 @@ const FeedPage = () => {
   useIonViewWillEnter(() => {
     void refresh()
   }, [refresh])
+
+  // ein wartender Beitrag ist oben: Feed neu laden
+  useEffect(
+    () =>
+      onSent((item) => {
+        if (item.op !== 'post' || item.tripId !== trip?.id) return
+        void refresh()
+        void presentToast({ message: 'Beitrag veröffentlicht', duration: 2500, position: 'top', color: 'success' })
+      }),
+    [trip?.id, refresh, presentToast],
+  )
 
   // andere Reise gewählt: deren gespeicherte Beiträge zeigen und neu laden
   const shownTrip = useRef(trip?.id)
@@ -318,6 +330,16 @@ const FeedPage = () => {
           </IonCard>
         )}
 
+        <QueuedPosts
+          tripId={trip?.id}
+          userId={session!.user.id}
+          onEdit={(d) => {
+            reloadDrafts()
+            setOpenDraft(d)
+            setWriting(true)
+          }}
+        />
+
         {drafts.length > 0 && (
           <IonList inset className="feed__drafts">
             <IonItem button detail={false} onClick={() => setShowDrafts(true)}>
@@ -402,28 +424,28 @@ const FeedPage = () => {
             setOpenDraft(null)
           }}
           onSubmit={(_k, r, progress) => {
-            return (
-              createPost(
-                {
-                  tripId: trip!.id,
-                  userId: session!.user.id,
-                  position: r.location?.position ?? r.autoLocation?.position ?? capture.position,
-                  place: r.location?.place ?? r.autoLocation?.place ?? capture.place,
-                  at: r.at,
-                  source: r.location ? 'manual' : 'gps',
-                  lockPlace: !!r.location,
-                  onProgress: progress,
-                },
-                { title: r.title, text: r.text, files: r.files, links: r.links, recap: r.recap },
-              )
-                .then(() => {
-                  setWriting(false)
-                  setOpenDraft(null)
-                  toast('Beitrag veröffentlicht')
-                  void refresh()
-                })
-              // Fehler zeigt der Dialog selbst – mit dem Angebot, den Beitrag als Entwurf zu sichern
-            )
+            // zuerst auf dem Gerät sichern, dann hochladen (lib/outbox.ts) – so geht im Funkloch nichts verloren
+            return queuePost(
+              {
+                tripId: trip!.id,
+                userId: session!.user.id,
+                title: r.title,
+                text: r.text,
+                links: r.links,
+                recap: r.recap,
+                files: r.files,
+                at: r.at,
+                location: r.location,
+                autoLocation:
+                  r.autoLocation ?? (capture.position && capture.place ? { position: capture.position, place: capture.place } : null),
+              },
+              progress,
+            ).then(() => {
+              setWriting(false)
+              setOpenDraft(null)
+              if (!isOnline()) void presentToast({ message: 'Auf dem Gerät gespeichert – wird hochgeladen, sobald du wieder Netz hast.', duration: 4000, position: 'top', color: 'success' })
+            })
+            // Fehler zeigt der Dialog selbst – mit dem Angebot, den Beitrag als Entwurf zu sichern
           }}
         />
       </IonContent>

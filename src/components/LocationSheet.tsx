@@ -4,6 +4,7 @@ import { chevronBack, chevronForward } from 'ionicons/icons'
 import type { RoutePoint } from '../lib/route'
 import type { FeedPost } from '../lib/updates'
 import PostCard, { dayNumber } from './PostCard'
+import CachedImg from './CachedImg'
 import './LocationSheet.css'
 
 interface Props {
@@ -78,7 +79,7 @@ const LocationSheet = ({ point, points, posts, start, mode, onClose, onNavigate 
             {photos.length > 0 && (
               <div className="loc__photos">
                 {photos.map((url) => (
-                  <img key={url} src={url} alt="" loading="lazy" />
+                  <CachedImg key={url} src={url} alt="" loading="lazy" />
                 ))}
               </div>
             )}
