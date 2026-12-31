@@ -12,8 +12,12 @@ import {
 import { useState, type FormEvent } from 'react'
 
 import { appUrl, signInWithPassword } from '../lib/auth'
+import { isNativeApp, localUrl } from '../lib/platform'
 import { supabase } from '../lib/supabase'
 import './LoginPage.css'
+
+/** iOS-App: Der Link aus der Mail öffnet den Browser, nicht die App – dort meldet man sich mit dem Code an. */
+const native = isNativeApp()
 
 const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; returnHere?: boolean }) => {
   const [email, setEmail] = useState('')
@@ -39,7 +43,7 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
     }
     // eingeloggt: Einladung bzw. Abos hier weiterführen, sonst in die App
     if (invite || returnHere) window.location.reload()
-    else window.location.replace(`${appUrl()}feed`)
+    else window.location.replace(`${localUrl()}feed`)
   }
 
   const submit = async (event: FormEvent) => {
@@ -56,13 +60,13 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
       }
       // eingeloggt: Einladung bzw. Abos hier weiterführen, sonst in die App
       if (invite || returnHere) window.location.reload()
-      else window.location.replace(`${appUrl()}feed`)
+      else window.location.replace(`${localUrl()}feed`)
       return
     }
     const { error: err } = await supabase.auth.signInWithOtp({
       email: email.trim(),
       // Bei Einladungen zurück auf den Einladungslink, sonst an den Anfang der App
-      options: { emailRedirectTo: invite || returnHere ? window.location.href : appUrl() },
+      options: { emailRedirectTo: (invite || returnHere) && !native ? window.location.href : appUrl() },
     })
     setSending(false)
     if (err) setError(err.message)
@@ -73,9 +77,11 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
     <IonPage>
       <IonContent color="light">
         <div className="login">
-          <a className="login__back" href={import.meta.env.BASE_URL}>
-            ← Little Footnotes
-          </a>
+          {!native && (
+            <a className="login__back" href={import.meta.env.BASE_URL}>
+              ← Little Footnotes
+            </a>
+          )}
           <h1>{invite ? 'Du bist eingeladen' : 'Anmelden'}</h1>
           <p className="login__claim">
             {invite
@@ -87,8 +93,17 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
             <IonText>
               <h2>Schau in dein Postfach</h2>
               <p>
-                Wir haben einen Anmeldelink an <strong>{email}</strong> geschickt. Du kannst ihn in jedem Browser
-                öffnen – auch kopiert. Oder gib hier den Code aus der E-Mail ein:
+                {native ? (
+                  <>
+                    Wir haben eine E-Mail an <strong>{email}</strong> geschickt. Gib hier den Code daraus ein – der Link in
+                    der Mail würde den Browser anmelden, nicht diese App.
+                  </>
+                ) : (
+                  <>
+                    Wir haben einen Anmeldelink an <strong>{email}</strong> geschickt. Du kannst ihn in jedem Browser
+                    öffnen – auch kopiert. Oder gib hier den Code aus der E-Mail ein:
+                  </>
+                )}
               </p>
               <form onSubmit={verifyCode}>
                 <IonList inset className="login__list">
@@ -147,7 +162,7 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
                 )}
               </IonList>
               <IonButton type="submit" expand="block" disabled={sending || !email || (usePassword && !password)} className="ion-margin-top">
-                {sending ? <IonSpinner name="dots" /> : usePassword ? 'Anmelden' : 'Anmeldelink senden'}
+                {sending ? <IonSpinner name="dots" /> : usePassword ? 'Anmelden' : native ? 'Code per E-Mail senden' : 'Anmeldelink senden'}
               </IonButton>
               <IonButton
                 fill="clear"
@@ -158,12 +173,12 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
                   setError(null)
                 }}
               >
-                {usePassword ? 'Lieber per Link anmelden' : 'Mit Passwort anmelden'}
+                {usePassword ? (native ? 'Lieber mit Code anmelden' : 'Lieber per Link anmelden') : 'Mit Passwort anmelden'}
               </IonButton>
               <IonNote>
                 {usePassword
-                  ? 'Passwort vergessen oder noch keines? Melde dich per Link an und lege es unter Reisen › Dein Profil fest. '
-                  : 'Kein Passwort nötig – du bekommst einen Link per E-Mail. '}
+                  ? 'Passwort vergessen oder noch keines? Melde dich per E-Mail an und lege es unter Reisen › Dein Profil fest. '
+                  : `Kein Passwort nötig – du bekommst einen ${native ? 'Code' : 'Link'} per E-Mail. `}
                 Mit der Anmeldung gilt die <a href={`${import.meta.env.BASE_URL}datenschutz`}>Datenschutzerklärung</a>.
               </IonNote>
               {error && (

@@ -1,3 +1,4 @@
+import { canShare, openShareSheet } from './shareSheet'
 import type { FeedPost } from './updates'
 import { getOrCreatePostLink, getOrCreateShareLink } from './updates'
 
@@ -29,15 +30,14 @@ export const sharePost = async (
   // «post»: eigener Secret Link nur für diesen Beitrag; «trip»: Reise-Link, springt zum Beitrag
   const url = scope === 'post' ? await getOrCreatePostLink(post, tripId) : `${await getOrCreateShareLink(tripId)}#p-${post.id}`
   const text = shareText(post, url)
-  if (navigator.share) {
+  if (canShare()) {
     try {
       // Nur Text mit Link, kein Foto: Mit einer Datei übernehmen viele Ziele auf dem iPhone (z. B. «Kopieren»)
       // nur das Bild, und der Link geht verloren. Ein Bild gibt es separat über «Bild für Instagram».
       // Leerer Titel: iOS stellt sonst den Seitentitel voran.
-      await navigator.share({ title: '', text })
-      return 'shared'
-    } catch (e) {
-      if ((e as Error).name === 'AbortError') return 'cancelled'
+      return (await openShareSheet({ title: '', text })) ? 'shared' : 'cancelled'
+    } catch {
+      /* dann eben die Zwischenablage */
     }
   }
   await navigator.clipboard?.writeText(text)

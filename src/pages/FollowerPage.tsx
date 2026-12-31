@@ -27,6 +27,7 @@ import NewsletterCard from '../components/NewsletterCard'
 import NewsletterHint from '../components/NewsletterHint'
 import TimelineDots from '../components/TimelineDots'
 import { Windowed, WindowedList } from '../components/Windowed'
+import { isNativeApp } from '../lib/platform'
 import { useTimeline } from '../lib/useTimeline'
 import '../pages/FeedPage.css'
 import { followerApi, type FollowerFeed } from '../lib/follower'
@@ -240,12 +241,14 @@ const FollowerPage = ({ token }: { token: string }) => {
                 {subscribed ? 'Updates per E-Mail verwalten' : 'Updates per E-Mail erhalten'}
               </IonButton>
             </p>
-            <p className="ion-text-center">
-              Little Footnotes ist kostenlos und ohne Werbung.{' '}
-              <a href={COFFEE_URL} target="_blank" rel="noreferrer">
-                ☕ Kaffee spendieren
-              </a>
-            </p>
+            {!isNativeApp() && (
+              <p className="ion-text-center">
+                Little Footnotes ist kostenlos und ohne Werbung.{' '}
+                <a href={COFFEE_URL} target="_blank" rel="noreferrer">
+                  ☕ Kaffee spendieren
+                </a>
+              </p>
+            )}
             <p className="ion-text-center">
               <IonNote>
                 Mit Little Footnotes geteilt · privat per Link ·{' '}

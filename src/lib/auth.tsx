@@ -1,7 +1,8 @@
 import type { Session } from '@supabase/supabase-js'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
-import { supabase } from './supabase'
+import { isOnline } from './offline'
+import { readStoredSession, supabase } from './supabase'
 
 interface AuthState {
   session: Session | null
@@ -16,19 +17,41 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
-      setLoading(false)
-    })
-    const { data } = supabase.auth.onAuthStateChange((_event, next) => {
+    let alive = true
+    const apply = (next: Session | null) => {
+      if (!alive) return
       setSession(next)
       setLoading(false)
+    }
+    /** Supabase meldet «keine Sitzung»: nur glauben, wenn auch keine mehr gespeichert ist (sonst fehlt bloss das Netz) */
+    const applyMissing = () => void readStoredSession().then(apply)
+
+    // ohne Netz nicht auf die Erneuerung des Tokens warten (Supabase versucht das bis zu 30 Sekunden lang)
+    if (!isOnline()) applyMissing()
+    // online, aber das Netz antwortet nicht: nach ein paar Sekunden mit der gespeicherten Anmeldung weiter
+    const slow = window.setTimeout(() => void readStoredSession().then((s) => s && apply(s)), 4000)
+
+    void supabase.auth
+      .getSession()
+      .then(({ data }) => (data.session ? apply(data.session) : applyMissing()))
+      .catch(applyMissing)
+      .finally(() => window.clearTimeout(slow))
+    const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (next) apply(next)
+      else if (event === 'SIGNED_OUT') apply(null)
+      else applyMissing()
     })
-    return () => data.subscription.unsubscribe()
+    return () => {
+      alive = false
+      window.clearTimeout(slow)
+      data.subscription.unsubscribe()
+    }
   }, [])
 
   const signOut = async () => {
-    await supabase.auth.signOut()
+    // ohne Netz lässt sich die Sitzung nur auf diesem Gerät beenden
+    const { error } = await supabase.auth.signOut(isOnline() ? undefined : { scope: 'local' })
+    if (error) await supabase.auth.signOut({ scope: 'local' })
   }
 
   return <AuthContext.Provider value={{ session, loading, signOut }}>{children}</AuthContext.Provider>
@@ -41,8 +64,9 @@ export const useAuth = () => {
   return ctx
 }
 
-/** Ziel-URL im Magic Link: die App selbst, inkl. Unterpfad (z.B. GitHub Pages). */
-export const appUrl = () => new URL(import.meta.env.BASE_URL, window.location.origin).toString()
+/** Ziel-URL im Magic Link und in allen Links nach aussen. */
+// eslint-disable-next-line react-refresh/only-export-components
+export { appUrl } from './platform'
 
 /** Mindestlänge fürs Passwort (die App prüft sie; in Supabase unter Authentication › Passwords gleich einstellen). */
 export const MIN_PASSWORD = 10

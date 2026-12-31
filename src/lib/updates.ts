@@ -1,7 +1,7 @@
 import { appUrl } from './auth'
 import { formatBytes, type ProgressFn, uploadWithProgress } from './uploadProgress'
-import { readPhotoMeta } from './exif'
-import { cachedLoad } from './offline'
+import { readPhotoMeta, type PhotoMeta } from './exif'
+import { cachedLoad, isLocalTrip } from './offline'
 import { distanceKm, isDistanceLine } from './geo'
 import { cleanLinks } from './links'
 import { signAvatars } from './members'
@@ -79,6 +79,34 @@ const extensionFor = (type: string, fallback: string) => {
   return sub ? sub.replace('quicktime', 'mov').replace('x-m4a', 'm4a') : fallback
 }
 
+export interface PreparedMedia {
+  /** Anzeigegrösse (Foto) bzw. unveränderte Datei (Audio) */
+  full: Blob
+  /** Vorschaubild (480 px) */
+  thumb: Blob | null
+  /** Feed-Grösse (1080 px), nur wenn sie deutlich kleiner ist */
+  feed: Blob | null
+  meta: PhotoMeta
+  contentType: string
+  ext: string
+}
+
+/** Datei fürs Hochladen aufbereiten: verkleinern, EXIF auslesen und entfernen. Braucht kein Netz. */
+export const prepareMedia = async (data: Blob, kind: MediaKind): Promise<PreparedMedia> => {
+  if (kind === 'video') fail(NO_VIDEO)
+  if (kind !== 'photo') {
+    const contentType = data.type || 'audio/webm'
+    return { full: data, thumb: null, feed: null, meta: { takenAt: null, position: null }, contentType, ext: extensionFor(contentType, 'webm') }
+  }
+  // Aufnahmedatum und -ort aus den Metadaten übernehmen, bevor das Verkleinern sie entfernt
+  const meta = await readPhotoMeta(data)
+  const full = await resizeImage(data)
+  // aus dem bereits verkleinerten Bild – das Original (bis 48 MP) nicht ein zweites Mal dekodieren
+  const thumb = await resizeImage(full, THUMB_EDGE, 0.72)
+  const feed = await resizeImage(full, FEED_EDGE, FEED_QUALITY).catch(() => null)
+  return { full, thumb, feed: feed && feed.size < full.size * 0.75 ? feed : null, meta, contentType: 'image/jpeg', ext: 'jpg' }
+}
+
 /** Lädt eine Datei in den privaten Bucket «media» und legt den Medien-Eintrag an. */
 export const uploadMedia = async (
   ctx: Context,
@@ -86,31 +114,21 @@ export const uploadMedia = async (
   kind: MediaKind,
   onBytes?: (loaded: number, total: number, bytesPerSec: number | null) => void,
 ): Promise<string> => {
-  if (kind === 'video') fail(NO_VIDEO)
-  // Aufnahmedatum und -ort aus den Metadaten übernehmen, bevor das Verkleinern sie entfernt
-  const meta = kind === 'photo' ? await readPhotoMeta(data) : { takenAt: null, position: null }
-  const blob = kind === 'photo' ? await resizeImage(data) : data
-  // zu jedem Foto ein Vorschaubild (ausser Routenbildern)
+  const { full: blob, thumb, feed, meta, contentType, ext } = await prepareMedia(data, kind)
+  // zu jedem Foto ein Vorschaubild
   let thumbPath: string | null = null
-  if (kind === 'photo') {
-    // aus dem bereits verkleinerten Bild – das Original (bis 48 MP) nicht ein zweites Mal dekodieren
-    const thumb = await resizeImage(blob, THUMB_EDGE, 0.72)
+  if (thumb) {
     thumbPath = `${ctx.tripId}/${crypto.randomUUID()}_thumb.jpg`
     const up = await supabase.storage.from('media').upload(thumbPath, thumb, { contentType: 'image/jpeg' })
     if (up.error) thumbPath = null
   }
   // Feed-Grösse fürs Foto: so laden Feed und Follower-Ansicht wenig Daten
   const extra: Record<string, unknown> = {}
-  if (kind === 'photo') {
-    const feed = await resizeImage(blob, FEED_EDGE, FEED_QUALITY).catch(() => null)
-    if (feed && feed.size < blob.size * 0.75) {
-      const feedPath = `${ctx.tripId}/${crypto.randomUUID()}_feed.jpg`
-      const up = await supabase.storage.from('media').upload(feedPath, feed, { contentType: 'image/jpeg' })
-      if (!up.error) extra.feed = feedPath
-    }
+  if (feed) {
+    const feedPath = `${ctx.tripId}/${crypto.randomUUID()}_feed.jpg`
+    const up = await supabase.storage.from('media').upload(feedPath, feed, { contentType: 'image/jpeg' })
+    if (!up.error) extra.feed = feedPath
   }
-  const contentType = kind === 'photo' ? 'image/jpeg' : blob.type || (kind === 'audio' ? 'audio/webm' : 'video/mp4')
-  const ext = kind === 'photo' ? 'jpg' : extensionFor(contentType, kind === 'audio' ? 'webm' : 'mp4')
   const path = `${ctx.tripId}/${crypto.randomUUID()}.${ext}`
   await uploadWithProgress(path, blob, contentType, onBytes)
   const { data: media, error } = await supabase
@@ -210,8 +228,8 @@ const publish = async (ctx: Context, post: NewPost): Promise<string> => {
 // ---------------------------------------------------------------------------
 
 /** Gleicher Ort, wenn näher als 1 km und innerhalb von 12 Stunden – dann keinen neuen Routenpunkt anlegen. */
-const SAME_PLACE_KM = 1
-const SAME_PLACE_HOURS = 12
+export const SAME_PLACE_KM = 1
+export const SAME_PLACE_HOURS = 12
 
 /**
  * Ort und Zeitpunkt aus dem ersten Foto mit Metadaten übernehmen:
@@ -327,38 +345,11 @@ export const fillLinkTitles = async (posts: FeedPost[]) => {
 }
 
 /** Link-Bausteine (bereinigt, ohne Doppelte), mit Seitentitel als Anzeigetext */
-const linkBlocks = async (links: string[]): Promise<NewBlock[]> => {
+export const linkBlocks = async (links: string[]): Promise<NewBlock[]> => {
   const urls = cleanLinks(links)
   if (!urls.length) return []
   const titles = await fetchTitles(urls)
   return urls.map((url, i) => ({ kind: 'link', url, text: titles[i] ?? undefined }))
-}
-
-/**
- * Ein Beitrag – die einzige Art, Neues zu erfassen: optional Titel, Text, Ort, Zeit, Fotos/Medien, Links.
- * Ort: manuell gewählt (fix) > aus dem ersten Foto > GPS. Ohne Titel zeigt die App den Ort als Titel.
- * (Automatische Routenbilder wurden 2026-11-28 ausgebaut; ältere werden weiter angezeigt.)
- * `recap`: Vorlage aus «Rückblick mit Claude» – markiert als Beitragsart «background», damit der
- * nächste Rückblick erst danach beginnt.
- */
-export const createPost = async (
-  base: Context,
-  post: { title: string; text: string; files: File[]; links?: string[]; recap?: boolean },
-) => {
-  base.onProgress?.({ label: 'Wird vorbereitet', fraction: null })
-  const ctx = await withPhotoMeta(base, post.files)
-  const checkin = await checkinFor(ctx)
-  const blocks: NewBlock[] = []
-  if (post.text.trim()) blocks.push({ kind: 'text', text: post.text.trim() })
-  blocks.push(...(await mediaBlocks(ctx, post.files)))
-  blocks.push(...(await linkBlocks(post.links ?? [])))
-  ctx.onProgress?.({ label: 'Beitrag wird gespeichert', fraction: post.files.length ? 0.96 : null })
-  await publish(ctx, {
-    kind: post.recap ? 'background' : 'feed',
-    title: post.title.trim() || null,
-    blocks,
-    checkinId: checkin?.id ?? null,
-  })
 }
 
 export const createBackground = async (base: Context, title: string, text: string, files: File[]) => {
@@ -664,7 +655,9 @@ interface RawPost {
 }
 
 /** Lädt alle veröffentlichten Updates einer Reise für Reisende (inkl. Antworten). */
-export const loadUpdates = (tripId: string): Promise<FeedPost[]> => cachedLoad(`posts:${tripId}`, () => fetchUpdates(tripId))
+export const loadUpdates = async (tripId: string): Promise<FeedPost[]> =>
+  // Reise nur auf diesem Gerät angelegt (offline): auf dem Server gibt es noch nichts zu laden
+  isLocalTrip(tripId) ? [] : cachedLoad(`posts:${tripId}`, () => fetchUpdates(tripId))
 
 const fetchUpdates = async (tripId: string): Promise<FeedPost[]> => {
   const { data, error } = await supabase

@@ -2,7 +2,7 @@ import { IonButton, IonContent, IonPage, IonSpinner, IonText } from '@ionic/reac
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { useState } from 'react'
 
-import { appUrl } from '../lib/auth'
+import { localUrl } from '../lib/platform'
 import { supabase } from '../lib/supabase'
 import './LoginPage.css'
 
@@ -13,7 +13,7 @@ const TYPES: EmailOtpType[] = ['email', 'magiclink', 'signup', 'invite', 'recove
  * ({{ .RedirectTo }} kann selbst «?» und «&» enthalten) – darum alles nach «next=» nehmen. Nur eigene Adressen.
  */
 const targetFrom = (search: string) => {
-  const fallback = `${appUrl()}feed`
+  const fallback = `${localUrl()}feed`
   const i = search.indexOf('next=')
   if (i < 0) return fallback
   let raw = search.slice(i + 5)

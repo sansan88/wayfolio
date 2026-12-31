@@ -4,6 +4,7 @@ import { useState } from 'react'
 
 import { formatDay, type GalleryDay, type GalleryItem } from '../lib/gallery'
 import { useCardPresenter } from '../lib/modal'
+import CachedImg from './CachedImg'
 import './GalleryGrid.css'
 
 interface Props {
@@ -30,11 +31,11 @@ const GalleryGrid = ({ days, onDelete }: Props) => {
                 {item.kind === 'video' ? (
                   <>
                     {/* nur das Standbild – das Video selbst lädt erst im Vollbild */}
-                    {item.poster_url && <img src={item.poster_url} alt="" loading="lazy" />}
+                    {item.poster_url && <CachedImg src={item.poster_url} alt="" loading="lazy" />}
                     <IonIcon icon={playCircle} className="gallery__play" />
                   </>
                 ) : (
-                  <img src={item.thumb_url || item.url} alt="" loading="lazy" />
+                  <CachedImg src={item.thumb_url || item.url} alt="" loading="lazy" />
                 )}
               </button>
             ))}
@@ -48,7 +49,7 @@ const GalleryGrid = ({ days, onDelete }: Props) => {
             {open.kind === 'video' ? (
               <video src={open.url} poster={open.poster_url} controls autoPlay playsInline />
             ) : (
-              <img src={open.url} alt="" />
+              <CachedImg src={open.url} alt="" />
             )}
             <div className="gallery-view__caption">
               {new Date(open.taken_at).toLocaleString('de-CH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}

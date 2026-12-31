@@ -147,3 +147,18 @@
   display: block;
   margin-top: 12px;
 }
+
+/* Beiträge, die noch auf dem Gerät warten */
+.feed__queued .queued__thumb {
+  --size: 48px;
+  --border-radius: 8px;
+}
+
+.feed__queued .queued__error {
+  color: var(--ion-color-danger);
+}
+
+.feed__queued ion-progress-bar {
+  margin-top: 8px;
+  border-radius: 2px;
+}

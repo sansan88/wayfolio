@@ -1,3 +1,5 @@
+import { isNativeApp } from './platform'
+import { canShare, openShareSheet } from './shareSheet'
 import { type ShareImageSymbol, SYMBOLS } from './shareSymbols'
 import { supabase } from './supabase'
 import { canvasToJpeg, type FeedPost } from './updates'
@@ -510,14 +512,14 @@ export const renderShareImage = async (post: FeedPost, { format, photoIndex = 0,
  */
 export const shareImageFile = async (blob: Blob, format: ShareImageFormat): Promise<'shared' | 'saved' | 'cancelled'> => {
   const file = new File([blob], `littlefootnotes-${format === 'story' ? 'story' : 'beitrag'}.jpg`, { type: 'image/jpeg' })
-  if (navigator.canShare?.({ files: [file] })) {
+  if (canShare(file)) {
     try {
       // Nur das Bild: iOS hängt sonst den Seitentitel als Text an, und Instagram übernimmt dann den Text statt
       // des Bildes. Leerer Titel und Text verhindern das.
-      await navigator.share({ files: [file], title: '', text: '' })
-      return 'shared'
+      return (await openShareSheet({ file, title: '', text: '' })) ? 'shared' : 'cancelled'
     } catch (e) {
-      if ((e as Error).name === 'AbortError') return 'cancelled'
+      // in der iOS-App gibt es kein Herunterladen als Ausweg
+      if (isNativeApp()) throw e
     }
   }
   const url = URL.createObjectURL(blob)

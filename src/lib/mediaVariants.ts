@@ -1,3 +1,5 @@
+import { cachedSrc } from './mediaCache'
+import { isOnline } from './offline'
 import { supabase } from './supabase'
 import { canvasToJpeg, resizeImage } from './updates'
 
@@ -73,10 +75,10 @@ const runFeedQueue = async () => {
   feedRunning = true
   while (feedQueue.length && feedDone < FEED_PER_SESSION) {
     await new Promise((r) => setTimeout(r, 2500))
-    if (document.hidden || !navigator.onLine) break
+    if (document.hidden || !isOnline()) break
     const job = feedQueue.shift()!
     try {
-      const full = await (await fetch(job.url, { mode: 'cors', credentials: 'omit' })).blob()
+      const full = await (await fetch(await cachedSrc(job.url), { mode: 'cors', credentials: 'omit' })).blob()
       if (!full.type.startsWith('image/')) continue
       const small = await resizeImage(full, FEED_EDGE, FEED_QUALITY)
       // nur wenn es sich lohnt

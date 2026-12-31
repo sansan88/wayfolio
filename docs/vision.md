@@ -92,7 +92,7 @@ hält das in den Revisionen fest.
 - Newsletter für Familie und Freunde
 - Route auf der Karte, Zeitleiste mit einem Punkt pro Tag, Galerie
 - Schreibhilfe mit Claude – nur mit Einwilligung
-- Installierbare App (PWA), auch offline lesbar
+- Installierbare App (PWA) und iOS-App; auch offline lesbar, Beiträge und Reisen lassen sich ohne Netz erfassen
 
 **Das Produkt umfasst bewusst nicht**
 
@@ -109,7 +109,7 @@ hält das in den Revisionen fest.
 
 - **Daten in der Schweiz** — Supabase, Region Zürich (eu-central-2); README
 - **Follower ohne Konto** — kein `anon`-Zugriff auf Reisedaten, alles über `follower-api` mit Secret-Link-Prüfung; CLAUDE.md
-- **Plattform** — Progressive Web App (Ionic React); iOS über Capacitor vorbereitet; README
+- **Plattform** — Progressive Web App (Ionic React); dieselbe Oberfläche als native iOS-App für Reisende (Capacitor); README
 - **Open Source** — BSD-3-Clause; LICENSE
 - **KI nur mit Einwilligung** — Datenweitergabe an Anthropic erst nach Zustimmung, Tageslimit; CLAUDE.md, Datenschutzerklärung
 - **Sprache** — App auf Deutsch, Produktseite DE/EN/FR/ES; CLAUDE.md

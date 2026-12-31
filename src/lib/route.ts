@@ -1,5 +1,5 @@
 import { supabase } from './supabase'
-import { cachedLoad } from './offline'
+import { cachedLoad, isLocalTrip } from './offline'
 
 export interface RoutePoint {
   id: string
@@ -10,8 +10,8 @@ export interface RoutePoint {
 }
 
 /** Routenpunkte einer Reise (für Reisende, RLS-geschützt). Ohne MapLibre, damit das Hauptpaket klein bleibt. */
-export const loadRoute = (tripId: string): Promise<RoutePoint[]> =>
-  cachedLoad(`route:${tripId}`, async () => {
+export const loadRoute = async (tripId: string): Promise<RoutePoint[]> =>
+  isLocalTrip(tripId) ? [] : cachedLoad(`route:${tripId}`, async () => {
     const { data, error } = await supabase.rpc('trip_checkins', { p_trip_id: tripId })
     if (error) throw new Error(error.message)
     return (data ?? []) as RoutePoint[]

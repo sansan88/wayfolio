@@ -29,6 +29,7 @@ import TripSettingsPage from './pages/TripSettingsPage'
 import PageSpinner from './components/PageSpinner'
 import AppStatus from './components/AppStatus'
 import UpdateBanner from './components/UpdateBanner'
+import { isNativeApp } from './lib/platform'
 import { isStandalone } from './lib/pwa'
 import { hasPending, useClaimedSubscriptions } from './lib/subscriptions'
 
@@ -145,7 +146,7 @@ const Root = () => {
       </Suspense>
     )
   if (!session) {
-    if (inviteToken || wantsLogin || wantsAbos) return <LoginPage invite={!!inviteToken} returnHere={wantsAbos} />
+    if (inviteToken || wantsLogin || wantsAbos || isNativeApp()) return <LoginPage invite={!!inviteToken} returnHere={wantsAbos} />
     return (
       <Suspense fallback={<Loading />}>
         <LandingPage />

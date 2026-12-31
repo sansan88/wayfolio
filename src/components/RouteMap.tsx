@@ -2,6 +2,7 @@ import { Map as MlMap, Marker, NavigationControl, type MapLayerMouseEvent } from
 import { useEffect, useRef } from 'react'
 
 import { addRoute, focusCurrent, MAP_STYLE, MAP_PIXEL_RATIO } from '../lib/map'
+import { cachedSrc } from '../lib/mediaCache'
 import type { RoutePoint } from '../lib/route'
 
 interface Props {
@@ -52,7 +53,7 @@ const RouteMap = ({ points, photos = {}, onSelect, focus, height = '100%' }: Pro
         const el = document.createElement('button')
         el.type = 'button'
         el.className = 'map-photo'
-        el.style.backgroundImage = `url("${url}")`
+        void cachedSrc(url).then((u) => (el.style.backgroundImage = `url("${u}")`))
         el.setAttribute('aria-label', p.place_name ?? 'Ort mit Fotos')
         el.addEventListener('click', (e) => {
           e.stopPropagation()

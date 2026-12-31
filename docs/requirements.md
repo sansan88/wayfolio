@@ -151,6 +151,12 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-106 | Drei Stufen | Als Betreiber möchte ich die Stufen Backpacker (gratis, 1 Beitrag pro Tag mit 1 Foto), Camper (3 Beiträge pro Tag, 3 Fotos pro Beitrag) und Glamping (öffentlich, unbegrenzt) anbieten, damit der Betrieb gedeckt ist (siehe `docs/konzept-preismodell.md`). | Medium | Proposed |
 | FR-107 | Stufe und Öffentlich-Schalter | Als Besitzer:in einer Glamping-Reise möchte ich meine Stufe sehen und die Reise nur über einen Schalter mit Bestätigung öffentlich machen können, damit sie nie versehentlich öffentlich wird. | High | Implemented (öffentliche Seite offen) |
 | FR-108 | Abo geht nicht verloren | Als Follower:in möchte ich, dass mein Newsletter-Abo auch dann aktiv wird, wenn ich den Anmeldelink in einem anderen Browser öffne, und nach der Anmeldung wählen können, ob ich einer Reise folgen oder eine eigene starten will. | High | Implemented |
+| FR-109 | Offline posten | Als Reisende:r möchte ich Beiträge mit Fotos ohne Netz posten können; sie warten auf dem Gerät und gehen von selbst hoch, sobald Netz da ist, damit ich im Funkloch nicht daran denken muss. | High | Implemented |
+| FR-110 | Reisen offline verwalten | Als Reisende:r möchte ich Reisen ohne Netz anlegen und bearbeiten und in einer neuen Reise sofort schreiben, damit ich unterwegs nicht blockiert bin. | High | Implemented |
+| FR-111 | Wartende Beiträge steuern | Als Reisende:r möchte ich wartende Beiträge mit Stand und Fehler im Feed sehen und sie sofort hochladen, weiter bearbeiten oder löschen, damit ich die Kontrolle behalte. | High | Implemented |
+| FR-112 | Native iOS-App | Als Reisende:r möchte ich Little Footnotes als iOS-App nutzen, damit meine noch nicht hochgeladenen Beiträge sicher auf dem iPhone liegen. | High | In Arbeit (Projekt steht, Test auf dem Gerät und App Store offen) |
+| FR-113 | Offline angemeldet bleiben | Als Reisende:r möchte ich ohne Netz auch nach Tagen angemeldet bleiben, damit ich im Funkloch weiterschreiben kann. | High | Implemented |
+| FR-114 | Konto in der App löschen | Als Reisende:r möchte ich mein Konto samt Daten in der App löschen können (Pflicht im App Store). | High | Proposed |
 
 ---
 
@@ -179,6 +185,8 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | NFR-024 | Absturz-Diagnose           | Unerwartete Neustarts der Seite werden auf dem Gerät festgehalten (Zeit, offener Dialog, Zahl der Karten und Bilder, Version; höchstens 20 Einträge, keine Inhalte) und unter Reisen angezeigt; nichts davon wird übertragen. | Maintainability | Medium | Implemented |
 | NFR-023 | Bilder nie verzerrt       | Fotos und App-Bilder werden nie gestreckt (auch nicht in Safari) und beim Verkleinern nach den EXIF-Angaben ausgerichtet. Das Karussell übernimmt das Seitenverhältnis des ersten Fotos (zwischen 4:5 und 16:9); Fotos, die mehr als 10 % davon abweichen, werden vollständig gezeigt – Querformate immer in der ganzen Breite. Handy-Rahmen der Produktseite 390:844. | Usability | High | Implemented |
 | NFR-018 | Messgrössen ohne Tracking  | Die Messung des Produkt-Ziels kommt ohne Drittanbieter-Tracking und ohne Cookies für Follower aus.                                          | Security        | High     | Open        |
+| NFR-025 | Nichts doppelt, nichts halb | Bricht das Hochladen an beliebiger Stelle ab, entsteht nach dem nächsten Anlauf genau 1 Beitrag; bis dahin ist für Follower nichts davon sichtbar. | Availability | High | Implemented |
+| NFR-026 | Bild-Speicher iOS | Die iOS-App hält bis zu 1200 Bilder bzw. 350 MB auf dem Gerät vor und lädt ein Bild trotz wechselnder Signatur nur einmal. | Performance | Medium | Implemented |
 
 ---
 
