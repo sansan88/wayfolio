@@ -46,7 +46,6 @@ import { cleanLinks, normalizeUrl } from '../lib/links'
 import { deleteDraft, draftFiles, restoreDraft, saveDraft, type LocalDraft } from '../lib/localDrafts'
 import type { PostProgress, ProgressFn } from '../lib/uploadProgress'
 import type { Place, Position } from '../lib/location'
-import { isOnline } from '../lib/offline'
 import { useCardPresenter } from '../lib/modal'
 import { canvasToJpeg, isVideo, NO_VIDEO } from '../lib/updates'
 import DateTimeSheet from './DateTimeSheet'
@@ -127,7 +126,8 @@ interface Props {
 /** Netzwerkfehler verständlich machen («Failed to fetch», Safari: «Load failed»). */
 const friendlyError = (e: unknown) => {
   const m = (e as Error)?.message ?? ''
-  if (!isOnline() || /failed to fetch|load failed|networkerror|network request failed|keine verbindung/i.test(m))
+  // nicht aus «offline» schliessen: neue Beiträge brauchen kein Netz, dann ist es z. B. der volle Speicher
+  if (/failed to fetch|load failed|networkerror|network request failed|keine verbindung/i.test(m))
     return 'Keine Verbindung zum Internet.'
   return /[.!?]$/.test(m.trim()) ? m.trim() : `${m.trim()}.`
 }

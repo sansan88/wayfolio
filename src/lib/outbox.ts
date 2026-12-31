@@ -308,7 +308,9 @@ export const settle = async (id: string, maxMs = 8000): Promise<boolean> => {
   const left = state.items.find((i) => i.id === id)
   if (left?.error) {
     const message = left.error
-    await drop(id)
+    // warten schon Beiträge auf diese neue Reise, muss sie erreichbar bleiben (Auflösung unter «Reisen»)
+    const needed = left.op === 'trip' && state.items.some((i) => i.op === 'post' && i.tripId === left.tripId)
+    if (!needed) await drop(id)
     throw new Error(message)
   }
   return !left
