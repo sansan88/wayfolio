@@ -157,3 +157,8 @@ export const useCachedSrc = (url: string | null | undefined, enabled = true): st
   // nicht im Speicher und nicht ladbar: die aktuelle Original-Adresse, dann greift die übliche Fehlerbehandlung
   return src.url ?? url ?? null
 }
+
+/** Alle gespeicherten Bilder entfernen (Konto gelöscht). */
+export const clearMediaCache = async () => {
+  if (isNativeApp()) await request('readwrite', (s) => s.clear())
+}

@@ -38,6 +38,10 @@ flowchart LR
         UC022[UC-022\nIn der Nähe entdecken]
         UC023[UC-023\nEntwurf sichern und posten]
         UC024[UC-024\nOhne Netz posten und Reisen verwalten]
+        UC025[UC-025\nKonto löschen]
+        UC026[UC-026\nProfil pflegen]
+        UC027[UC-027\nReise öffentlich schalten]
+        UC028[UC-028\nProjekt unterstützen]
     end
     instagram([📷 Instagram])
 
@@ -75,6 +79,14 @@ flowchart LR
     reisende --> UC022
     reisende --> UC023
     reisende --> UC024
+    reisende --> UC025
+    mitreisende --> UC025
+    abonnent --> UC025
+    reisende --> UC026
+    mitreisende --> UC026
+    reisende --> UC027
+    besucher --> UC028
+    follower --> UC028
     UC006 --> claude
     UC007 --> claude
     UC018 --> instagram
@@ -87,8 +99,8 @@ der Reise.
 
 | Use Case | Titel                           | Akteure                       | Anforderungen                          |
 | -------- | ------------------------------- | ----------------------------- | -------------------------------------- |
-| [UC-001](use_cases/UC-001-anmelden.md) | Anmelden                        | Reisende:r, Mitreisende:r     | FR-001                                 |
-| [UC-002](use_cases/UC-002-reise-anlegen-und-verwalten.md) | Reise anlegen und verwalten     | Reisende:r                    | FR-002, FR-003, FR-006, FR-082         |
+| [UC-001](use_cases/UC-001-anmelden.md) | Anmelden                        | Reisende:r, Mitreisende:r     | FR-001, FR-104, FR-119 – FR-121 |
+| [UC-002](use_cases/UC-002-reise-anlegen-und-verwalten.md) | Reise anlegen und verwalten     | Reisende:r                    | FR-002, FR-003, FR-006, FR-082, FR-110, FR-122 |
 | [UC-003](use_cases/UC-003-mitreisende-einladen.md) | Mitreisende einladen            | Reisende:r, Mitreisende:r     | FR-004, FR-005                         |
 | [UC-004](use_cases/UC-004-beitrag-erfassen.md) | Beitrag erfassen                | Reisende:r, Mitreisende:r     | FR-010 – FR-016, FR-021                |
 | [UC-005](use_cases/UC-005-beitrag-bearbeiten-oder-loeschen.md) | Beitrag bearbeiten oder löschen | Reisende:r, Mitreisende:r     | FR-015, FR-018, FR-019, FR-047         |
@@ -99,9 +111,9 @@ der Reise.
 | [UC-010](use_cases/UC-010-reise-oder-beitrag-teilen.md) | Reise oder Beitrag teilen       | Reisende:r                    | FR-050 – FR-052                        |
 | [UC-011](use_cases/UC-011-tagebuch-per-link-lesen.md) | Tagebuch per Link lesen         | Follower                      | FR-017, FR-053 – FR-055                |
 | [UC-012](use_cases/UC-012-an-entscheidung-teilnehmen.md) | An Entscheidung teilnehmen      | Follower                      | FR-056                                 |
-| [UC-013](use_cases/UC-013-newsletter-abonnieren.md) | Newsletter abonnieren           | Follower                      | FR-060, FR-061                         |
+| [UC-013](use_cases/UC-013-newsletter-abonnieren.md) | Newsletter abonnieren           | Follower                      | FR-060, FR-061, FR-108, FR-123 |
 | [UC-014](use_cases/UC-014-abos-verwalten.md) | Abos verwalten                  | Abonnent:in, Reisende:r       | FR-062, FR-063, FR-065                 |
-| [UC-015](use_cases/UC-015-newsletter-versenden.md) | Newsletter versenden            | System                        | FR-064                                 |
+| [UC-015](use_cases/UC-015-newsletter-versenden.md) | Newsletter versenden            | System                        | FR-064, FR-101 |
 | [UC-016](use_cases/UC-016-in-warteliste-eintragen.md) | In Warteliste eintragen         | Besucher:in                   | FR-073, FR-074                         |
 | [UC-017](use_cases/UC-017-produkt-ziel-messen.md) | Produkt-Ziel messen             | Betreiber                     | FR-080, FR-081, FR-083                 |
 | [UC-018](use_cases/UC-018-bild-fuer-instagram-erstellen.md) | Bild für Instagram erstellen | Reisende:r, Mitreisende:r | FR-047 – FR-049, FR-057 – FR-059 |
@@ -109,5 +121,9 @@ der Reise.
 | [UC-020](use_cases/UC-020-zugang-anfragen-und-freigeben.md) | Zugang anfragen und freigeben | Follower, Reisende:r | FR-096 – FR-099 |
 | [UC-021](use_cases/UC-021-erinnerung-bei-funkstille.md) | Erinnerung bei Funkstille | System, Reisende:r | FR-084, FR-085 |
 | [UC-022](use_cases/UC-022-in-der-naehe-entdecken.md) | In der Nähe entdecken | Reisende:r | FR-086, FR-087 |
-| [UC-023](use_cases/UC-023-entwurf-sichern-und-posten.md) | Entwurf sichern und später posten | Reisende:r | FR-088, FR-089 |
+| [UC-023](use_cases/UC-023-entwurf-sichern-und-posten.md) | Entwurf sichern und später posten | Reisende:r | FR-088, FR-089, FR-102 |
 | [UC-024](use_cases/UC-024-ohne-netz-posten.md) | Ohne Netz posten und Reisen verwalten | Reisende:r | FR-109, FR-110, FR-111, FR-113 |
+| [UC-025](use_cases/UC-025-konto-loeschen.md) | Konto löschen | Reisende:r, Mitreisende:r, Abonnent:in | FR-114 – FR-118 |
+| [UC-026](use_cases/UC-026-profil-pflegen.md) | Profil pflegen | Reisende:r, Mitreisende:r | FR-077, FR-100, FR-104, FR-118 |
+| [UC-027](use_cases/UC-027-reise-oeffentlich-schalten.md) | Reise öffentlich schalten | Reisende:r | FR-107 |
+| [UC-028](use_cases/UC-028-projekt-unterstuetzen.md) | Projekt unterstützen | Besucher:in, Follower | FR-124 |

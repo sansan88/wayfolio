@@ -240,16 +240,44 @@ const Datenschutz = () => (
       Beiträge und Kopien zuletzt geladener Inhalte für die Nutzung ohne Netz.
     </p>
 
-    <h2>7. Aufbewahrung</h2>
+    <h2>7. Aufbewahrung und Löschung</h2>
     <p>
-      Inhalte bleiben gespeichert, bis die Reisenden sie oder die ganze Reise löschen. Beim Löschen eines Kontos
-      werden die zugehörigen Reisen samt Beiträgen, Reaktionen und Follower-Daten gelöscht. Newsletter-Anmeldungen
-      enden mit der Abmeldung.
+      Inhalte bleiben gespeichert, bis die Reisenden sie oder die ganze Reise löschen. Newsletter-Anmeldungen enden mit
+      der Abmeldung. Konten bleiben bestehen, bis ihr sie löscht.
+    </p>
+    <h3>Konto in der App löschen</h3>
+    <p>
+      Ihr könnt euer Konto jederzeit selbst löschen, in der iOS-App und im Browser: ganz unten im Tab «Reisen» unter
+      «Konto löschen». Wer noch keine Reise hat, findet den Knopf auf der Willkommensseite oder unter «Meine Abos». Eine
+      Anfrage an uns ist nicht nötig. Vor dem Löschen zeigt die App, was mit jeder Reise passiert; nach der Bestätigung
+      wird das Konto sofort und endgültig gelöscht.
+    </p>
+    <ul>
+      <li>
+        Gelöscht werden: E-Mail-Adresse, Passwort, Name, Profilfoto, Einstellungen, eure Antworten, Einladungen und
+        Newsletter-Abos sowie ein Eintrag in der Warteliste mit derselben Adresse.
+      </li>
+      <li>
+        Reisen ohne Mitreisende werden ganz gelöscht: Beiträge, Fotos, Orte, Links, Follower-Daten und Abos anderer auf
+        diese Reise.
+      </li>
+      <li>
+        Eine Reise mit Mitreisenden bleibt für diese bestehen und geht an die Person über, die am längsten dabei ist. Ihr
+        wählt, ob eure Beiträge darin mit allen Fotos gelöscht werden oder ohne euren Namen stehen bleiben.
+      </li>
+      <li>
+        Auf dem Gerät, auf dem ihr löscht, entfernt die App auch Entwürfe, wartende Beiträge und gespeicherte Kopien.
+      </li>
+    </ul>
+    <p>
+      Fotodateien werden gleich mitgelöscht; gelingt das bei einzelnen nicht sofort, holt es ein täglicher Lauf nach.
+      Bereits verschickte E-Mails und Inhalte, die andere selbst gespeichert haben, können wir nicht zurückholen. Kommt
+      ihr nicht mehr in euer Konto, schreibt an <a href={`mailto:${CONTACT}`}>{CONTACT}</a>, und wir löschen es für euch.
     </p>
 
     <h2>8. Eure Rechte</h2>
     <p>
-      Ihr könnt Auskunft über eure Daten verlangen, sie berichtigen oder löschen lassen, eine Einwilligung widerrufen
+      Ihr könnt Auskunft über eure Daten verlangen, sie berichtigen oder löschen lassen (das Konto auch selbst, siehe Ziffer 7), eine Einwilligung widerrufen
       und – soweit anwendbar – die Herausgabe eurer Daten verlangen. Schreibt dazu an{' '}
       <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Ihr habt zudem das Recht, euch beim neuseeländischen Office of the
       Privacy Commissioner, beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) oder bei einer

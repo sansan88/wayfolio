@@ -8,7 +8,7 @@
 **Goal:** Neue Fussnoten der Reise per E-Mail erhalten  
 **Status:** Implemented
 
-**Anforderungen:** FR-060, FR-061, FR-063, NFR-012
+**Anforderungen:** FR-060, FR-061, FR-063, FR-108, FR-123, NFR-012
 
 ## Preconditions
 
@@ -16,9 +16,9 @@
 
 ## Main Success Scenario
 
-1. Follower tippt unten im Tagebuch auf «Updates per E-Mail».
-2. System zeigt die Wahl der Häufigkeit («bei jedem Beitrag» oder «wöchentlich») und ein Feld für die E-Mail.
-3. Follower wählt die Häufigkeit, gibt die E-Mail ein und bestätigt.
+1. Follower tippt im Tagebuch auf die Glocke in der Kopfzeile oder in der Karte «Neue Beiträge per E-Mail» auf «Abonnieren».
+2. System zeigt die Wahl der Häufigkeit («Täglich» oder «Wöchentlich») und ein Feld für die E-Mail.
+3. Follower wählt die Häufigkeit, gibt die E-Mail ein und tippt auf «Abonnieren und bestätigen».
 4. System sendet einen Bestätigungslink an die Adresse.
 5. Follower öffnet den Bestätigungslink.
 6. System legt das Konto an, aktiviert das Abo und zeigt «Meine Abos».
@@ -44,7 +44,21 @@
 **Trigger:** Die E-Mail hat kein gültiges Format (Schritt 3)
 **Flow:**
 
-1. System zeigt einen Hinweis und sendet nichts.
+1. System lässt «Abonnieren und bestätigen» nicht zu und sendet nichts.
+
+### A4: Bestätigung in einem anderen Browser
+
+**Trigger:** Der Link öffnet sich in einem anderen Browser oder auf einem anderen Gerät (Schritt 5)
+**Flow:**
+
+1. System hat den Abo-Wunsch zur Adresse vorgemerkt und aktiviert das Abo nach der Anmeldung auch dort.
+
+### A5: Hinweis ausblenden
+
+**Trigger:** Follower tippt in der Karte auf «Ausblenden» (statt Schritt 1)
+**Flow:**
+
+1. System zeigt die Karte auf diesem Gerät nicht mehr; die Glocke bleibt.
 
 ## Postconditions
 
@@ -69,5 +83,9 @@ Abonnieren ist nur mit einem gültigen Follower-Link der Reise möglich.
 
 ### BR-017: Häufigkeit
 
-«Bei jedem Beitrag» versendet neue Beiträge beim nächsten Lauf (alle 15 Minuten); «wöchentlich» höchstens alle
-sieben Tage eine Zusammenfassung.
+«Täglich» fasst neue Beiträge in höchstens einer Mail pro Tag zusammen, «wöchentlich» in höchstens einer Mail alle
+sieben Tage. «Bei jedem Beitrag» gibt es seit 2026-12-22 nicht mehr.
+
+### BR-068: Vorgemerkter Abo-Wunsch
+
+Ein Abo-Wunsch bleibt 14 Tage vorgemerkt und wird nur für die Adresse eingelöst, die ihn bestätigt.

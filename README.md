@@ -10,9 +10,9 @@ Live: **https://littlefootnotes.app**
 
 ## Funktionen
 
-**Für Reisende (mit Konto, Anmeldung per E-Mail-Link)**
+**Für Reisende (mit Konto; Anmeldung per E-Mail-Link, Code oder Passwort)**
 
-- **Beitrag:** eine einzige Art, Inhalte zu erfassen – Titel (optional, sonst der Ort), Text, Fotos, Links, Ort und Zeitpunkt. Der Ort kommt automatisch per GPS oder aus den Fotodaten und lässt sich per Suche oder Pin ändern; die Uhrzeit wählt man in 5-Minuten-Schritten. Fotos, Videos und Audio lassen sich beim Erfassen und Bearbeiten über den Griff rechts in die gewünschte Reihenfolge ziehen.
+- **Beitrag:** eine einzige Art, Inhalte zu erfassen – Titel (optional, sonst der Ort), Text, Fotos, Links, Ort und Zeitpunkt. Der Ort kommt automatisch per GPS oder aus den Fotodaten und lässt sich per Suche oder Pin ändern; die Uhrzeit wählt man in 5-Minuten-Schritten. Fotos und Audio lassen sich beim Erfassen und Bearbeiten über den Griff rechts in die gewünschte Reihenfolge ziehen.
 - **Newsletter-Abos sehen:** Im Reise-Editor (Reisen › Reise antippen) stehen alle Abonnent:innen mit Name, E-Mail, Häufigkeit und Status; einzelne lassen sich entfernen. Ältere, nie bestätigte Anmeldungen erscheinen als «E-Mail nicht bestätigt».
 - **Links:** Beiträge können mehrere Links haben (Unterkunft, Museum, Google-Maps-Ort, Instagram-Profil …). Angezeigt wird nie die ganze Adresse, sondern ein Symbol, darunter der Dienst: bei Google Maps der Ortsname, bei Airbnb/Booking die Unterkunft (z. B. «Apartment · Kerikeri»), bei Instagram «@profil», sonst der Seitentitel. Titel liest die Edge Function `link-title` beim Speichern; ältere Links ohne Titel ergänzt die App einmalig im Hintergrund.
 - **Mit Claude schreiben:** Im Beitrags-Dialog machen ein paar Stichworte und/oder Fotos auf Knopfdruck einen ausformulierten Entwurf (Titel + Text, Schweizer Rechtschreibung, Stil der bisherigen Beiträge). Der Entwurf lässt sich anpassen oder rückgängig machen; gespeichert wird erst beim Posten.
@@ -28,6 +28,13 @@ Live: **https://littlefootnotes.app**
 - **Aktionen am Beitrag:** zwei kleine FAB-Knöpfe – Teilen (Link oder Instagram-Bild) oben links im Bild, «…» (Bearbeiten, Beitrags-Links sperren, Löschen) an der unteren Bildkante; ohne Bild beide oben rechts.
 - **Mitreisende** per Einladung.
 - **Profilfoto:** unter Reisen › Dein Profil wählen, ändern oder entfernen. Es wird im Browser quadratisch auf 256 px zugeschnitten, privat gespeichert (Bucket `avatars`) und an jedem Beitrag klein neben dem Namen gezeigt – für Mitreisende und Follower. Ohne Foto erscheint der Anfangsbuchstabe.
+- **Fortschritt und Entwürfe:** Beim Posten zeigt der Dialog, welches Foto hochlädt, wie viel schon übertragen ist und wie schnell. Bei schlechtem Netz lässt sich ein Beitrag mit allen Fotos als Entwurf auf dem Gerät sichern (IndexedDB, mehrere pro Reise) – auch automatisch angeboten, wenn das Posten scheitert. Im Feed: «N Entwürfe auf diesem Gerät». Während des Schreibens sichert die App einen neuen Beitrag alle 30 Sekunden automatisch als Entwurf, damit nach einem Neuladen der Seite nichts verloren ist.
+- **Ohne Netz posten:** Neue Beiträge und Reisen warten auf dem Gerät («Wartet auf Netz» im Feed) und gehen von selbst hoch, sobald Netz da ist – auch nach einem Abbruch genau einmal. Bereits veröffentlichte Beiträge lassen sich nur mit Netz ändern.
+- **In der Nähe entdecken:** Kompass oben links im Feed. Rund um den Standort (sonst den letzten Ort der Reise) drei Reiter: «Reisende» (Links aus Beiträgen anderer Reisen – ohne Namen, Texte oder Fotos, Ort auf ~1 km gerundet, frühestens 24 h später; pro Reise abschaltbar unter Reise bearbeiten › «Links als Tipps teilen»), «Wikipedia» und «Orte» (OpenStreetMap). Umkreis 5–50 km.
+- **Erinnerung bei Funkstille:** Kommt bei einer laufenden Reise 3 Tage lang kein Beitrag, bekommen die Besitzer:innen eine Mail «Bist du noch da?». Höchstens eine pro Pause; unter Reise bearbeiten › Erinnerung auf 2, 3, 5 oder 7 Tage stellen oder ausschalten.
+- **Mehrere Reisen und Stufe:** Unter Reisen zwischen Reisen wechseln und neue anlegen. Bei der Stufe Glamping gibt es den Schalter «Reise öffentlich machen» (nur Besitzer:in, mit Bestätigung; die öffentlichen Seiten sind noch nicht gebaut).
+- **Anmeldung:** Der Link aus der E-Mail funktioniert in jedem Browser, der Code auch auf einem anderen Gerät und in der iOS-App. Unter Reisen › Dein Profil lässt sich zusätzlich ein Passwort festlegen.
+- **Konto löschen:** ganz unten unter Reisen (ohne Reise auf der Willkommensseite oder unter «Meine Abos»). Die App zeigt vorher, was mit jeder Reise passiert: Reisen ohne Mitreisende werden samt Fotos gelöscht, gemeinsame gehen an die Person, die am längsten mitreist; die eigenen Beiträge darin kann man löschen oder ohne Namen stehen lassen.
 - **PWA:** installierbar auf dem Home-Bildschirm, offline nutzbar (zuletzt geladene Beiträge, Fotos, Kartenkacheln; Beiträge und Reisen erfassen, hochgeladen wird später), Hinweis bei neuen Versionen.
 
 **Für Familie und Freunde (ohne Konto)**
@@ -35,10 +42,7 @@ Live: **https://littlefootnotes.app**
 - Ein Link `/t/<token>` öffnet das Tagebuch; die Karte öffnet sich mit einem Tipp auf den Ort eines Beitrags (oben rechts steht nur noch die Glocke für den Newsletter), zurück geht es mit «‹ Tagebuch» (keine separate Fotogalerie); ein Beitrags-Link `/p/<token>` zeigt nur diesen einen Beitrag.
 - Tipp auf einen Ort springt auf der Karte genau dorthin.
 - Kein Download-Knopf für Fotos.
-- **Fortschritt und Entwürfe:** Beim Posten zeigt der Dialog, welches Foto hochlädt, wie viel schon übertragen ist und wie schnell. Bei schlechtem Netz lässt sich ein Beitrag mit allen Fotos als Entwurf auf dem Gerät sichern (IndexedDB, mehrere pro Reise) – auch automatisch angeboten, wenn das Posten scheitert. Im Feed: «N Entwürfe auf diesem Gerät». Während des Schreibens sichert die App einen neuen Beitrag alle 30 Sekunden automatisch als Entwurf, damit nach einem Neuladen der Seite nichts verloren ist.
-- **In der Nähe entdecken:** Kompass oben links im Feed. Rund um den Standort (sonst den letzten Ort der Reise) drei Reiter: «Reisende» (Links aus Beiträgen anderer Reisen – ohne Namen, Texte oder Fotos, Ort auf ~1 km gerundet, frühestens 24 h später; pro Reise abschaltbar unter Reise bearbeiten › «Links als Tipps teilen»), «Wikipedia» und «Orte» (OpenStreetMap). Umkreis 5–50 km.
-- **Erinnerung bei Funkstille:** Kommt bei einer laufenden Reise 3 Tage lang kein Beitrag, bekommen die Besitzer:innen eine Mail «Bist du noch da?». Höchstens eine pro Pause; unter Reise bearbeiten › Erinnerung auf 2, 3, 5 oder 7 Tage stellen oder ausschalten.
-- **Newsletter mit eigenem Konto:** Glocke oben rechts im Reise-Link (oder «Updates per E-Mail erhalten» unten) öffnet «Updates per E-Mail» als Blatt; die Glocke ist ausgefüllt, wenn das Gerät die Reise schon abonniert hat. Darin: Häufigkeit wählen (bei jedem Beitrag oder wöchentlich), E-Mail eingeben. Supabase schickt einen Bestätigungs-Link; damit ist das Konto angelegt und das Abo aktiv. Unter `/abos` («Meine Abos») verwaltet man alle abonnierten Reisen (Häufigkeit, Pausieren, Beenden) und seinen Namen. Ein Konto kann mehrere Reisen abonnieren und später auch eigene anlegen.
+- **Newsletter mit eigenem Konto:** Glocke oben rechts im Reise-Link (oder «Updates per E-Mail erhalten» unten) öffnet «Updates per E-Mail» als Blatt; die Glocke ist ausgefüllt, wenn das Gerät die Reise schon abonniert hat. Darin: Häufigkeit wählen (täglich oder wöchentlich), E-Mail eingeben. Supabase schickt einen Bestätigungs-Link; damit ist das Konto angelegt und das Abo aktiv, auch wenn der Link in einem anderen Browser aufgeht. Eine Karte im Tagebuch weist einmalig darauf hin und lässt sich ausblenden. Unter `/abos` («Meine Abos») verwaltet man alle abonnierten Reisen (Häufigkeit, Pausieren, Beenden) und seinen Namen. Ein Konto kann mehrere Reisen abonnieren und später auch eigene anlegen.
 
 **Produktseite (`/`)**
 
@@ -48,6 +52,7 @@ Live: **https://littlefootnotes.app**
 - Echte App-Bilder einer Demo-Reise Zürich → Dubai → Auckland → Wellington.
 - Vergleichstabelle «Little Footnotes im Vergleich» gegenüber typischen Reise-Apps (ohne Namen): Likes/Algorithmus, Mitlesen ohne Konto, Datenstandort, KI-Training, Verkauf an Dritte, Open Source, KI-Schreibhilfe, E-Mail-Updates, Kosten – mit dem Datenversprechen darunter.
 - Angemeldete sehen die Startseite ebenfalls, mit «Zur App».
+- «Buy me a coffee» auf der Startseite (mit QR-Code am Computer), in der Follower-Ansicht und im Newsletter; nicht in der iOS-App (Apple-Regeln).
 - Die App selbst ist derzeit nur auf Deutsch.
 
 ## Preise
@@ -97,12 +102,16 @@ src/
   components/            PostCard, ComposeModal, LocationPicker, DateTimeSheet, LocationSheet,
                          RouteMap, TimelineDots, GalleryGrid, PageSpinner (Camper-Ladeanimation), UpdateBanner …
   lib/                   updates.ts (Beiträge, Medien, Links), share.ts, follower.ts, map.ts, geo.ts, offline.ts,
-                         pwaUpdate.ts, location.ts, waitlist.ts …
+                         outbox.ts (Ausgang ohne Netz), account.ts (Konto löschen), pwaUpdate.ts, location.ts …
   theme/variables.css    Farben (Mint #11a683 / dunkel #5ee0b5)
 public/screens/          App-Bilder für die Startseite (390 × 844, WebP)
 supabase/migrations/     Datenbankschema mit Row-Level-Security
 supabase/functions/follower-api/   Zugriff für Follower ohne Konto
 supabase/functions/ai-draft/       Beitragsentwürfe mit Claude
+supabase/functions/delete-account/ Konto löschen
+                         weitere: newsletter, link-title, nearby
+ios/                     Xcode-Projekt der iOS-App (Capacitor)
+docs/                    Vision, Anforderungen, Use Cases, Backlog, Konzepte
 ```
 
 ## Datenbank und Server
@@ -111,10 +120,16 @@ supabase/functions/ai-draft/       Beitragsentwürfe mit Claude
 - Reisende greifen mit ihrem Konto über RLS zu. Follower haben kein Konto: Sie lesen nur über die Edge Function `follower-api`, die den Secret Link prüft (`verify_jwt = false`).
 - `share_links.role`: `follower` (ganze Reise), `post` (ein Beitrag), `gallery` (alt).
 - Fotos liegen im privaten Bucket `media` (`<trip_id>/<uuid>.jpg` plus `_thumb.jpg`), ausgeliefert über signierte URLs.
-- Newsletter: Tabelle `trip_subscriptions` (Konto ↔ Reise, `frequency` instant/weekly, `status`), RPCs `subscribe_trip` (nur mit gültigem Follower-Link), `my_subscriptions`, `trip_subscribers` (nur Reise-Mitglieder). Versand durch die Edge Function `newsletter` alle zwei Stunden (pg_cron + pg_net; ein Beitrag geht erst raus, wenn er seit 60 Minuten nicht mehr bearbeitet wurde, und laut Tabelle `newsletter_sent` an jedes Abo nur einmal; Geheimnis im Vault `newsletter_cron_secret`), SMTP über Infomaniak mit dem Secret `SMTP_PASS`. Layout der Mail wie die Startseite. Abmelden ohne Login über `/abmelden/<token>`.
+- Newsletter: Tabelle `trip_subscriptions` (Konto ↔ Reise, `frequency` daily/weekly, `status`), RPCs `subscribe_trip` (nur mit gültigem Follower-Link), `my_subscriptions`, `trip_subscribers` (nur Reise-Mitglieder). Versand durch die Edge Function `newsletter` täglich um 00:00 UTC (pg_cron + pg_net; ein Beitrag geht erst raus, wenn er seit 60 Minuten nicht mehr bearbeitet wurde, und laut Tabelle `newsletter_sent` an jedes Abo nur einmal; Geheimnis im Vault `newsletter_cron_secret`), SMTP über Infomaniak mit dem Secret `SMTP_PASS`. Layout der Mail wie die Startseite. Abmelden ohne Login über `/abmelden/<token>`.
 - `link-title`: liest beim Speichern den Titel verlinkter Seiten (JWT-Prüfung aktiv, keine privaten Adressen/IPs); gespeichert in `post_blocks.text_content` des Link-Bausteins.
 - `ai-draft`: Edge Function für Entwürfe mit Claude (JWT-Prüfung aktiv, nur Mitglieder der Reise). Secret `ANTHROPIC_API_KEY`, optional `AI_MODEL` (Standard `claude-sonnet-5-5`) und `AI_DAILY_LIMIT` (Standard 40 pro Person und Tag, gezählt in `ai_usage`).
+- `delete-account`: löscht das Konto der angemeldeten Person (`public.delete_account`, eine Transaktion) und danach die Dateien. Was liegen bleibt, steht in `storage_deletions` und wird täglich nachgeholt (Cron-Job `storage-deletions`).
+- `nearby`: Wikipedia-Artikel rund um einen Ort (JWT-Prüfung aktiv).
 - `waitlist`: Warteliste für öffentliche Reisen – `anon` darf nur einfügen, lesen nur mit dem Service-Role-Key.
+
+## Dokumentation
+
+Anforderungen (`docs/requirements.md`) und Use Cases (`docs/use_cases.md`, `docs/use_cases/`) gehören zu jeder neuen Funktion. Sie entstehen mit den Skills `/ai-architect-core:requirements` und `/ai-architect-core:use-case-spec` (Plugins in `.claude/settings.json`).
 
 ## Deploy
 
@@ -139,7 +154,7 @@ In Xcode: Target «App» → *Signing & Capabilities* → eigenes Team wählen, 
 
 **Prüfung ohne Mac:** `.github/workflows/ios.yml` kompiliert die App auf einem macOS-Runner für den Simulator, startet sie und legt ein Bildschirmfoto als Artefakt ab.
 
-**Noch offen für den App Store:** Kontolöschung in der App (Pflicht nach Richtlinie 5.1.1), Universal Links für Anmelde- und Reise-Links (brauchen die Apple Team ID), Store-Texte und Bilder.
+**Noch offen für den App Store:** Universal Links für Anmelde- und Reise-Links (brauchen die Apple Team ID), Store-Texte und Bilder.
 
 **Grenzen:** Karten zeigen ohne Netz keine Kacheln. Bereits veröffentlichte Beiträge lassen sich nur mit Netz ändern. Wechselt die App in den Hintergrund, pausiert das Hochladen und geht beim nächsten Öffnen weiter.
 

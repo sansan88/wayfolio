@@ -2,13 +2,13 @@
 
 Abgeleitet aus [docs/vision.md](vision.md) (Stand 2026-11-27). Status «Implemented» heisst: umgesetzt und live,
 aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sind vom Product Owner bestätigt
-(2026-11-27).
+(2026-11-27). Die Schwellen in NFR-025 bis NFR-030 beschreiben den gebauten Stand und sind noch zu bestätigen.
 
 **Rollen**
 
 | Rolle         | Beschreibung                                                                                   |
 | ------------- | ---------------------------------------------------------------------------------------------- |
-| Reisende:r    | Besitzer:in einer Reise, Konto per E-Mail-Link                                                 |
+| Reisende:r    | Besitzer:in einer Reise, Konto per E-Mail (Link, Code oder Passwort)                           |
 | Mitreisende:r | Per Einladung Mitglied einer Reise, schreibt mit                                               |
 | Follower      | Familie und Freunde, lesen per Secret Link ohne Konto                                          |
 | Abonnent:in   | Follower mit Konto (Magic Link), erhält den Newsletter                                         |
@@ -94,7 +94,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 
 | ID     | Title                 | User Story                                                                                                                                       | Priority | Status      |
 | ------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ----------- |
-| FR-060 | Newsletter abonnieren | Als Follower möchte ich über die Glocke in der Kopfzeile des Reise-Links mit meiner E-Mail und gewählter Häufigkeit (jeder Beitrag / wöchentlich) Updates abonnieren, damit ich nichts verpasse. | Medium | Implemented |
+| FR-060 | Newsletter abonnieren | Als Follower möchte ich über die Glocke in der Kopfzeile des Reise-Links mit meiner E-Mail und gewählter Häufigkeit (täglich / wöchentlich) Updates abonnieren, damit ich nichts verpasse. | Medium | Implemented |
 | FR-061 | Abo bestätigen        | Als Abonnent:in möchte ich mein Abo über einen Bestätigungslink aktivieren, damit niemand fremde Adressen einträgt.                              | High     | Implemented |
 | FR-062 | Abos verwalten        | Als Abonnent:in möchte ich unter «Meine Abos» Häufigkeit ändern, pausieren und beenden, damit ich die Mails steuere.                           | Medium   | Implemented |
 | FR-063 | Abmelden ohne Login   | Als Abonnent:in möchte ich mich über einen Link in der Mail abmelden, ohne mich anzumelden, damit das Abmelden einen Klick dauert.             | High     | Implemented |
@@ -156,7 +156,18 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-111 | Wartende Beiträge steuern | Als Reisende:r möchte ich wartende Beiträge mit Stand und Fehler im Feed sehen und sie sofort hochladen, weiter bearbeiten oder löschen, damit ich die Kontrolle behalte. | High | Implemented |
 | FR-112 | Native iOS-App | Als Reisende:r möchte ich Little Footnotes als iOS-App nutzen, damit meine noch nicht hochgeladenen Beiträge sicher auf dem iPhone liegen. | High | In Arbeit (Projekt steht, Test auf dem Gerät und App Store offen) |
 | FR-113 | Offline angemeldet bleiben | Als Reisende:r möchte ich ohne Netz auch nach Tagen angemeldet bleiben, damit ich im Funkloch weiterschreiben kann. | High | Implemented |
-| FR-114 | Konto in der App löschen | Als Reisende:r möchte ich mein Konto samt Daten in der App löschen können (Pflicht im App Store). | High | Proposed |
+| FR-114 | Konto in der App löschen | Als Person mit Konto möchte ich mein Konto samt Daten selbst in der App löschen, damit ich ohne Anfrage an den Betreiber gehen kann (Pflicht im App Store, Richtlinie 5.1.1). | High | Implemented |
+| FR-115 | Folgen vor dem Löschen sehen | Als Person mit Konto möchte ich vor dem Löschen sehen, was mit jeder meiner Reisen passiert, damit ich nichts aus Versehen verliere. | High | Implemented |
+| FR-116 | Gemeinsame Reise bleibt | Als Mitreisende:r möchte ich, dass eine gemeinsame Reise bestehen bleibt, wenn die Besitzer:in ihr Konto löscht, damit meine Beiträge nicht verschwinden. | High | Implemented |
+| FR-117 | Beiträge ohne Namen behalten | Als Person mit Konto möchte ich beim Löschen wählen, ob meine Beiträge in gemeinsamen Reisen gelöscht werden oder ohne meinen Namen bleiben, damit ich selbst entscheide. | Medium | Implemented |
+| FR-118 | Datenschutz in der App | Als Person mit Konto möchte ich die Datenschutzerklärung im Tab «Reisen» öffnen, damit ich jederzeit nachlesen kann, was gespeichert und wie es gelöscht wird. | High | Implemented |
+| FR-119 | Anmelden mit Code | Als Reisende:r möchte ich mich mit einem Code aus der E-Mail anmelden, damit es auch in der iOS-App und auf einem anderen Gerät als dem mit der Mail klappt. | High | Implemented |
+| FR-120 | Anmeldelink in jedem Browser | Als Reisende:r möchte ich den Anmeldelink in einem beliebigen Browser öffnen, damit die Anmeldung nicht am Browser der Mail-App scheitert. | High | Implemented |
+| FR-121 | Nach der Anmeldung in die App | Als Reisende:r möchte ich nach der Anmeldung direkt im Feed meiner Reise landen, damit ich nicht über die Produktseite gehen muss. | Medium | Implemented |
+| FR-122 | Passende Reise beim ersten Öffnen | Als Reisende:r möchte ich in einem neuen Browser die Reise mit dem jüngsten Beitrag sehen, damit ich gleich weiterschreiben kann. | Medium | Implemented |
+| FR-123 | Hinweis auf den Newsletter | Als Follower möchte ich im Tagebuch einmalig auf den Newsletter hingewiesen werden und den Hinweis ausblenden können, damit ich das Abo finde, ohne gestört zu werden. | Medium | Implemented |
+| FR-124 | Projekt unterstützen | Als Leser:in möchte ich das Projekt über «Buy me a coffee» freiwillig unterstützen, damit Little Footnotes kostenlos bleiben kann (Startseite, Follower-Ansicht, Newsletter; nicht in der iOS-App). | High | Implemented |
+| FR-125 | Fotos am Computer blättern | Als Follower möchte ich Fotos mit Pfeilen, Punkten und den Tasten ← und → blättern, damit das Karussell auch ohne Touchscreen funktioniert. | Medium | Implemented |
 
 ---
 
@@ -175,7 +186,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | NFR-009 | Keine Foto-Downloads       | Die Follower-Ansicht enthält 0 Download-Knöpfe für Fotos und Videos.                                                                         | Security        | High     | Implemented |
 | NFR-010 | Keine Reichweitenmetriken  | Keine Ansicht zeigt Likes, Followerzahlen oder Aufrufzahlen; Beiträge erscheinen chronologisch, nicht algorithmisch sortiert.               | Usability       | High     | Implemented |
 | NFR-011 | Offline-Cache              | Der Service Worker hält bis zu 600 Medien für 120 Tage und bis zu 3000 Kartenkacheln für 60 Tage vor.                                       | Availability    | Medium   | Implemented |
-| NFR-012 | Newsletter-Takt            | Neue Beiträge erreichen Abonnent:innen mit Häufigkeit «jeder Beitrag» frühestens 60 Minuten nach der letzten Bearbeitung und spätestens rund 3 Stunden danach (Cron alle 2 Stunden). Der Versand muss nicht sofort sein.         | Performance     | Medium   | Implemented |
+| NFR-012 | Newsletter-Takt            | Der Versand läuft einmal täglich um 00:00 UTC. Ein Beitrag geht mit dem ersten Lauf raus, bei dem er seit mindestens 60 Minuten nicht mehr bearbeitet wurde; pro Abo höchstens 1 Mail pro Tag (täglich) bzw. pro 7 Tage (wöchentlich). | Performance     | Medium   | Implemented |
 | NFR-013 | Mobile Darstellung         | Alle Ansichten sind bei 390 × 844 px ohne horizontales Scrollen bedienbar, im hellen und dunklen Design.                                    | Usability       | High     | Implemented |
 | NFR-014 | Barrierefreiheit           | Die App erfüllt WCAG 2.1 AA für Kontrast und Bedienelemente mit zugänglichem Namen.                                             | Usability       | Medium   | Open        |
 | NFR-015 | Reduzierte Bewegung        | Animationen (Camper-Ladeanimation, Aktualisieren) entfallen, wenn `prefers-reduced-motion` gesetzt ist.                                     | Usability       | Low      | Implemented |
@@ -187,6 +198,10 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | NFR-018 | Messgrössen ohne Tracking  | Die Messung des Produkt-Ziels kommt ohne Drittanbieter-Tracking und ohne Cookies für Follower aus.                                          | Security        | High     | Open        |
 | NFR-025 | Nichts doppelt, nichts halb | Bricht das Hochladen an beliebiger Stelle ab, entsteht nach dem nächsten Anlauf genau 1 Beitrag; bis dahin ist für Follower nichts davon sichtbar. | Availability | High | Implemented |
 | NFR-026 | Bild-Speicher iOS | Die iOS-App hält bis zu 1200 Bilder bzw. 350 MB auf dem Gerät vor und lädt ein Bild trotz wechselnder Signatur nur einmal. | Performance | Medium | Implemented |
+| NFR-027 | Grosser Bildschirm | Ab 900 px Breite steht der Inhalt in einer zentrierten Spalte (680 px, Galerien 1040 px); Dialoge sind 640 px breit und höchstens 880 px hoch. | Usability | Medium | Implemented |
+| NFR-028 | Bilder bleiben sichtbar | Signierte Bild-Adressen gelten 1 Stunde; wird die App nach mehr als 45 Minuten wieder sichtbar oder lädt ein Bild nicht, holt sie neue. Fehlerantworten landen nie im Bild-Speicher. | Availability | High | Implemented |
+| NFR-029 | Löschung vollständig | Nach dem Löschen eines Kontos gibt es 0 Datensätze mit seiner Kennung oder E-Mail-Adresse in den Tabellen der App. Dateien, die sich nicht sofort entfernen lassen, werden mindestens einmal täglich erneut versucht. | Security | High | Implemented |
+| NFR-030 | Löschung ganz oder gar nicht | Schlägt das Löschen eines Kontos in der Datenbank fehl, bleiben 100 % der Daten unverändert. | Security | High | Implemented |
 
 ---
 
@@ -210,6 +225,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | C-014 | Echte Reisedaten        | Echte Reisedaten werden nur gelesen; Tests laufen mit dem Testkonto, Testdaten werden danach gelöscht.                  | Operational | High     | Implemented |
 | C-015 | Horizont Produkt-Ziel   | Das Produkt-Ziel «Reisen bleiben lebendig» wird am 27.02.2027 überprüft.                                                | Schedule    | High     | Open        |
 | C-016 | Ein Entwickler          | Entwicklung und Betrieb durch eine Person (Sandro Scalco).                                                              | Business    | Medium   | Implemented |
+| C-017 | App-Store-Regeln        | Die iOS-App erfüllt die Richtlinien von Apple: Kontolöschung in der App (5.1.1), Datenschutzerklärung in der App, keine Beiträge an die Entwicklung ohne In-App-Kauf (3.1.1). | Regulatory  | High     | Implemented |
 
 ---
 

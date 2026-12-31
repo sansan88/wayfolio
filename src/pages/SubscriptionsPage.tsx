@@ -28,6 +28,7 @@ import { chevronBack, mailOutline } from 'ionicons/icons'
 import { useCallback, useEffect, useState } from 'react'
 
 import CamperRefresher from '../components/CamperRefresher'
+import DeleteAccountModal from '../components/DeleteAccountModal'
 import PageSpinner from '../components/PageSpinner'
 import { useAuth } from '../lib/auth'
 import { supabase } from '../lib/supabase'
@@ -54,6 +55,7 @@ const SubscriptionsPage = () => {
   const [presentToast] = useIonToast()
   const [presentAlert] = useIonAlert()
   const userId = session!.user.id
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   const toast = (message: string, color: 'success' | 'danger' = 'success') =>
     void presentToast({ message, duration: 2500, position: 'top', color })
@@ -225,12 +227,16 @@ const SubscriptionsPage = () => {
               <IonItem button detail={false} onClick={() => void signOut()}>
                 <IonLabel color="danger">Abmelden</IonLabel>
               </IonItem>
+              <IonItem button detail onClick={() => setDeleteOpen(true)}>
+                <IonLabel color="danger">Konto löschen</IonLabel>
+              </IonItem>
             </IonList>
             <IonNote className="list-footnote">
               Die Reisenden sehen deinen Namen, deine E-Mail-Adresse und wie oft du Updates bekommst.
             </IonNote>
           </>
         )}
+        <DeleteAccountModal userId={userId} email={session?.user.email} isOpen={deleteOpen} onClose={() => setDeleteOpen(false)} />
       </IonContent>
     </IonPage>
   )

@@ -8,7 +8,7 @@
 **Goal:** Bei schlechtem Netz nichts verlieren: Beitrag mit Fotos auf dem Gerät sichern und später posten  
 **Status:** Implemented
 
-**Anforderungen:** FR-088, FR-089
+**Anforderungen:** FR-088, FR-089, FR-102
 
 ## Preconditions
 
@@ -26,10 +26,10 @@
 
 ## Alternative Flows
 
-### A1: Posten scheitert (kein Netz)
+### A1: Kein Netz beim Posten
 
-1. System meldet «Nicht veröffentlicht – Keine Verbindung zum Internet» und bietet «Als Entwurf sichern» an.
-2. Weiter bei Schritt 3.
+1. System nimmt den Beitrag in den Ausgang auf und lädt ihn hoch, sobald Netz da ist, siehe
+   [UC-024](UC-024-ohne-netz-posten.md).
 
 ### A2: Entwurf ändern
 

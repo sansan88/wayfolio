@@ -18,7 +18,7 @@
 
 1. Abonnent:in öffnet «Meine Abos», z. B. über «Abo-Einstellungen» in einer Newsletter-Mail, und meldet sich bei Bedarf
    an (UC-001).
-2. System zeigt pro abonnierter Reise eine Karte mit der Häufigkeit («Bei jedem Beitrag» oder «Wöchentlich»), dem
+2. System zeigt pro abonnierter Reise eine Karte mit der Häufigkeit («Täglich» oder «Wöchentlich»), dem
    Schalter «Pausieren», «Reise lesen» und «Abo beenden».
 3. Abonnent:in wählt eine andere Häufigkeit.
 4. System speichert die Änderung sofort.
@@ -80,11 +80,18 @@
 **Trigger:** Reisende:r öffnet im Tab «Reisen» die Reise (statt Schritt 1)
 **Flow:**
 
-1. System zeigt unter «Newsletter-Abos» alle Abonnent:innen mit Name, E-Mail und Status («Bei jedem Beitrag»,
+1. System zeigt unter «Newsletter-Abos» alle Abonnent:innen mit Name, E-Mail und Status («Täglich»,
    «Wöchentlich», «pausiert» oder «E-Mail nicht bestätigt»).
 2. Reisende:r tippt bei einer Person auf das Papierkorb-Symbol.
 3. System fragt «… entfernen?» mit «… bekommt keine Updates dieser Reise mehr per E-Mail.»
 4. Nach «Entfernen» löscht das System das Abo und nimmt die Person aus der Liste.
+
+### A8: Konto löschen
+
+**Trigger:** Abonnent:in tippt unter «Dein Konto» auf «Konto löschen» (Schritt 2)
+**Flow:**
+
+1. Weiter mit [UC-025](UC-025-konto-loeschen.md).
 
 ## Postconditions
 
