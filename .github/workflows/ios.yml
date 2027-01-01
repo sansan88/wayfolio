@@ -62,12 +62,30 @@ jobs:
         run: |
           cat > ocr.swift <<'EOF'
           import AppKit
+          import CoreML
           import Vision
-          let image = NSImage(contentsOfFile: "start.png")!.cgImage(forProposedRect: nil, context: nil, hints: nil)!
-          let request = VNRecognizeTextRequest()
-          request.recognitionLanguages = ["de-DE"]
-          try VNImageRequestHandler(cgImage: image).perform([request])
-          for o in request.results ?? [] { print(o.topCandidates(1).first?.string ?? "") }
+          // Auf den virtuellen ARM-Macs scheitert die Standard-Erkennung (nilError). Darum der Reihe nach probieren
+          // und Fehler melden statt abstürzen; ohne Text sieht die Schleife unten später nochmals nach.
+          func read(_ level: VNRequestTextRecognitionLevel, cpu: Bool) throws -> [String] {
+              guard let image = NSImage(contentsOfFile: "start.png")?.cgImage(forProposedRect: nil, context: nil, hints: nil) else { return [] }
+              let request = VNRecognizeTextRequest()
+              request.recognitionLevel = level
+              if level == .accurate { request.recognitionLanguages = ["de-DE"] }
+              if cpu {
+                  for (stage, devices) in try request.supportedComputeStageDevices {
+                      for device in devices { if case .cpu = device { request.setComputeDevice(device, for: stage) } }
+                  }
+              }
+              try VNImageRequestHandler(cgImage: image).perform([request])
+              return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }
+          }
+          let variants: [(String, VNRequestTextRecognitionLevel, Bool)] = [("genau", .accurate, false), ("genau, nur CPU", .accurate, true), ("schnell, nur CPU", .fast, true)]
+          for (name, level, cpu) in variants {
+              do {
+                  let lines = try read(level, cpu: cpu)
+                  if !lines.isEmpty { print(lines.joined(separator: "\n")); break }
+              } catch { FileHandle.standardError.write(Data("Texterkennung (\(name)): \(error)\n".utf8)) }
+          }
           EOF
           swiftc ocr.swift -o ocr
 
@@ -92,7 +110,7 @@ jobs:
           while true; do
             xcrun simctl io "$UDID" screenshot start.png
             ./ocr > text.txt
-            if grep -q "Anmelden" text.txt && grep -q "Code per E-Mail" text.txt; then
+            if grep -qi "Anmelden" text.txt && grep -qi "Code per E-Mail" text.txt; then
               echo "sichtbar nach $((SECONDS - START)) s"
               break
             fi
