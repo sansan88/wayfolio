@@ -167,7 +167,7 @@ Mit einer kostenlosen Apple-ID lässt sich die App wegen «Associated Domains» 
 
 **Xcode Cloud:** `ios/App/ci_scripts/ci_post_clone.sh` läuft nach dem Klonen, installiert Node und die npm-Pakete und führt `npm run cap:sync` aus. Ohne das Skript fehlen `node_modules` (dort liegen die Swift-Pakete der Capacitor-Plugins) und die Web-App.
 
-**App Store:** Texte, Links, Datenschutz-Angaben, Altersfreigabe und Review-Hinweise stehen in `resources/store/de/apple.md`, die Bilder daneben (`iphone-69/`, `ipad-13/`). Sie zeigen eine erfundene Demo-Reise mit Illustrationen. Neu erzeugen:
+**App Store:** Texte, Links, Datenschutz-Angaben, Altersfreigabe und Review-Hinweise stehen in `resources/store/de/apple.md`, die Bilder daneben (`iphone-69/`, `iphone-63/`, `ipad-13/`). Sie zeigen eine erfundene Demo-Reise mit Illustrationen. Neu erzeugen:
 
 ```bash
 npm i --no-save playwright && npx playwright install chromium

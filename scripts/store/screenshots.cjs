@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Store-Bilder für den App Store: node scripts/store/screenshots.cjs [iphone-69|ipad-13] [bild …]
+// Store-Bilder für den App Store: node scripts/store/screenshots.cjs [iphone-69|iphone-63|ipad-13] [bild …]
 // Braucht den Produktions-Build unter http://localhost:4173 (siehe README, «App Store»).
 const { chromium } = require('playwright')
 const { mkdirSync, readFileSync } = require('node:fs')
@@ -12,6 +12,7 @@ const OUT = join(__dirname, '../../resources/store/de')
 /** store = Leinwand (× Dichte = verlangte Grösse), screen = Gerät, frame = Breite des Geräts auf der Leinwand */
 const SLOTS = {
   'iphone-69': { store: [440, 956], dpr: 3, screen: [402, 874], frame: 352, radius: 52, bezel: 9, insets: { top: 62, bottom: 34 }, title: 33, sub: 16.5, top: 34 }, // 1320 × 2868
+  'iphone-63': { store: [402, 874], dpr: 3, screen: [402, 874], frame: 322, radius: 48, bezel: 8, insets: { top: 62, bottom: 34 }, title: 30, sub: 15, top: 31 }, // 1206 × 2622
   'ipad-13': { store: [1032, 1376], dpr: 2, screen: [1032, 1376], frame: 832, radius: 34, bezel: 16, insets: { top: 32, bottom: 20 }, title: 52, sub: 25, top: 48 }, // 2064 × 2752
 }
 /** Hintergründe aus der Produktseite: Sand, Mint, Ocker, Salbei, Lehm … */

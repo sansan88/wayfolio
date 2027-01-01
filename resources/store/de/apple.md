@@ -185,6 +185,7 @@ Reihenfolge wie die Nummern der Dateien. JPEG ohne Transparenz.
 | Feld in App Store Connect | Ordner       | Grösse      |
 | ------------------------- | ------------ | ----------- |
 | iPhone 6,9″               | `iphone-69/` | 1320 × 2868 |
+| iPhone 6,3″ / 6,1″ («mittleres Display») | `iphone-63/` | 1206 × 2622 |
 | iPad 13″                  | `ipad-13/`   | 2064 × 2752 |
 
 ## Nachweis
