@@ -7,3 +7,6 @@ DerivedData/
 .swiftpm/config/registries.json
 .swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 .netrc
+/Package.resolved
+# Von «cap sync» erzeugt, zeigt auf node_modules
+/symlinks

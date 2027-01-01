@@ -19,22 +19,22 @@ concurrency:
 
 jobs:
   simulator:
-    # Intel: die ARM-Runner (macos-15, macos-26) konnte GitHub mehrmals nicht zuteilen
-    runs-on: macos-15-intel
+    # Capacitor 9 braucht Xcode 27, das gibt es bei GitHub nur auf diesem ARM-Runner
+    runs-on: xcode-27
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
 
-      # Capacitor 8 braucht Xcode 26
+      # Capacitor 9 braucht Xcode 27
       - name: Xcode wählen
         run: |
           ls -d /Applications/Xcode*.app
-          XCODE=$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)
+          XCODE=$(ls -d /Applications/Xcode_27*.app | sort -V | tail -1)
           test -n "$XCODE"
           sudo xcode-select -s "$XCODE"
           xcodebuild -version

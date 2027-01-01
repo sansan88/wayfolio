@@ -7,7 +7,7 @@ set -e
 cd "${CI_PRIMARY_REPOSITORY_PATH:-$(dirname "$0")/../../..}"
 
 # Offizielles Node statt Homebrew: bringt alle Bibliotheken mit, feste Version
-NODE_VERSION=v22.23.2
+NODE_VERSION=v24.24.0
 case "$(uname -m)" in
   arm64) NODE_ARCH=arm64 ;;
   *) NODE_ARCH=x64 ;;

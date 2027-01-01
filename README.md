@@ -79,7 +79,7 @@ Follower zahlen nie.
 | KI-Entwürfe | Claude (Anthropic API) über die Edge Function `ai-draft` |
 | E-Mail | Supabase Auth über SMTP von Infomaniak (`team@littlefootnotes.app`) |
 | Hosting | GitHub Pages mit eigener Domain, Deploy über GitHub Actions |
-| iOS-App | Capacitor 8 mit Swift Package Manager (`ios/`), Ausgang im Dateisystem, Anmeldung in Preferences |
+| iOS-App | Capacitor 9 mit Swift Package Manager (`ios/`), Ausgang im Dateisystem, Anmeldung in Preferences |
 
 ## Lokal starten
 
@@ -142,7 +142,7 @@ Jeder Push auf `main` baut und veröffentlicht die App über `.github/workflows/
 
 Dieselbe Oberfläche als native App für Reisende (Capacitor, Ordner `ios/`). Beiträge und Reisen lassen sich ohne Netz erfassen; sie liegen im App-Ordner auf dem Gerät und werden hochgeladen, sobald Netz da ist.
 
-**Bauen und auf dem eigenen iPhone starten** (Mac mit Xcode 26 oder neuer, Node 22):
+**Bauen und auf dem eigenen iPhone starten** (Mac mit Xcode 27 oder neuer, Node 24 – mit nvm: `nvm use`; die App läuft ab iOS 16):
 
 ```bash
 npm ci
