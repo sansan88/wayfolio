@@ -101,6 +101,41 @@ ion-title.title-large .toolbar-title {
   -webkit-box-orient: vertical;
 }
 
+/* Gruppierte Listen wie in den iOS-Einstellungen: hell graue Seite mit weissen Gruppen, dunkel schwarze Seite
+   mit grauen Gruppen. Bewusst statt color="light": der grosse Titel übernimmt so den Seitenhintergrund. */
+ion-content.lf-grouped {
+  --background: var(--ion-color-light);
+}
+
+ion-content.lf-grouped ion-header.header-collapse-condense ion-toolbar {
+  --background: var(--ion-color-light);
+}
+
+ion-content.lf-grouped ion-list-header ion-label {
+  margin-top: 14px;
+}
+
+@media (prefers-color-scheme: dark) {
+  ion-content.lf-grouped {
+    --background: var(--ion-background-color);
+    --ion-item-background: #1c1c1e;
+  }
+
+  ion-content.lf-grouped ion-header.header-collapse-condense ion-toolbar {
+    --background: var(--ion-background-color);
+  }
+
+  ion-content.lf-grouped ion-list {
+    background: var(--ion-item-background);
+  }
+
+  /* Ionics Grau ist auf den dunklen Gruppen zu schwach */
+  ion-content.lf-grouped ion-item ion-label p,
+  ion-content.lf-grouped ion-item ion-note:not(.ion-color) {
+    color: var(--ion-color-medium);
+  }
+}
+
 /* Ort-Auswahl: Karte mit festem Pin in der Mitte */
 .picker-map {
   position: absolute;
