@@ -81,7 +81,7 @@ jobs:
           xcrun simctl boot "$UDID"
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" build/Build/Products/Debug-iphonesimulator/App.app
-          xcrun simctl launch "$UDID" app.littlefootnotes
+          xcrun simctl launch "$UDID" app.littlefootnotes.default
 
       # «App läuft» heisst noch nicht, dass die Oberfläche geladen ist (weisser Bildschirm): Text im Bild suchen.
       # Der Simulator ist hier unterschiedlich schnell, darum bis zu 3 Minuten lang nachsehen statt fest zu warten.
@@ -104,7 +104,7 @@ jobs:
             sleep 5
           done
           # läuft die App noch?
-          xcrun simctl spawn "$UDID" launchctl list | grep app.littlefootnotes
+          xcrun simctl spawn "$UDID" launchctl list | grep app.littlefootnotes.default
 
       - uses: actions/upload-artifact@v4
         if: always()

@@ -1,6 +1,6 @@
 # App Store Connect: Deutsch (de-DE)
 
-App: Little Footnotes · Version: 1.0 · Bundle-ID: `app.littlefootnotes` · Stand: 2026-12-31 · Vertrieb: öffentlich, kostenlos
+App: Little Footnotes · Version: 1.0 · Bundle-ID: `app.littlefootnotes.default` · Stand: 2026-12-31 · Vertrieb: öffentlich, kostenlos
 
 Limits: Name 30 · Untertitel 30 · Werbetext 170 · Beschreibung 4000 · Schlüsselwörter 100. Vor dem Upload mit dem Dialog in App Store Connect abgleichen. Zeichen neu zählen: `node scripts/store/count.cjs`.
 
