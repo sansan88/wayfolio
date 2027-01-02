@@ -55,9 +55,9 @@ Eine Codebasis bedient iPhone, iPad und Browser, und das Design kommt teils von 
 
 | Projekt | Grösse | Tests |
 | --- | --- | --- |
-| `app-iphone` | 375 × 812 | Beitrag posten, ohne Netz posten, Karte, Bedienung |
+| `app-iphone` | 375 × 812 | Beitrag posten, ohne Netz posten, Karte, Passwort ändern, Bedienung |
 | `app-ipad` | 1032 × 1376 | Bedienung |
-| `web` | 390 × 844 | Follower, Anmelden, Abmelden, öffentliche Seiten, Karte |
+| `web` | 390 × 844 | Follower, Anmelden, Abmelden, öffentliche Seiten, Passwort ändern, Karte |
 
 - **Schwerpunkte:** Posten (UC-004, UC-024), Mitlesen ohne Konto (UC-011), Karte (UC-009), Kopfzeilen und Glaslinse (NFR-033, NFR-034), Trennung von App und Web (NFR-036).
 - **Ausführen:** `BASE_PATH=/ npm run build && npm run test:e2e`; einmalig vorher `npx playwright install chromium`.
@@ -85,6 +85,7 @@ Der Ausgang (`outbox.ts`) ist der heikelste Teil: Reisende schreiben im Funkloch
   - `outbox.ts`: nichts doppelt, nichts halb, nichts verloren (NFR-025)
   - `offline.ts`: gespeicherte Inhalte ohne Netz, echte Fehler nicht verschweigen
   - `links.ts`, `deepLinks.ts`: Adressen prüfen, fremde Links ablehnen (NFR-031)
+  - `auth.tsx`: Passwort ändern, mit und ohne bisheriges (FR-128)
   - `geo.ts`, `datetime.ts`: Distanz und lokale Zeit
 - **Ausführen:** `npm test`, beim Entwickeln `npm run test:watch`.
 - Neue Tests entstehen mit `/vitest`.

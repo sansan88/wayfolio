@@ -32,7 +32,7 @@ import DeleteAccountModal from '../components/DeleteAccountModal'
 import PasswordModal from '../components/PasswordModal'
 import TripEditorModal from '../components/TripEditorModal'
 import { useAiConsent } from '../lib/aiConsent'
-import { useAuth } from '../lib/auth'
+import { signedInWithPassword, useAuth } from '../lib/auth'
 import { geoDeniedHelp, useGeoPermission } from '../lib/geoPermission'
 import { installHelp, useInstall } from '../lib/pwa'
 import { clearCrashLog, crashLog } from '../lib/crashWatch'
@@ -72,7 +72,7 @@ const TripSettingsPage = () => {
   const [styleOpen, setStyleOpen] = useState(false)
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [passwordOpen, setPasswordOpen] = useState(false)
-  const hasPassword = !!session?.user.user_metadata?.has_password
+  const hasPassword = !!session?.user.user_metadata?.has_password || signedInWithPassword(session)
 
   const toast = (message: string, color: 'success' | 'danger' = 'success') =>
     presentToast({ message, duration: 2500, position: 'top', color })

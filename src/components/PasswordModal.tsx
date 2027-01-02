@@ -16,7 +16,7 @@ import {
 } from '@ionic/react'
 import { useRef, useState } from 'react'
 
-import { MIN_PASSWORD, setPassword } from '../lib/auth'
+import { CurrentPasswordNeeded, MIN_PASSWORD, setPassword, signedInWithPassword, useAuth } from '../lib/auth'
 
 interface Props {
   /** ob schon ein Passwort gesetzt ist (nur für die Beschriftung) */
@@ -29,6 +29,10 @@ interface Props {
 const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
   const modal = useRef<HTMLIonModalElement>(null)
   const [presentToast] = useIonToast()
+  const { session } = useAuth()
+  /** bisheriges Passwort abfragen: nach Anmeldung mit Passwort, oder wenn der Server es verlangt */
+  const [askCurrent, setAskCurrent] = useState(false)
+  const [current, setCurrent] = useState('')
   const [first, setFirst] = useState('')
   const [second, setSecond] = useState('')
   const [saving, setSaving] = useState(false)
@@ -36,15 +40,17 @@ const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
 
   const tooShort = first.length < MIN_PASSWORD
   const differs = second.length > 0 && first !== second
+  const ready = !saving && !tooShort && first === second && (!askCurrent || current.length > 0)
 
   const save = async () => {
     setSaving(true)
     setError(null)
     try {
-      await setPassword(first)
+      await setPassword(first, askCurrent ? current : undefined)
       void presentToast({ message: hasPassword ? 'Passwort geändert' : 'Passwort festgelegt', duration: 2200, position: 'top', color: 'success' })
       void modal.current?.dismiss()
     } catch (e) {
+      if (e instanceof CurrentPasswordNeeded) setAskCurrent(true)
       setError((e as Error).message)
     } finally {
       setSaving(false)
@@ -56,6 +62,8 @@ const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
       ref={modal}
       isOpen={isOpen}
       onWillPresent={() => {
+        setAskCurrent(signedInWithPassword(session))
+        setCurrent('')
         setFirst('')
         setSecond('')
         setError(null)
@@ -69,7 +77,7 @@ const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
           </IonButtons>
           <IonTitle>{hasPassword ? 'Passwort ändern' : 'Passwort festlegen'}</IonTitle>
           <IonButtons slot="end">
-            <IonButton strong disabled={saving || tooShort || first !== second} onClick={() => void save()}>
+            <IonButton strong disabled={!ready} onClick={() => void save()}>
               {saving ? <IonSpinner name="dots" /> : 'Sichern'}
             </IonButton>
           </IonButtons>
@@ -79,11 +87,23 @@ const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
         <form
           onSubmit={(e) => {
             e.preventDefault()
-            if (!saving && !tooShort && first === second) void save()
+            if (ready) void save()
           }}
         >
           <IonList inset>
             <IonItemGroup>
+              {askCurrent && (
+                <IonItem>
+                  <IonInput
+                    type="password"
+                    label="Bisheriges Passwort"
+                    labelPlacement="stacked"
+                    autocomplete="current-password"
+                    value={current}
+                    onIonInput={(e) => setCurrent(String(e.detail.value ?? ''))}
+                  />
+                </IonItem>
+              )}
               <IonItem>
                 <IonInput
                   type="password"
@@ -114,7 +134,9 @@ const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
           {error ??
             (differs
               ? 'Die beiden Eingaben stimmen nicht überein.'
-              : 'Das Passwort gilt zusätzlich zum Anmeldelink. Wenn du es vergisst, meldest du dich einfach per Link an und legst hier ein neues fest. Am sichersten ist ein langes Passwort aus dem Passwortmanager, das du nirgends sonst verwendest.')}
+              : askCurrent
+                ? 'Bisheriges Passwort vergessen? Melde dich ab, mit dem Link oder Code aus der E-Mail wieder an und lege hier ein neues fest.'
+                : 'Das Passwort gilt zusätzlich zum Anmeldelink. Wenn du es vergisst, meldest du dich einfach per Link oder Code an und legst hier ein neues fest. Am sichersten ist ein langes Passwort aus dem Passwortmanager, das du nirgends sonst verwendest.')}
         </IonNote>
       </IonContent>
     </IonModal>

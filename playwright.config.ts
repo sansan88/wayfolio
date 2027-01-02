@@ -10,9 +10,9 @@ export default defineConfig({
   reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
   use: { baseURL: 'http://localhost:4174', locale: 'de-CH', timezoneId: 'Pacific/Auckland', serviceWorkers: 'block', trace: 'retain-on-failure' },
   projects: [
-    { name: 'app-iphone', testMatch: /(post|map|app)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 }, hasTouch: true } },
+    { name: 'app-iphone', testMatch: /(post|map|app|password)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 375, height: 812 }, hasTouch: true } },
     { name: 'app-ipad', testMatch: /app\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 1032, height: 1376 }, hasTouch: true } },
-    { name: 'web', testMatch: /(web|map)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } } },
+    { name: 'web', testMatch: /(web|map|password)\.spec\.ts/, use: { ...devices['Desktop Chrome'], viewport: { width: 390, height: 844 } } },
   ],
   webServer: { command: 'npx vite preview --port 4174 --strictPort', url: 'http://localhost:4174', reuseExistingServer: false },
 })

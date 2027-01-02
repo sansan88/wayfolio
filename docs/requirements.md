@@ -170,6 +170,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | FR-125 | Fotos am Computer blättern | Als Follower möchte ich Fotos mit Pfeilen, Punkten und den Tasten ← und → blättern, damit das Karussell auch ohne Touchscreen funktioniert. | Medium | Implemented |
 | FR-126 | Links öffnen die App | Als Reisende:r möchte ich, dass Anmelde- und Einladungslinks auf dem iPhone direkt in der installierten App aufgehen, damit ich keinen Code abtippen und nicht zwischen Browser und App wechseln muss. | High | In Arbeit (gebaut; wirkt, sobald die Apple Team ID im Xcode-Projekt steht) |
 | FR-127 | Hilfe und Kontakt | Als Leser:in oder Reisende:r möchte ich eine Hilfeseite mit Kontaktadresse ohne Anmeldung öffnen, damit ich bei Fragen, Fehlern oder unpassenden Inhalten weiss, an wen ich mich wende. | High | Implemented |
+| FR-128 | Bisheriges Passwort bestätigen | Als Reisende:r möchte ich beim Ändern meines Passworts das bisherige eingeben, damit niemand an meinem offenen Gerät das Passwort austauschen kann. | High | Implemented |
 
 ---
 
