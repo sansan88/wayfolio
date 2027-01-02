@@ -8,7 +8,7 @@
 **Goal:** Festlegen, wie man an den eigenen Beiträgen erscheint, wie man sich anmeldet und wie Claude schreibt  
 **Status:** Implemented
 
-**Anforderungen:** FR-077, FR-100, FR-104, FR-118
+**Anforderungen:** FR-077, FR-100, FR-104, FR-118, FR-128
 
 ## Preconditions
 
@@ -41,6 +41,9 @@
 1. Reisende:r gibt das neue Passwort zweimal ein.
 2. System lässt «Sichern» erst zu, wenn es mindestens 10 Zeichen hat und beide Eingaben übereinstimmen.
 3. System speichert es und meldet «Passwort festgelegt» bzw. «Passwort geändert».
+
+Ist die Person mit Passwort angemeldet, fragt das System zusätzlich nach dem bisherigen Passwort (BR-082). Stimmt es nicht,
+zeigt es «Das bisherige Passwort stimmt nicht.»; die Eingaben bleiben erhalten.
 
 ### A3: Schreibstil für Claude
 
@@ -78,3 +81,8 @@ alle mit dem Reise- oder Beitrags-Link.
 ### BR-075: Passwortlänge
 
 Ein Passwort hat mindestens 10 Zeichen.
+
+### BR-082: Bisheriges Passwort
+
+Wer mit Passwort angemeldet ist, muss zum Ändern das bisherige eingeben. So kann niemand an einem offenen Gerät das Passwort
+austauschen. Wer es vergessen hat, meldet sich per Link oder Code neu an und legt ohne das bisherige ein neues fest.

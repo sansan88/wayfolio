@@ -83,12 +83,35 @@ const passwordError = (message: string, code?: string) => {
   return message
 }
 
+/**
+ * Ist diese Sitzung mit Passwort angemeldet? Dann verlangt Supabase beim Ändern das bisherige Passwort. Nach einer
+ * Anmeldung per Link oder Code nicht: So lässt sich ein vergessenes Passwort ersetzen.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export const signedInWithPassword = (session: Session | null) => {
+  try {
+    const payload = JSON.parse(atob(session!.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { amr?: { method: string }[] }
+    return !!payload.amr?.length && payload.amr.every((a) => a.method === 'password')
+  } catch {
+    return false
+  }
+}
+
+/** Supabase verlangt das bisherige Passwort: Der Dialog zeigt dann das Feld dafür. */
+export class CurrentPasswordNeeded extends Error {}
+
 /** Passwort fürs eigene Konto festlegen oder ändern (zusätzlich zum Anmeldelink). */
-export const setPassword = async (password: string) => {
+export const setPassword = async (password: string, current?: string) => {
   if (password.length < MIN_PASSWORD) throw new Error(`Bitte mindestens ${MIN_PASSWORD} Zeichen.`)
   // has_password: nur damit die App «festlegen» oder «ändern» anzeigen kann
-  const { error } = await supabase.auth.updateUser({ password, data: { has_password: true } })
-  if (error) throw new Error(passwordError(error.message, error.code))
+  const { error } = await supabase.auth.updateUser({ password, ...(current && { current_password: current }), data: { has_password: true } })
+  if (!error) return
+  // gleicher englischer Text für «fehlt» und «falsch»: am Code und an der Eingabe unterscheiden
+  if (error.code?.startsWith('current_password') || /current password/i.test(error.message)) {
+    if (current) throw new Error('Das bisherige Passwort stimmt nicht.')
+    throw new CurrentPasswordNeeded('Bitte gib zuerst dein bisheriges Passwort ein.')
+  }
+  throw new Error(passwordError(error.message, error.code))
 }
 
 /** Anmelden mit E-Mail und Passwort. */

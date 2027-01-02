@@ -128,7 +128,7 @@ der Reise.
 | [UC-023](use_cases/UC-023-entwurf-sichern-und-posten.md) | Entwurf sichern und später posten | Reisende:r | FR-088, FR-089, FR-102 |
 | [UC-024](use_cases/UC-024-ohne-netz-posten.md) | Ohne Netz posten und Reisen verwalten | Reisende:r | FR-109, FR-110, FR-111, FR-113 |
 | [UC-025](use_cases/UC-025-konto-loeschen.md) | Konto löschen | Reisende:r, Mitreisende:r, Abonnent:in | FR-114 – FR-118 |
-| [UC-026](use_cases/UC-026-profil-pflegen.md) | Profil pflegen | Reisende:r, Mitreisende:r | FR-077, FR-100, FR-104, FR-118 |
+| [UC-026](use_cases/UC-026-profil-pflegen.md) | Profil pflegen | Reisende:r, Mitreisende:r | FR-077, FR-100, FR-104, FR-118, FR-128 |
 | [UC-027](use_cases/UC-027-reise-oeffentlich-schalten.md) | Reise öffentlich schalten | Reisende:r | FR-107 |
 | [UC-028](use_cases/UC-028-projekt-unterstuetzen.md) | Projekt unterstützen | Besucher:in, Follower | FR-124 |
 | [UC-029](use_cases/UC-029-hilfe-und-kontakt.md) | Hilfe finden und Kontakt aufnehmen | Reisende:r, Follower, Besucher:in | FR-127 |
