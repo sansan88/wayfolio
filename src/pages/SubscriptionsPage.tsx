@@ -32,7 +32,7 @@ import CamperRefresher from '../components/CamperRefresher'
 import DeleteAccountModal from '../components/DeleteAccountModal'
 import PageSpinner from '../components/PageSpinner'
 import { useAuth } from '../lib/auth'
-import { supabase } from '../lib/supabase'
+import { loadOwnName, saveOwnName } from '../lib/members'
 import {
   deleteSubscription,
   FREQUENCY_LABEL,
@@ -89,12 +89,7 @@ const SubscriptionsPage = () => {
       if (claimed > 0 && !pending) toast('E-Mail-Adresse bestätigt – dein Abo ist aktiv.')
       await load()
     })()
-    void supabase
-      .from('profiles')
-      .select('display_name')
-      .eq('id', userId)
-      .maybeSingle()
-      .then(({ data }) => setName(data?.display_name ?? ''))
+    void loadOwnName(userId).then(setName)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
@@ -129,10 +124,10 @@ const SubscriptionsPage = () => {
       ],
     })
 
-  const saveName = async () => {
-    const { error } = await supabase.from('profiles').update({ display_name: name.trim() }).eq('id', userId)
-    toast(error ? 'Name konnte nicht gespeichert werden.' : 'Name gespeichert', error ? 'danger' : 'success')
-  }
+  const saveName = () =>
+    saveOwnName(userId, name)
+      .then(() => toast('Name gespeichert'))
+      .catch(() => toast('Name konnte nicht gespeichert werden.', 'danger'))
 
   const active = (subs ?? []).filter((s) => s.status !== 'unsubscribed')
 
@@ -193,7 +188,7 @@ const SubscriptionsPage = () => {
                       </IonToggle>
                     </IonItem>
                   </IonList>
-                  <div className="ion-margin-top" style={{ display: 'flex', gap: 8 }}>
+                  <div className="ion-margin-top subscription__actions">
                     {s.token && (
                       <IonButton fill="outline" href={`${base}t/${s.token}`}>
                         Reise lesen

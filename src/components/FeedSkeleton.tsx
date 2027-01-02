@@ -7,13 +7,13 @@ const FeedSkeleton = ({ count = 2 }: { count?: number }) => (
       <IonCard key={i} className="post skeleton-card">
         <IonSkeletonText animated className="skeleton-card__media" />
         <IonCardHeader>
-          <IonSkeletonText animated style={{ width: '60%', height: 24 }} />
-          <IonSkeletonText animated style={{ width: '40%', height: 14 }} />
-          <IonSkeletonText animated style={{ width: '55%', height: 12 }} />
+          <IonSkeletonText animated className="skeleton-card__title" />
+          <IonSkeletonText animated className="skeleton-card__place" />
+          <IonSkeletonText animated className="skeleton-card__meta" />
         </IonCardHeader>
         <IonCardContent>
-          <IonSkeletonText animated style={{ width: '95%' }} />
-          <IonSkeletonText animated style={{ width: '80%' }} />
+          <IonSkeletonText animated className="skeleton-card__line" />
+          <IonSkeletonText animated className="skeleton-card__line skeleton-card__line--short" />
         </IonCardContent>
       </IonCard>
     ))}

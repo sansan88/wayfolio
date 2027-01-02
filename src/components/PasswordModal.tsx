@@ -110,7 +110,7 @@ const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
           {/* damit die Eingabetaste das Formular abschickt */}
           <button type="submit" hidden />
         </form>
-        <IonNote className="ion-padding" style={{ display: 'block' }} color={differs || error ? 'danger' : undefined}>
+        <IonNote className="ion-padding form-note" color={differs || error ? 'danger' : undefined}>
           {error ??
             (differs
               ? 'Die beiden Eingaben stimmen nicht überein.'

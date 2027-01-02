@@ -186,7 +186,7 @@ const LocationPicker = ({ isOpen, initial, withTime = false, at = null, onClose,
         {typing && !results.length && !searching && (
           <IonNote className="picker__typing">Ort eingeben – z. B. «Kerikeri» oder «Cape Reinga».</IonNote>
         )}
-        <div style={{ display: results.length || searching || typing ? 'none' : 'block', position: 'absolute', inset: 0 }}>
+        <div className="picker__map" hidden={results.length > 0 || searching || typing}>
           {isOpen && !typing && !results.length && !searching && (
             <Suspense fallback={null}>
               <PickerMap

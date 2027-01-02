@@ -87,7 +87,7 @@ const MapPage = () => {
         )}
         {points?.length === 0 && (
           <IonText color="medium">
-            <p className="ion-padding" style={{ position: 'absolute', top: 'var(--offset-top, 0px)', background: 'var(--ion-background-color)' }}>
+            <p className="ion-padding map__empty">
               Noch keine Standorte. Tippt unten rechts auf «+», um euren ersten Beitrag mit Ort zu erfassen.
             </p>
           </IonText>

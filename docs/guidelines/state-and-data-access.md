@@ -2,7 +2,6 @@
 
 - **Zustand:** React-Bordmittel. Gemeinsames über Context (`AuthProvider`, `TripProvider`, `CaptureProvider`) oder `useSyncExternalStore` (`useOutbox`). Keine zusätzliche Bibliothek.
 - **Datenzugriff:** nur in `src/lib/`. Komponenten rufen Funktionen wie `loadUpdates()` auf, nicht `supabase.from(…)`. Ausnahme: Anmeldung über `supabase.auth` auf den Anmeldeseiten.
-  - Abweichung: `SubscriptionsPage.tsx` und `UnsubscribePage.tsx` greifen direkt zu.
 - **Lesen:** `cachedLoad()` aus `offline.ts`, damit Inhalte ohne Netz bleiben.
 - **Schreiben:** Neue Beiträge sowie neue und geänderte Reisen nur über den Ausgang (`outbox.ts`). Jeder Schritt muss beliebig oft laufen dürfen.
 - **Verbindung:** `isOnline()` oder `useOnline()`, nie `navigator.onLine`.

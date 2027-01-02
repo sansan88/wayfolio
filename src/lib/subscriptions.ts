@@ -53,6 +53,14 @@ export const updateSubscription = async (id: string, change: Partial<{ frequency
   if (error) fail('Änderung konnte nicht gespeichert werden.')
 }
 
+/** Abmelden per Link aus der Mail, ohne Konto. Liefert den Titel der Reise. */
+export const unsubscribeByToken = async (token: string): Promise<string> => {
+  const { data, error } = await supabase.functions.invoke<{ ok?: boolean; trip?: string; error?: string }>('newsletter', { body: { unsubscribe: token } })
+  if (error) throw new Error('Der Abmelde-Link ist ungültig oder schon verwendet.')
+  if (!data?.ok) throw new Error(data?.error ?? 'Das hat nicht geklappt.')
+  return data.trip ?? ''
+}
+
 export const deleteSubscription = async (id: string) => {
   const { error } = await supabase.from('trip_subscriptions').delete().eq('id', id)
   if (error) fail('Abo konnte nicht beendet werden.')

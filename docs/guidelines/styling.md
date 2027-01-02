@@ -18,11 +18,8 @@
 
 ## Abweichungen
 
-Entscheid Sandro, 2027-01-02: Die Regeln werden überall durchgesetzt, Bestehendes wird bereinigt. Stand der Erfassung:
+Entscheid Sandro, 2027-01-02: Die Regeln gelten überall. Die bestehenden Abweichungen sind am 2027-01-02 bereinigt worden. Bewusst geblieben:
 
-| Regel | Heute | Zu tun |
-| --- | --- | --- |
-| Inline-Styles | 22 in 13 Dateien | Prüfen; fest sind z. B. `FeedSkeleton.tsx` (5), `DeleteAccountModal.tsx` (2), `PasswordModal.tsx`, `DateTimeSheet.tsx`, `MapPage.tsx`, `UnsubscribePage.tsx` |
-| Feste Farben | `GalleryGrid.css`, `PostCard.css`, `FeedPage.css`, `ShareImageModal.css`, `variables.css`, `ios27.css` | Was keine Fläche über Fotos ist, auf Variablen umstellen |
-| `!important` | `LandingPage.css` (14), `variables.css` (1) | Durch passendere Selektoren ersetzen |
-| Tote Klassen | `FeedPage.css` (`stories`, `story__*`, `story-modal`, `story-view*`, `share-hint`), `PostCard.css` (`reaction*`, `post__reactions`, `post__replies`, `post__who`, `post__top`) | Löschen |
+- **Inline-Styles:** 5 Stellen mit berechneten Werten in `PostCard.tsx` (2) und `ShareImageModal.tsx` (3).
+- **Feste Farben:** nur gemäss den Ausnahmen oben (Variablen, Camper, Flächen über Fotos und Karte, Schatten).
+- **`!important`:** nur in `src/theme/ios27.css`.

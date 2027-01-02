@@ -23,7 +23,7 @@
   max-width: 100%;
   overflow: hidden;
   border-radius: 14px;
-  background: #fbf6ee;
+  background: var(--lf-sand);
   box-shadow: 0 6px 24px rgba(0, 0, 0, 0.14);
 }
 

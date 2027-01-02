@@ -28,14 +28,6 @@
   align-items: center;
 }
 
-.post__kind {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ion-color-primary);
-  font-weight: 600;
-}
-
 .post__text {
   white-space: pre-line;
   padding-top: 0;
@@ -107,115 +99,8 @@
   border-left: 4px solid var(--ion-color-primary);
 }
 
-.post__reactions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  padding: 0 16px 12px;
-}
-
-.reaction {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 4px 10px;
-  border: 1px solid var(--ion-color-step-200, #ddd);
-  border-radius: 999px;
-  background: none;
-  color: inherit;
-  font-size: 1rem;
-  cursor: pointer;
-}
-
-.reaction span {
-  font-size: 0.8rem;
-}
-
-.reaction--mine {
-  border-color: var(--ion-color-primary);
-  background: rgba(var(--ion-color-primary-rgb), 0.1);
-}
-
-.reaction:disabled {
-  cursor: default;
-}
-
-.post__replies {
-  padding: 0 16px 12px;
-  border-top: 1px solid var(--ion-color-step-100, #eee);
-}
-
-.reply {
-  display: flex;
-  gap: 6px;
-  align-items: baseline;
-  padding: 8px 0 0;
-  font-size: 0.92rem;
-}
-
-.reply--traveler strong {
-  color: var(--ion-color-primary);
-}
-
-.reply__lock {
-  color: var(--ion-color-medium);
-}
-
-.reply__hide {
-  margin-left: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--ion-color-medium);
-  cursor: pointer;
-}
-
-.reply__form {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-}
-
-.reply__private {
-  padding: 6px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--ion-color-medium);
-  cursor: pointer;
-}
-
-.reply__private--on {
-  background: rgba(var(--ion-color-primary-rgb), 0.12);
-  color: var(--ion-color-primary);
-}
-
-
-
-
-
-
-
-
-
-
 .post__header {
   position: relative;
-}
-
-.post__menu {
-  position: absolute;
-  z-index: 2;
-  top: 10px;
-  right: 8px;
-  padding: 6px;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  color: var(--ion-color-medium);
-  font-size: 1.2rem;
-  cursor: pointer;
 }
 
 .post__header .post__meta {
@@ -230,14 +115,6 @@
   max-height: 220px;
 }
 
-.post__day {
-  padding: 1px 8px;
-  border-radius: 999px;
-  background: rgba(var(--ion-color-primary-rgb), 0.12);
-  color: var(--ion-color-primary);
-  font-weight: 600;
-}
-
 .post__place {
   display: inline-flex;
   align-items: center;
@@ -245,13 +122,6 @@
 }
 
 /* Kopfzeile im Instagram-Stil */
-.post__top {
-  position: relative;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  padding: 12px 44px 10px 14px;
-}
 
 .post__avatar {
   display: grid;
@@ -265,47 +135,11 @@
   font-size: 18px;
 }
 
-.post__avatar--place {
-  background: rgba(var(--ion-color-danger-rgb), 0.12);
-  color: var(--ion-color-danger);
-}
-
-.post__who {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  line-height: 1.25;
-}
-
-.post__who strong {
-  overflow: hidden;
-  color: var(--ion-text-color);
-  font-size: 0.95rem;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.post__who span {
-  color: var(--ion-color-medium);
-  font-size: 0.78rem;
-}
-
-.post__top .post__menu {
-  top: 50%;
-  transform: translateY(-50%);
-}
-
 .post__photo {
   display: block;
   width: 100%;
   max-height: 70vh;
   object-fit: cover;
-}
-
-.post__caption {
-  padding-top: 10px;
-  white-space: pre-line;
-  color: var(--ion-text-color);
 }
 
 /* Foto-Karussell */
@@ -435,23 +269,10 @@
   }
 }
 
-/* Check-in ohne Fotos: Routenbild randlos wie ein Foto */
-.post--route_update .post__route {
-  width: 100%;
-  max-height: none;
-  margin: 0;
-  border-radius: 0;
-}
-
 /* einheitliche Karte (Ionic-Standard): Bild oben, Kopf, Inhalt */
 .post__header {
   position: relative;
   padding-right: 44px;
-}
-
-.post__header .post__menu {
-  top: 12px;
-  transform: none;
 }
 
 .post__header ion-card-title {
@@ -478,12 +299,6 @@
 .post__body .post__text:last-child,
 .post__body > :last-child {
   margin-bottom: 0;
-}
-
-.post__author {
-  margin: 8px 0 0;
-  color: var(--ion-color-medium);
-  font-size: 0.8rem;
 }
 
 /* einzelnes Bild in natürlichem Format, Routenbild nie beschneiden */
@@ -551,6 +366,29 @@
   height: 220px;
   margin: 0;
   border-radius: 0;
+}
+
+.skeleton-card .skeleton-card__title {
+  width: 60%;
+  height: 24px;
+}
+
+.skeleton-card .skeleton-card__place {
+  width: 40%;
+  height: 14px;
+}
+
+.skeleton-card .skeleton-card__meta {
+  width: 55%;
+  height: 12px;
+}
+
+.skeleton-card .skeleton-card__line {
+  width: 95%;
+}
+
+.skeleton-card .skeleton-card__line--short {
+  width: 80%;
 }
 
 /* Aktionen der Reisenden: Teilen und «…» als kleine FAB-Knöpfe */

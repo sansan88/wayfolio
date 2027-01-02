@@ -76,7 +76,7 @@ const DateTimeSheet = ({ isOpen, value, allowNow = true, presentation = 'date-ti
           minuteValues="0,5,10,15,20,25,30,35,40,45,50,55"
           preferWheel={false}
           onIonChange={(e) => typeof e.detail.value === 'string' && setDraft(e.detail.value)}
-          style={{ margin: '0 auto', borderRadius: 12 }}
+          className="datetime-sheet"
         >
           <span slot="time-label">Uhrzeit</span>
         </IonDatetime>

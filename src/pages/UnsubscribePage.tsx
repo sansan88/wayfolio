@@ -2,7 +2,7 @@ import { IonContent, IonPage } from '@ionic/react'
 import { useEffect, useState } from 'react'
 
 import PageSpinner from '../components/PageSpinner'
-import { supabase } from '../lib/supabase'
+import { unsubscribeByToken } from '../lib/subscriptions'
 import { savedTheme } from './landingI18n'
 import './LandingPage.css'
 
@@ -14,15 +14,9 @@ const UnsubscribePage = ({ token }: { token: string }) => {
   const theme = savedTheme() ?? (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
 
   useEffect(() => {
-    void supabase.functions
-      .invoke<{ ok?: boolean; trip?: string; error?: string }>('newsletter', { body: { unsubscribe: token } })
-      .then(({ data, error }) =>
-        setState(
-          data?.ok
-            ? { ok: true, text: `Du bekommst keine E-Mails mehr zu «${data.trip}».` }
-            : { ok: false, text: error ? 'Der Abmelde-Link ist ungültig oder schon verwendet.' : (data?.error ?? 'Das hat nicht geklappt.') },
-        ),
-      )
+    unsubscribeByToken(token)
+      .then((trip) => setState({ ok: true, text: `Du bekommst keine E-Mails mehr zu «${trip}».` }))
+      .catch((e: Error) => setState({ ok: false, text: e.message }))
   }, [token])
 
   return (
@@ -42,7 +36,7 @@ const UnsubscribePage = ({ token }: { token: string }) => {
             ) : (
               <>
                 <h2>{state.ok ? 'Abgemeldet' : 'Hoppla'}</h2>
-                <p style={{ margin: '14px auto 24px', maxWidth: '30rem', color: 'var(--lp-muted)' }}>{state.text}</p>
+                <p className="lp-unsubscribe__text">{state.text}</p>
                 <a className="lp-btn lp-btn--primary" href={`${base}abos`}>
                   Meine Abos
                 </a>

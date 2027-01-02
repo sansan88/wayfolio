@@ -167,7 +167,7 @@ const DeleteAccountModal = ({ userId, email, isOpen, onClose }: Props) => {
         {trips && (
           <>
             {waiting > 0 && (
-              <IonNote className="ion-padding" style={{ display: 'block' }} color="danger">
+              <IonNote className="ion-padding form-note" color="danger">
                 {waiting === 1 ? 'Ein Eintrag wartet' : `${waiting} Einträge warten`} auf diesem Gerät noch aufs Hochladen und{' '}
                 {waiting === 1 ? 'geht' : 'gehen'} verloren.
               </IonNote>
@@ -192,7 +192,7 @@ const DeleteAccountModal = ({ userId, email, isOpen, onClose }: Props) => {
         )}
 
         {error && (
-          <IonNote className="ion-padding" style={{ display: 'block' }} color="danger" role="alert">
+          <IonNote className="ion-padding form-note" color="danger" role="alert">
             {error}
           </IonNote>
         )}

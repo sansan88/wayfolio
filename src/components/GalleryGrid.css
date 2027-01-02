@@ -21,7 +21,7 @@
 }
 
 .gallery__thumb:has(.gallery__play) {
-  background: #2a2622;
+  background: #000;
 }
 
 .gallery__thumb {

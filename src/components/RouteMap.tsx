@@ -13,11 +13,10 @@ interface Props {
   onSelect?: (point: RoutePoint) => void
   /** ausgewählten Ort in den sichtbaren Bereich über dem Sheet holen */
   focus?: RoutePoint | null
-  height?: string
 }
 
 /** Interaktive Karte mit Route, Pins und Foto-Markern (Reisende und Follower). */
-const RouteMap = ({ points, photos = {}, onSelect, focus, height = '100%' }: Props) => {
+const RouteMap = ({ points, photos = {}, onSelect, focus }: Props) => {
   const ref = useRef<HTMLDivElement>(null)
   const mapRef = useRef<MlMap | null>(null)
   const select = useRef(onSelect)
@@ -94,7 +93,7 @@ const RouteMap = ({ points, photos = {}, onSelect, focus, height = '100%' }: Pro
     map.easeTo({ center: [focus.lon, focus.lat], zoom: Math.max(map.getZoom(), 9), offset: [0, -map.getContainer().clientHeight * 0.22], duration: 500 })
   }, [focus])
 
-  return <div ref={ref} style={{ width: '100%', height }} />
+  return <div ref={ref} className="route-map" />
 }
 
 export default RouteMap

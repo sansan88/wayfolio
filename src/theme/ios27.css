@@ -147,3 +147,10 @@ ion-toast.ios::part(wrapper) {
     background: transparent;
   }
 }
+
+/* iPad: «+» neben der Inhaltsspalte wie in variables.css; das Theme setzt den Abstand mit mehr Gewicht */
+@media (min-width: 900px) {
+  ion-content.lf-column ion-fab.fab-horizontal-end {
+    right: max(16px, calc((100vw - var(--lf-column)) / 2 - 72px)) !important;
+  }
+}

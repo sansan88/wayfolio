@@ -33,12 +33,12 @@ export const CamperScene = ({ width = 220 }: { width?: number }) => (
       <circle cx="164" cy="84" r="2.6" className="cl-light" />
       <rect x="66" y="88" width="104" height="5" rx="2.5" className="cl-bumper" />
       {/* Räder */}
-      <g className="cl-wheel" style={{ transformOrigin: '92px 94px' }}>
+      <g className="cl-wheel cl-wheel--rear">
         <circle cx="92" cy="94" r="9" className="cl-tire" />
         <circle cx="92" cy="94" r="4" className="cl-hub" />
         <path d="M92 86 V102 M84 94 H100" className="cl-spoke" />
       </g>
-      <g className="cl-wheel" style={{ transformOrigin: '148px 94px' }}>
+      <g className="cl-wheel cl-wheel--front">
         <circle cx="148" cy="94" r="9" className="cl-tire" />
         <circle cx="148" cy="94" r="4" className="cl-hub" />
         <path d="M148 86 V102 M140 94 H156" className="cl-spoke" />
