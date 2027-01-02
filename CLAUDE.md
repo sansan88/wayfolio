@@ -18,12 +18,14 @@ BASE_PATH=/ npm run build           # Build wie in Produktion (eigene Domain →
 BASE_PATH=/ npx vite preview --port 4173
 npx tsc -p tsconfig.app.json --noEmit
 npm run lint                        # oxlint
+npm test                            # Unit-Tests (Vitest)
+npm run test:e2e                    # Browser-Tests gegen den Build (einmalig: npx playwright install chromium)
 npm run cap:sync                    # iOS: Web-App bauen und nach ios/ kopieren
 ```
 
-Eine Testsuite gibt es noch nicht (kein `npm test`). Geprüft wird mit Typen, Lint, Build und Playwright-Skripten gegen die Vorschau mit nachgestelltem Server; SQL-Funktionen in einer Transaktion mit erfundenen Konten, die zurückgerollt wird.
+Tests: `npm test` (Vitest, `src/lib/*.test.ts`) und `npm run test:e2e` (Playwright gegen den Build, `e2e/`), Konzept in `TESTING.md`. Beide laufen vor jedem Deploy; schlägt einer fehl, geht nichts live. Neue Abläufe und behobene Fehler bekommen einen Test. SQL-Funktionen in einer Transaktion mit erfundenen Konten prüfen, die zurückgerollt wird.
 
-Vor jedem Commit bauen. UI-Änderungen mit Playwright prüfen (Viewport 390 × 844), hell und dunkel; lokal mit Chrome `--use-angle=swiftshader`, in der Cloud ist Chromium vorinstalliert.
+Vor jedem Commit bauen und testen. UI-Änderungen mit Playwright prüfen (Viewport 390 × 844), hell und dunkel; lokal mit Chrome `--use-angle=swiftshader`, in der Cloud ist Chromium vorinstalliert.
 
 ## Neue Funktionen dokumentieren
 

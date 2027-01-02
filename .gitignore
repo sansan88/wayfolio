@@ -6,6 +6,8 @@ node_modules/
 dist/
 www/
 coverage/
+test-results/
+playwright-report/
 
 # Capacitor native projects (generated web assets, CocoaPods)
 ios/App/App/public/

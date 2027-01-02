@@ -8,6 +8,9 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
     "cap:sync": "npm run build && cap sync"
   },
   "dependencies": {
@@ -37,14 +40,17 @@
   "devDependencies": {
     "@capacitor/cli": "9.2.1",
     "@fontsource/gelasio": "^6.0.2",
+    "@playwright/test": "^1.66.1",
     "@types/node": "^24.19.2",
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
+    "jsdom": "^31.3.0",
     "oxlint": "^1.90.0",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
-    "vite-plugin-pwa": "^2.0.0"
+    "vite-plugin-pwa": "^2.0.0",
+    "vitest": "^5.1.2"
   },
   "description": "Little Footnotes – Reisetagebuch-PWA mit Ionic React, Supabase und Capacitor",
   "license": "BSD-3-Clause"

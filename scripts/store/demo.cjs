@@ -138,4 +138,4 @@ const bridge = async (ctx, state) => {
   })
 }
 
-module.exports = { NOW, TOKEN, renderImages, serve, bridge }
+module.exports = { NOW, TOKEN, SESSION_KEY, session, renderImages, serve, bridge }

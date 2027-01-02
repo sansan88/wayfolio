@@ -11,4 +11,5 @@ Vor dem Abschluss jeder Aufgabe:
 - [ ] Daten über `src/lib/`, Fehler sichtbar, auch offline geprüft ([Regeln](state-and-data-access.md))
 - [ ] Betrifft es Follower? `follower-api` mitgeändert und neu deployt
 - [ ] Anforderungen, Use Case, README und Datenschutz gemäss `CLAUDE.md` nachgeführt
-- [ ] Typen, Lint und `BASE_PATH=/ npm run build` fehlerfrei
+- [ ] Test für den neuen Ablauf bzw. den behobenen Fehler geschrieben ([TESTING.md](../../TESTING.md))
+- [ ] Typen, Lint, `npm test`, `BASE_PATH=/ npm run build` und `npm run test:e2e` fehlerfrei

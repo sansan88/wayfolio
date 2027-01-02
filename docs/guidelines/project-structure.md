@@ -13,4 +13,4 @@
 
 - Öffentliche Seiten und Karten werden mit `lazy()` geladen, damit das Hauptpaket klein bleibt.
 - Ein Beitrag hat zwei Wege zu den Daten: `src/lib/updates.ts` (Reisende) und `follower-api` mit `src/lib/follower.ts` (Follower). Änderungen fast immer an beiden.
-- Es gibt noch keine Testsuite und kein `TESTING.md`. Test-Regeln gehören dorthin, nicht in diese Richtlinien.
+- Tests: Unit-Tests neben dem Code (`*.test.ts`), Browser-Tests in `e2e/*.spec.ts`. Regeln dazu stehen in `TESTING.md`.

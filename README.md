@@ -89,9 +89,12 @@ cp .env.example .env.local   # Supabase-URL und Publishable Key
 npm run dev                  # http://localhost:5173
 BASE_PATH=/ npm run build    # Produktions-Build inkl. Service Worker
 BASE_PATH=/ npx vite preview --port 4173
+npm test                     # Unit-Tests
+npx playwright install chromium   # einmalig
+npm run test:e2e             # Browser-Tests gegen den Build
 ```
 
-Ins Frontend gehört nur der **Publishable Key**. Der Secret Key (`sb_secret_…`) wird nie eingecheckt.
+Was wie getestet wird, steht in [TESTING.md](TESTING.md). Ins Frontend gehört nur der **Publishable Key**. Der Secret Key (`sb_secret_…`) wird nie eingecheckt.
 
 ## Projektstruktur
 
@@ -107,6 +110,7 @@ src/
   theme/variables.css    Farben (Mint #11a683 / dunkel #5ee0b5)
   theme/ios27.ts, .css   Design von iOS 27, nur in der iOS-App geladen
 public/screens/          App-Bilder für die Startseite (390 × 844, WebP)
+e2e/                     Browser-Tests (Playwright); Unit-Tests liegen neben dem Code
 supabase/migrations/     Datenbankschema mit Row-Level-Security
 supabase/functions/follower-api/   Zugriff für Follower ohne Konto
 supabase/functions/ai-draft/       Beitragsentwürfe mit Claude
@@ -137,7 +141,7 @@ Anforderungen (`docs/requirements.md`) und Use Cases (`docs/use_cases.md`, `docs
 
 ## Deploy
 
-Jeder Push auf `main` baut und veröffentlicht die App über `.github/workflows/deploy-pages.yml` auf GitHub Pages (`littlefootnotes.app`).
+Jeder Push auf `main` baut und veröffentlicht die App über `.github/workflows/deploy-pages.yml` auf GitHub Pages (`littlefootnotes.app`). Vorher laufen alle Tests; schlägt einer fehl, bleibt die bisherige Version live.
 
 ## iOS-App
 
@@ -171,7 +175,7 @@ Mit einer kostenlosen Apple-ID lässt sich die App wegen «Associated Domains» 
 **App Store:** Texte, Links, Datenschutz-Angaben, Altersfreigabe und Review-Hinweise stehen in `resources/store/de/apple.md`, die Bilder daneben (`iphone-69/`, `iphone-63/`, `ipad-13/`). Sie zeigen eine erfundene Demo-Reise mit Illustrationen. Neu erzeugen:
 
 ```bash
-npm i --no-save playwright && npx playwright install chromium
+npx playwright install chromium
 BASE_PATH=/ npm run build && BASE_PATH=/ npx vite preview --port 4173   # in einem zweiten Terminal offen lassen
 node scripts/store/screenshots.cjs                # alle; oder z. B.: iphone-69 karte
 node scripts/store/count.cjs                      # Zeichen der Texte zählen
