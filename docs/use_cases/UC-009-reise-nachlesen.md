@@ -9,7 +9,7 @@
 **Status:** Implemented
 
 **Anforderungen:** FR-040, FR-041, FR-042, FR-043, FR-044, FR-046, FR-070, FR-071, FR-072, NFR-010, NFR-011, NFR-013,
-NFR-015
+NFR-015, NFR-032, NFR-033, NFR-034, NFR-035
 
 ## Preconditions
 
@@ -88,7 +88,7 @@ NFR-015
 **Trigger:** Reisende:r tippt in der Galerie auf «+» (Schritt 11)
 **Flow:**
 
-1. Reisende:r wählt Fotos oder Videos.
+1. Reisende:r wählt Fotos (Videos werden seit 30.12.2026 nicht mehr angenommen).
 2. System lädt sie hoch, ohne einen Beitrag zu erstellen, und meldet «Zur Galerie hinzugefügt».
 
 ### A8: Foto endgültig löschen
@@ -106,6 +106,14 @@ NFR-015
 
 1. System zeigt «Eure Reise beginnt hier» im Feed bzw. «Noch keine Standorte» auf der Karte, jeweils mit dem Hinweis
    auf «+».
+
+### A10: Route lässt sich nicht laden
+
+**Trigger:** Serverfehler beim Öffnen der Karte (Schritt 7)
+**Flow:**
+
+1. System zeigt die Fehlermeldung über der Karte; eine früher geladene Route bleibt sichtbar.
+2. Beim nächsten Öffnen der Karte lädt das System die Route erneut.
 
 ## Postconditions
 

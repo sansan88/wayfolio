@@ -20,7 +20,7 @@ export const useGlassEffect = (kind: 'tabs' | 'segment' | 'search') => {
       if (!alive) return
       if (kind === 'search') effect = theme.supportSeachbarCancelButtonIcon(el as HTMLIonSearchbarElement)
       else effect = (kind === 'tabs' ? theme.registerTabBarEffect : theme.registerSegmentEffect)(el)
-    })().catch(() => undefined) // reine Zierde: ohne Effekt bleibt alles bedienbar
+    })().catch((e) => console.warn('Glaseffekt nicht geladen', e)) // reine Zierde: ohne Effekt bleibt alles bedienbar
     return () => {
       alive = false
       effect?.destroy()

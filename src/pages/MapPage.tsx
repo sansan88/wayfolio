@@ -22,7 +22,10 @@ const MapPage = () => {
   const refresh = useCallback(() => {
     if (!trip) return
     loadRoute(trip.id)
-      .then(setPoints)
+      .then((p) => {
+        setPoints(p)
+        setError(null)
+      })
       .catch((e: Error) => setError(e.message))
     loadUpdates(trip.id)
       .then(setPosts)
@@ -69,7 +72,10 @@ const MapPage = () => {
       <IonContent scrollY={false} fullscreen={isNativeApp()}>
         {error && (
           <IonText color="danger">
-            <p className="ion-padding">{error}</p>
+            {/* liegt über der Karte: die zuletzt geladene Route bleibt darunter stehen */}
+            <p className="map__error" role="alert">
+              {error}
+            </p>
           </IonText>
         )}
         {points && active && (

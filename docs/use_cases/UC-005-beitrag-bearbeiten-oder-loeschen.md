@@ -8,7 +8,7 @@
 **Goal:** Einen veröffentlichten Beitrag korrigieren, ergänzen oder entfernen  
 **Status:** Implemented
 
-**Anforderungen:** FR-015, FR-018, FR-019
+**Anforderungen:** FR-015, FR-018, FR-019, NFR-032, NFR-034, NFR-037
 
 ## Preconditions
 
@@ -21,7 +21,8 @@
 2. System zeigt die Aktionen «Bearbeiten», «Beitrags-Links sperren» und «Löschen».
 3. Reisende:r wählt «Bearbeiten».
 4. System öffnet den Dialog «Bearbeiten» mit Titel, Text, Ort, Zeitpunkt, Medien und Links des Beitrags.
-5. Reisende:r ändert Titel oder Text, fügt Fotos, Videos oder Audio hinzu, entfernt Medien oder zieht sie in eine
+5. Reisende:r ändert Titel oder Text, fügt Fotos oder Audio hinzu (Videos werden seit 30.12.2026 nicht mehr
+   angenommen), entfernt Medien oder zieht sie in eine
    neue Reihenfolge.
 6. Reisende:r tippt auf «Sichern».
 7. System speichert die Änderungen, schliesst den Dialog, meldet «Beitrag aktualisiert» und zeigt den Beitrag

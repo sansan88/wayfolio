@@ -80,6 +80,12 @@
   background: linear-gradient(rgba(0, 0, 0, 0.55), transparent);
 }
 
+/* immer weiss: die Fläche ist auch im hellen Design schwarz (color="light" wird im Dunkelmodus dunkel) */
+.gallery-view__bar ion-button {
+  --color: #fff;
+  color: #fff;
+}
+
 .gallery-view__actions {
   display: flex;
 }

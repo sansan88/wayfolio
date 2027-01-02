@@ -115,7 +115,7 @@ supabase/functions/delete-account/ Konto löschen
 ios/                     Xcode-Projekt der iOS-App (Capacitor)
 resources/store/         Texte und Bilder für den App Store
 scripts/store/           Demo-Reise und Skripte dafür
-docs/                    Vision, Anforderungen, Use Cases, Backlog, Konzepte
+docs/                    Vision, Anforderungen, Use Cases, Richtlinien (guidelines/), Backlog, Konzepte
 ```
 
 ## Datenbank und Server

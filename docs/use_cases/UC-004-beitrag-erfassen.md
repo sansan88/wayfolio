@@ -8,7 +8,8 @@
 **Goal:** Einen Moment der Reise mit wenigen Tipps festhalten – Foto, ein Satz, Ort und Zeitpunkt  
 **Status:** Implemented
 
-**Anforderungen:** FR-010, FR-011, FR-012, FR-013, FR-014, FR-015, FR-016, FR-021, NFR-001, NFR-003
+**Anforderungen:** FR-010, FR-011, FR-012, FR-013, FR-014, FR-015, FR-016, FR-021, NFR-001, NFR-003,
+NFR-032, NFR-034, NFR-037
 
 ## Preconditions
 
@@ -80,8 +81,10 @@
 **Trigger:** Keine Verbindung oder Serverfehler (Schritt 7)
 **Flow:**
 
-1. System zeigt eine Fehlermeldung; der Dialog bleibt mit allen Eingaben offen.
-2. Reisende:r versucht es erneut oder bricht ab.
+1. Der Beitrag ist bereits auf dem Gerät gesichert und steht zuoberst im Feed; weiter mit
+   [UC-024](UC-024-ohne-netz-posten.md).
+2. Lässt er sich nicht auf dem Gerät sichern, meldet das System den Fehler; der Dialog bleibt mit allen Eingaben offen
+   und bietet an, den Beitrag als Entwurf zu sichern (UC-023).
 
 ### A8: Leerer Beitrag
 
@@ -100,7 +103,7 @@
 
 ### Failure Postconditions
 
-- Kein Beitrag wird gespeichert; bereits hochgeladene Medien ohne Beitrag werden nicht angezeigt.
+- Follower sehen nichts vom Beitrag, bis er vollständig hochgeladen ist; er wartet so lange auf dem Gerät.
 
 ## Business Rules
 

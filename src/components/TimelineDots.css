@@ -108,7 +108,7 @@
   padding: 0 4px;
   border: 2px solid var(--ion-toolbar-background, var(--ion-background-color, #fff));
   border-radius: 999px;
-  background: var(--ion-color-primary);
+  background: var(--lf-primary-fill);
   color: var(--ion-color-primary-contrast);
   font-size: 0.62rem;
   font-weight: 700;

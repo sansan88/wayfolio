@@ -29,7 +29,11 @@ ion-fab.ios:not(.ios-theme-disabled) > ion-fab-button:not(.ion-color, .ion-activ
 
 /* Hauptaktion eines Dialogs («Posten», «Sichern»): gefüllt in Mint. In Hinweisen macht das «role: 'preferred'» */
 ion-modal.ios ion-buttons.ios:has(> ion-button.button-strong:not(.button-disabled)) {
-  background-color: var(--ion-color-primary) !important;
+  background-color: var(--lf-primary-fill) !important;
+}
+
+ion-alert.ios .alert-wrapper .alert-button-group .alert-button.alert-button-role-preferred {
+  background: var(--lf-primary-fill) !important;
 }
 
 ion-modal.ios ion-buttons.ios > ion-button.button-strong:not(.button-disabled) {

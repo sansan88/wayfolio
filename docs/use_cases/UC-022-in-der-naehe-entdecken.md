@@ -9,7 +9,7 @@
 **Goal:** Unterwegs sehen, was es rund um den eigenen Standort zu entdecken gibt  
 **Status:** Implemented
 
-**Anforderungen:** FR-086, FR-087
+**Anforderungen:** FR-086, FR-087, NFR-032, NFR-033
 
 ## Preconditions
 

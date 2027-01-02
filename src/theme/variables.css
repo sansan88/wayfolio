@@ -6,6 +6,8 @@
   --ion-color-primary-contrast-rgb: 255, 255, 255;
   --ion-color-primary-shade: #0f9273;
   --ion-color-primary-tint: #29af8f;
+  /* gefüllte Flächen mit weisser Schrift: dunkler als Mint, damit der Kontrast 4,5:1 erreicht (WCAG AA) */
+  --lf-primary-fill: #0c8266;
 }
 
 /* Dunkelmodus: helleres Mint mit dunkler Schrift, damit es auf Schwarz leuchtet und lesbar bleibt */
@@ -17,7 +19,17 @@
     --ion-color-primary-contrast-rgb: 4, 40, 29;
     --ion-color-primary-shade: #53c59f;
     --ion-color-primary-tint: #6ee3bc;
+    --lf-primary-fill: var(--ion-color-primary);
   }
+}
+
+ion-button.button-solid:not(.ion-color, .button-disabled) {
+  --background: var(--lf-primary-fill);
+}
+
+ion-badge.ion-color-primary {
+  --background: var(--lf-primary-fill);
+  background: var(--lf-primary-fill);
 }
 
 /* --- iOS-Feinschliff --------------------------------------------------- */
@@ -186,6 +198,19 @@ ion-content.lf-grouped ion-list-header ion-label {
   inset: 0;
 }
 
+/* Fehlermeldung über der Karte, unterhalb einer durchscheinenden Kopfzeile */
+.map__error {
+  position: absolute;
+  z-index: 3;
+  top: calc(var(--offset-top, 0px) + 12px);
+  right: 64px;
+  left: 16px;
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--ion-background-color, #fff);
+}
+
 /* FAB über der Kartenquelle (Attribution unten rechts) */
 .map__fab {
   bottom: calc(env(safe-area-inset-bottom) + 36px);
@@ -304,7 +329,7 @@ ion-fab-button {
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
-  background: var(--ion-color-primary);
+  background: var(--lf-primary-fill);
   color: var(--ion-color-primary-contrast);
   font: inherit;
   font-size: 0.85rem;

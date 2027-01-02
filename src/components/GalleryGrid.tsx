@@ -56,7 +56,7 @@ const GalleryGrid = ({ days, onDelete }: Props) => {
               {open.place && <span> · {open.place}</span>}
             </div>
             <div className="gallery-view__bar">
-              <IonButton fill="clear" color="light" aria-label="Schliessen" onClick={() => setIndex(null)}>
+              <IonButton fill="clear" aria-label="Schliessen" onClick={() => setIndex(null)}>
                 <IonIcon slot="icon-only" icon={close} />
               </IonButton>
               <span>
@@ -65,14 +65,13 @@ const GalleryGrid = ({ days, onDelete }: Props) => {
               <span className="gallery-view__actions">
                 {/* Herunterladen nur für Reisende, nicht für die Community */}
                 {open.download_url && (
-                  <IonButton fill="clear" color="light" href={open.download_url} aria-label="Herunterladen">
+                  <IonButton fill="clear" href={open.download_url} aria-label="Herunterladen">
                     <IonIcon slot="icon-only" icon={downloadOutline} />
                   </IonButton>
                 )}
                 {onDelete && (
                   <IonButton
                     fill="clear"
-                    color="light"
                     aria-label="Löschen"
                     onClick={() => {
                       setIndex(null)

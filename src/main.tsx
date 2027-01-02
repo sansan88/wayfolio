@@ -25,7 +25,7 @@ import { initPwaUpdates } from './lib/pwaUpdate'
 
 // iOS-Stil auf allen Plattformen (Zielgruppe: iPhone); die iOS-App trägt zusätzlich das Design von iOS 27
 const initIonic = async () => {
-  const theme = isNativeApp() ? await import('./theme/ios27').catch(() => null) : null
+  const theme = isNativeApp() ? await import('./theme/ios27').catch((e) => void console.warn('Design von iOS 27 nicht geladen', e)) : null
   setupIonicReact({ mode: 'ios', ...theme?.ios27ThemeConfig })
 }
 const ionicReady = initIonic()

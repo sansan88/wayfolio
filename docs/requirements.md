@@ -205,7 +205,12 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | NFR-029 | Löschung vollständig | Nach dem Löschen eines Kontos gibt es 0 Datensätze mit seiner Kennung oder E-Mail-Adresse in den Tabellen der App. Dateien, die sich nicht sofort entfernen lassen, werden mindestens einmal täglich erneut versucht. | Security | High | Implemented |
 | NFR-030 | Löschung ganz oder gar nicht | Schlägt das Löschen eines Kontos in der Datenbank fehl, bleiben 100 % der Daten unverändert. | Security | High | Implemented |
 | NFR-031 | Nur eigene Links | Die iOS-App öffnet aus Links nur `/auth/confirm` und `/einladung/…` von `https://littlefootnotes.app`; 0 andere Adressen oder Domains lösen eine Navigation aus, auch nicht als Ziel nach der Anmeldung. | Security | High | Implemented |
-| NFR-032 | Design von iOS 27 | Die iOS-App zeigt alle Ansichten im Design von iOS 27 (Liquid Glass: schwebende Tab-Leiste mit Glaslinse, die beim Tippen und Ziehen mitwandert, Glas-Knöpfe, abgerundete Gruppen; mit «Bewegung reduzieren» ohne Linse; Hauptaktionen mintgrün gefüllt, Karte und Feed laufen unter der Kopfzeile durch), hell und dunkel, ab 375 px Breite ohne überlappende Titel und Knöpfe; die Quellenangabe der Karte bleibt sichtbar. Die Web-App lädt davon 0 Dateien. | Usability | Medium | Implemented |
+| NFR-032 | Design von iOS 27 | Die iOS-App zeigt 100 % ihrer Ansichten im Design von iOS 27 (Liquid Glass), hell und dunkel; Hauptaktionen sind mintgrün gefüllt. | Usability | Medium | Implemented |
+| NFR-033 | Glaslinse | In Tab-Leiste und Umschaltern der iOS-App wandert beim Tippen und Ziehen eine Glaslinse mit; mit «Bewegung reduzieren» erscheint sie nie. | Usability | Low | Implemented |
+| NFR-034 | Kopfzeilen ohne Überlappung | In der iOS-App überlappen sich ab 375 px Breite in 0 Kopfzeilen Titel und Knöpfe; alle Knöpfe sind auf iPhone und iPad antippbar. | Usability | High | Implemented |
+| NFR-035 | Quellenangabe der Karte | Die Quellenangabe von OpenStreetMap ist in der iOS-App auf jeder Karte vollständig sichtbar und von keinem Bedienelement verdeckt. | Regulatory | High | Implemented |
+| NFR-036 | Web-App ohne iOS-Design | Im Browser werden 0 Dateien des iOS-27-Designs geladen oder vorab gespeichert. | Performance | Medium | Implemented |
+| NFR-037 | Kontrast gefüllter Knöpfe | Text auf mintgrün gefüllten Knöpfen und Marken erreicht hell und dunkel einen Kontrast von mindestens 4,5:1. | Usability | Medium | Implemented |
 
 ---
 
