@@ -11,13 +11,14 @@ import {
 } from '@ionic/react'
 import { IonReactRouter } from '@ionic/react-router'
 import { images, map, newspaper, settingsOutline } from 'ionicons/icons'
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { Navigate, Route } from 'react-router-dom'
 
 import { AuthProvider, useAuth } from './lib/auth'
 import { CaptureProvider } from './lib/capture'
 import { followerTokenFromPath, postTokenFromPath } from './lib/follower'
 import { galleryTokenFromPath } from './lib/gallery'
+import { useGlassLens } from './lib/glassLens'
 import { inviteTokenFromPath } from './lib/members'
 import { TripProvider, useTrip } from './lib/trip'
 import CreateTripPage from './pages/CreateTripPage'
@@ -69,36 +70,41 @@ const Loading = () => (
   </IonPage>
 )
 
-const Tabs = () => (
-  <IonTabs>
-    <IonRouterOutlet>
-      <Route path="/feed" element={<FeedPage />} />
-      <Route path="/karte" element={<MapPage />} />
-      <Route path="/galerie" element={<GalleryPage />} />
-      <Route path="/reise" element={<TripSettingsPage />} />
-      <Route path="*" element={<Navigate to="/feed" replace />} />
-    </IonRouterOutlet>
+const Tabs = () => {
+  const lens = useGlassLens('tabs')
+  // IonTabs reicht einen ref auf IonTabBar nicht weiter
+  useEffect(() => lens(document.querySelector<HTMLElement>('ion-tab-bar')), [lens])
+  return (
+    <IonTabs>
+      <IonRouterOutlet>
+        <Route path="/feed" element={<FeedPage />} />
+        <Route path="/karte" element={<MapPage />} />
+        <Route path="/galerie" element={<GalleryPage />} />
+        <Route path="/reise" element={<TripSettingsPage />} />
+        <Route path="*" element={<Navigate to="/feed" replace />} />
+      </IonRouterOutlet>
 
-    <IonTabBar slot="bottom">
-      <IonTabButton tab="feed" href="/feed">
-        <IonIcon aria-hidden="true" icon={newspaper} />
-        <IonLabel>Feed</IonLabel>
-      </IonTabButton>
-      <IonTabButton tab="karte" href="/karte">
-        <IonIcon aria-hidden="true" icon={map} />
-        <IonLabel>Karte</IonLabel>
-      </IonTabButton>
-      <IonTabButton tab="galerie" href="/galerie">
-        <IonIcon aria-hidden="true" icon={images} />
-        <IonLabel>Galerie</IonLabel>
-      </IonTabButton>
-      <IonTabButton tab="reise" href="/reise">
-        <IonIcon aria-hidden="true" icon={settingsOutline} />
-        <IonLabel>Reisen</IonLabel>
-      </IonTabButton>
-    </IonTabBar>
-  </IonTabs>
-)
+      <IonTabBar slot="bottom">
+        <IonTabButton tab="feed" href="/feed">
+          <IonIcon aria-hidden="true" icon={newspaper} />
+          <IonLabel>Feed</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="karte" href="/karte">
+          <IonIcon aria-hidden="true" icon={map} />
+          <IonLabel>Karte</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="galerie" href="/galerie">
+          <IonIcon aria-hidden="true" icon={images} />
+          <IonLabel>Galerie</IonLabel>
+        </IonTabButton>
+        <IonTabButton tab="reise" href="/reise">
+          <IonIcon aria-hidden="true" icon={settingsOutline} />
+          <IonLabel>Reisen</IonLabel>
+        </IonTabButton>
+      </IonTabBar>
+    </IonTabs>
+  )
+}
 
 const SignedIn = () => {
   const { trip, loading } = useTrip()
