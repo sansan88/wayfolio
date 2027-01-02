@@ -44,7 +44,11 @@ const RouteMap = ({ points, photos = {}, onSelect, focus, height = '100%' }: Pro
       // Start beim gewünschten Ort (z.B. aus dem Feed) oder nah am aktuellen Ort (letzte Etappe)
       const f = focusRef.current
       if (f) map.easeTo({ center: [f.lon, f.lat], zoom: 11, offset: [0, -map.getContainer().clientHeight * 0.22], duration: 0 })
-      else focusCurrent(map, points)
+      else {
+        // unter einer durchscheinenden Kopfzeile bleibt der oberste Ort sichtbar
+        const top = parseFloat(getComputedStyle(map.getContainer()).getPropertyValue('--offset-top')) || 0
+        focusCurrent(map, points, { top: 110 + top, right: 110, bottom: 110, left: 110 })
+      }
 
       // Orte mit Fotos als runde Vorschaubilder
       points.forEach((p) => {

@@ -21,7 +21,7 @@ import { compassOutline, earthOutline, libraryOutline, locate, openOutline } fro
 import { useEffect, useRef, useState } from 'react'
 
 import { useGeoPermission } from '../lib/geoPermission'
-import { useGlassLens } from '../lib/glassLens'
+import { useGlassEffect } from '../lib/glassEffect'
 import { getPosition } from '../lib/location'
 import { useCardPresenter } from '../lib/modal'
 import { formatKm, NEARBY_SOURCES, type NearbyItem, type NearbySource } from '../lib/nearby'
@@ -46,7 +46,7 @@ const NearbyModal = ({ isOpen, tripId, onClose }: Props) => {
   const { state: geo } = useGeoPermission()
   const [origin, setOrigin] = useState<Origin | null>(null)
   const [locating, setLocating] = useState(false)
-  const lens = useGlassLens('segment')
+  const lens = useGlassEffect('segment')
   const [source, setSource] = useState<NearbySource['id']>('travelers')
   const [radius, setRadius] = useState(25)
   const [items, setItems] = useState<NearbyItem[] | null>(null)

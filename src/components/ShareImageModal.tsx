@@ -21,7 +21,7 @@ import {
 import { logoInstagram } from "ionicons/icons";
 import { useEffect, useMemo, useState } from "react";
 
-import { useGlassLens } from "../lib/glassLens";
+import { useGlassEffect } from "../lib/glassEffect";
 import { useCardPresenter } from "../lib/modal";
 import {
   SYMBOL_GROUPS,
@@ -83,7 +83,7 @@ const ShareImageModal = ({ post, day, onClose }: Props) => {
   const isOpen = post !== null;
   const presenter = useCardPresenter(isOpen);
   const [presentToast] = useIonToast();
-  const lens = useGlassLens("segment");
+  const lens = useGlassEffect("segment");
   const [format, setFormat] = useState<ShareImageFormat>("story");
   const [photoIndex, setPhotoIndex] = useState(0);
   const [theme, setTheme] = useState<ShareImageTheme>(savedTheme);

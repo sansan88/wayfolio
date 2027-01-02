@@ -180,6 +180,12 @@ ion-content.lf-grouped ion-list-header ion-label {
   font-size: 0.8rem;
 }
 
+/* Karte über die ganze Fläche, auch unter einer durchscheinenden Kopfzeile */
+.map__canvas {
+  position: absolute;
+  inset: 0;
+}
+
 /* FAB über der Kartenquelle (Attribution unten rechts) */
 .map__fab {
   bottom: calc(env(safe-area-inset-bottom) + 36px);

@@ -8,4 +8,4 @@ import '@rdlabo/ionic-theme-ios27/dist/css/ionic-theme-ios27.css'
 import '@rdlabo/ionic-theme-ios27/dist/css/ionic-theme-ios27-dark-system.css'
 import './ios27.css'
 
-export { ios27ThemeConfig, registerSegmentEffect, registerTabBarEffect } from '@rdlabo/ionic-theme-ios27'
+export { ios27ThemeConfig, registerSegmentEffect, registerTabBarEffect, supportSeachbarCancelButtonIcon } from '@rdlabo/ionic-theme-ios27'

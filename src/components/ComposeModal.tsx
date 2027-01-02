@@ -560,6 +560,7 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
         { text: 'Abbrechen', role: 'cancel' },
         {
           text: 'Umformulieren',
+          role: 'preferred',
           handler: (v: { wish?: string }) => {
             const wish = v.wish?.trim()
             if (!wish) return false

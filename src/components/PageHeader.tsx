@@ -6,8 +6,8 @@ import type { ReactNode } from 'react'
  * wenn der grosse Titel (LargeTitle) aus dem Bild scrollt.
  * Die Seite braucht dafür <IonContent fullscreen>.
  */
-export const PageHeader = ({ title, start, end }: { title: string; start?: ReactNode; end?: ReactNode }) => (
-  <IonHeader translucent>
+export const PageHeader = ({ title, start, end, className }: { title: string; className?: string; start?: ReactNode; end?: ReactNode }) => (
+  <IonHeader translucent className={className}>
     <IonToolbar>
       {start && <IonButtons slot="start">{start}</IonButtons>}
       <IonTitle>{title}</IonTitle>

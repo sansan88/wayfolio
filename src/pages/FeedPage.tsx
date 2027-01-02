@@ -46,6 +46,7 @@ import { useCapture } from '../lib/capture'
 import { listDrafts, type LocalDraft } from '../lib/localDrafts'
 import { isOnline, peekCache } from '../lib/offline'
 import { onSent, queuePost } from '../lib/outbox'
+import { isNativeApp } from '../lib/platform'
 import { sharePost } from '../lib/share'
 import { useTimeline } from '../lib/useTimeline'
 import { useTripShare } from '../lib/useTripShare'
@@ -281,7 +282,8 @@ const FeedPage = () => {
 
   return (
     <IonPage>
-      <IonHeader>
+      {/* iOS-App: der Feed läuft unter der gläsernen Kopfzeile durch */}
+      <IonHeader translucent={isNativeApp()}>
         <IonToolbar>
           <IonButtons slot="start">
             <IonButton onClick={() => setExploring(true)} aria-label="In der Nähe entdecken">
@@ -307,7 +309,7 @@ const FeedPage = () => {
           </IonToolbar>
         )}
       </IonHeader>
-      <IonContent ref={timeline.contentRef} className="lf-column" color="light" scrollEvents onIonScroll={timeline.onScroll}>
+      <IonContent ref={timeline.contentRef} fullscreen={isNativeApp()} className="lf-column lf-feed" color="light" scrollEvents onIonScroll={timeline.onScroll}>
         <CamperRefresher onRefresh={() => refresh()} />
         <GeoPermissionBanner />
         {error && (

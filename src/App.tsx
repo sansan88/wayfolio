@@ -18,7 +18,7 @@ import { AuthProvider, useAuth } from './lib/auth'
 import { CaptureProvider } from './lib/capture'
 import { followerTokenFromPath, postTokenFromPath } from './lib/follower'
 import { galleryTokenFromPath } from './lib/gallery'
-import { useGlassLens } from './lib/glassLens'
+import { useGlassEffect } from './lib/glassEffect'
 import { inviteTokenFromPath } from './lib/members'
 import { TripProvider, useTrip } from './lib/trip'
 import CreateTripPage from './pages/CreateTripPage'
@@ -71,7 +71,7 @@ const Loading = () => (
 )
 
 const Tabs = () => {
-  const lens = useGlassLens('tabs')
+  const lens = useGlassEffect('tabs')
   // IonTabs reicht einen ref auf IonTabBar nicht weiter
   useEffect(() => lens(document.querySelector<HTMLElement>('ion-tab-bar')), [lens])
   return (

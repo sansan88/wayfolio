@@ -5,6 +5,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 
 import LocationSheet from '../components/LocationSheet'
 import { PageHeader } from '../components/PageHeader'
+import { isNativeApp } from '../lib/platform'
 import { loadRoute, type RoutePoint } from '../lib/route'
 import { useTrip } from '../lib/trip'
 import { loadUpdates, type FeedPost } from '../lib/updates'
@@ -63,8 +64,9 @@ const MapPage = () => {
 
   return (
     <IonPage>
-      <PageHeader title="Karte" />
-      <IonContent scrollY={false}>
+      <PageHeader title="Karte" className="map__header" />
+      {/* iOS-App: die Karte reicht bis unter Statusleiste und Titel */}
+      <IonContent scrollY={false} fullscreen={isNativeApp()}>
         {error && (
           <IonText color="danger">
             <p className="ion-padding">{error}</p>
@@ -72,12 +74,14 @@ const MapPage = () => {
         )}
         {points && active && (
           <Suspense fallback={null}>
-            <RouteMap points={points} photos={photos} onSelect={setSelected} focus={selected} />
+            <div className="map__canvas">
+              <RouteMap points={points} photos={photos} onSelect={setSelected} focus={selected} />
+            </div>
           </Suspense>
         )}
         {points?.length === 0 && (
           <IonText color="medium">
-            <p className="ion-padding" style={{ position: 'absolute', top: 0, background: 'var(--ion-background-color)' }}>
+            <p className="ion-padding" style={{ position: 'absolute', top: 'var(--offset-top, 0px)', background: 'var(--ion-background-color)' }}>
               Noch keine Standorte. Tippt unten rechts auf «+», um euren ersten Beitrag mit Ort zu erfassen.
             </p>
           </IonText>

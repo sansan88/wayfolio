@@ -27,6 +27,60 @@ ion-fab.ios:not(.ios-theme-disabled) > ion-fab-button:not(.ion-color, .ion-activ
   --color: var(--ion-color-primary-contrast);
 }
 
+/* Hauptaktion eines Dialogs («Posten», «Sichern»): gefüllt in Mint. In Hinweisen macht das «role: 'preferred'» */
+ion-modal.ios ion-buttons.ios:has(> ion-button.button-strong:not(.button-disabled)) {
+  background-color: var(--ion-color-primary) !important;
+}
+
+ion-modal.ios ion-buttons.ios > ion-button.button-strong:not(.button-disabled) {
+  color: var(--ion-color-primary-contrast) !important;
+}
+
+/* Feed: Fotos laufen unter der Kopfzeile durch. Kräftiger als im Theme, damit die Tage der Zeitleiste lesbar bleiben */
+.ion-page:has(> ion-content.lf-feed) > ion-header.ios.header-translucent::before {
+  background: rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.66) !important;
+  backdrop-filter: blur(18px) saturate(160%) !important;
+}
+
+.ion-page:has(> ion-content.lf-feed) .timeline__dot:not(.timeline__dot--active) .timeline__label {
+  color: var(--ion-text-color);
+}
+
+/* Karte randlos: nur ein Schleier für Uhrzeit und Titel (die Karte ist auch im Dunkelmodus hell).
+   Berührungen gehen durch die Kopfzeile auf die Karte. */
+ion-header.ios.map__header,
+ion-header.ios.map__header > ion-toolbar::part(container),
+ion-header.ios.map__header > ion-toolbar::part(content) {
+  pointer-events: none;
+}
+
+/* Ionic schaltet den Titel im Shadow DOM wieder ein: seine Fläche auf den Text begrenzen */
+ion-header.ios.map__header ion-title {
+  right: auto;
+  left: 50%;
+  width: auto;
+  padding: 0;
+  transform: translateX(-50%) !important;
+}
+
+ion-header.ios.map__header.header-translucent:not(.header-collapse-condense)::before {
+  height: 100% !important;
+  background: linear-gradient(rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.92) 35%, rgba(var(--ion-background-color-rgb, 255, 255, 255), 0.7) 75%, rgba(var(--ion-background-color-rgb, 255, 255, 255), 0)) !important;
+  backdrop-filter: none !important;
+}
+
+ion-header.ios.map__header::after {
+  display: none;
+}
+
+ion-header.ios.map__header > ion-toolbar.ios {
+  --border-width: 0 !important;
+}
+
+ion-content:has(.map__canvas) .maplibregl-ctrl-top-right {
+  top: var(--offset-top, 0px);
+}
+
 /* Der Titel liegt als Fläche über der ganzen Kopfzeile, und das Theme setzt die Knöpfe auf z-index 0: auf dem iPad
    fing der Titel darum Tipps auf den linken Knopf ab. */
 ion-toolbar.ios > ion-buttons {

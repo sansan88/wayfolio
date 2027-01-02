@@ -14,9 +14,11 @@ import {
   IonTitle,
   IonToolbar,
 } from '@ionic/react'
-import { locate, timeOutline } from 'ionicons/icons'
+import { closeOutline, locate, timeOutline } from 'ionicons/icons'
 import { lazy, Suspense, useEffect, useState } from 'react'
 
+import { useGlassEffect } from '../lib/glassEffect'
+import { isNativeApp } from '../lib/platform'
 import { getPosition, reverseGeocode, searchPlaces, type Place, type Position, type SearchResult } from '../lib/location'
 import { formatWhen } from '../lib/datetime'
 import { useCardPresenter } from '../lib/modal'
@@ -40,6 +42,7 @@ const LocationPicker = ({ isOpen, initial, withTime = false, at = null, onClose,
   const presenter = useCardPresenter(isOpen)
   const [center, setCenter] = useState<{ lat: number; lon: number }>(initial ?? { lat: 46.8, lon: 8.23 })
   const [flyTo, setFlyTo] = useState<{ lat: number; lon: number; key: number }>()
+  const searchRef = useGlassEffect('search')
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<SearchResult[]>([])
   const [searching, setSearching] = useState(false)
@@ -129,7 +132,11 @@ const LocationPicker = ({ isOpen, initial, withTime = false, at = null, onClose,
         </IonToolbar>
         <IonToolbar>
           <IonSearchbar
+            ref={searchRef}
             placeholder="Ort suchen"
+            // iOS-App: ein ✕ neben dem Feld beendet die Suche, im Browser bleibt das ✕ im Feld
+            {...(isNativeApp() && { showCancelButton: 'focus', cancelButtonIcon: closeOutline, cancelButtonText: 'Suche beenden', showClearButton: 'never' })}
+            onIonCancel={() => setQuery('')}
             value={query}
             debounce={0}
             onIonInput={(e) => setQuery(String(e.detail.value ?? ''))}

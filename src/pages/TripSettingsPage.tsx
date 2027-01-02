@@ -152,6 +152,7 @@ const TripSettingsPage = () => {
         { text: 'Abbrechen', role: 'cancel' },
         {
           text: 'Anlegen',
+          role: 'preferred',
           handler: (v: { title: string }) => {
             if (!v.title?.trim()) return false
             void createTrip(v.title.trim(), new Date().toISOString().slice(0, 10))
