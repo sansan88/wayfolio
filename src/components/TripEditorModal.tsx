@@ -6,6 +6,7 @@ import {
   IonIcon,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonListHeader,
@@ -215,17 +216,19 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
       <IonContent color="light">
         {trip && trip.id !== current?.id && (
           <IonList inset>
-            <IonItem
-              button
-              detail={false}
-              onClick={() => {
-                selectTrip(trip.id)
-                void modal.current?.dismiss()
-              }}
-            >
-              <IonIcon slot="start" icon={openOutline} color="primary" />
-              <IonLabel color="primary">Diese Reise öffnen</IonLabel>
-            </IonItem>
+            <IonItemGroup>
+              <IonItem
+                button
+                detail={false}
+                onClick={() => {
+                  selectTrip(trip.id)
+                  void modal.current?.dismiss()
+                }}
+              >
+                <IonIcon slot="start" icon={openOutline} color="primary" />
+                <IonLabel color="primary">Diese Reise öffnen</IonLabel>
+              </IonItem>
+            </IonItemGroup>
           </IonList>
         )}
 
@@ -233,60 +236,64 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
           <IonListHeader>
             <IonLabel>Details</IonLabel>
           </IonListHeader>
-          <IonItem>
-            <IonInput autocapitalize="sentences" label="Name" className="ion-text-end" value={title} onIonInput={(e) => setTitle(String(e.detail.value ?? ''))} />
-          </IonItem>
-          <IonItem>
-            <IonTextarea
-              autocapitalize="sentences"
-              aria-label="Beschreibung"
-              placeholder="Beschreibung (sehen auch Follower)"
-              autoGrow
-              rows={2}
-              value={description}
-              onIonInput={(e) => setDescription(String(e.detail.value ?? ''))}
-            />
-          </IonItem>
-          <IonItem button detail={false} onClick={() => setPickingDate('start')}>
-            <IonLabel>Start</IonLabel>
-            <IonNote slot="end" color={startsOn ? 'dark' : 'medium'}>
-              {startsOn ? showDay(startsOn) : 'Festlegen'}
-            </IonNote>
-          </IonItem>
-          <IonItem button detail={false} onClick={() => setPickingDate('end')}>
-            <IonLabel>Ende</IonLabel>
-            <IonNote slot="end" color={endsOn ? 'dark' : 'medium'}>
-              {endsOn ? showDay(endsOn) : 'Festlegen'}
-            </IonNote>
-          </IonItem>
-          <IonItem>
-            <IonSelect label="Standort für Follower" interface="action-sheet" value={delay} onIonChange={(e) => setDelay(Number(e.detail.value))}>
-              <IonSelectOption value={0}>sofort</IonSelectOption>
-              <IonSelectOption value={60}>1 h verzögert</IonSelectOption>
-              <IonSelectOption value={360}>6 h verzögert</IonSelectOption>
-              <IonSelectOption value={1440}>24 h verzögert</IonSelectOption>
-            </IonSelect>
-          </IonItem>
+          <IonItemGroup>
+            <IonItem>
+              <IonInput autocapitalize="sentences" label="Name" className="ion-text-end" value={title} onIonInput={(e) => setTitle(String(e.detail.value ?? ''))} />
+            </IonItem>
+            <IonItem>
+              <IonTextarea
+                autocapitalize="sentences"
+                aria-label="Beschreibung"
+                placeholder="Beschreibung (sehen auch Follower)"
+                autoGrow
+                rows={2}
+                value={description}
+                onIonInput={(e) => setDescription(String(e.detail.value ?? ''))}
+              />
+            </IonItem>
+            <IonItem button detail={false} onClick={() => setPickingDate('start')}>
+              <IonLabel>Start</IonLabel>
+              <IonNote slot="end" color={startsOn ? 'dark' : 'medium'}>
+                {startsOn ? showDay(startsOn) : 'Festlegen'}
+              </IonNote>
+            </IonItem>
+            <IonItem button detail={false} onClick={() => setPickingDate('end')}>
+              <IonLabel>Ende</IonLabel>
+              <IonNote slot="end" color={endsOn ? 'dark' : 'medium'}>
+                {endsOn ? showDay(endsOn) : 'Festlegen'}
+              </IonNote>
+            </IonItem>
+            <IonItem>
+              <IonSelect label="Standort für Follower" interface="action-sheet" value={delay} onIonChange={(e) => setDelay(Number(e.detail.value))}>
+                <IonSelectOption value={0}>sofort</IonSelectOption>
+                <IonSelectOption value={60}>1 h verzögert</IonSelectOption>
+                <IonSelectOption value={360}>6 h verzögert</IonSelectOption>
+                <IonSelectOption value={1440}>24 h verzögert</IonSelectOption>
+              </IonSelect>
+            </IonItem>
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           Mit Verzögerung sehen Follower neue Orte, Route-Updates und Routenpunkte erst später.
         </IonNote>
 
         <IonList inset>
-          <IonItem>
-            <IonSelect
-              label="Erinnerung"
-              interface="action-sheet"
-              value={reminder ?? 0}
-              onIonChange={(e) => setReminder(Number(e.detail.value) || null)}
-            >
-              <IonSelectOption value={2}>nach 2 Tagen</IonSelectOption>
-              <IonSelectOption value={3}>nach 3 Tagen</IonSelectOption>
-              <IonSelectOption value={5}>nach 5 Tagen</IonSelectOption>
-              <IonSelectOption value={7}>nach 7 Tagen</IonSelectOption>
-              <IonSelectOption value={0}>aus</IonSelectOption>
-            </IonSelect>
-          </IonItem>
+          <IonItemGroup>
+            <IonItem>
+              <IonSelect
+                label="Erinnerung"
+                interface="action-sheet"
+                value={reminder ?? 0}
+                onIonChange={(e) => setReminder(Number(e.detail.value) || null)}
+              >
+                <IonSelectOption value={2}>nach 2 Tagen</IonSelectOption>
+                <IonSelectOption value={3}>nach 3 Tagen</IonSelectOption>
+                <IonSelectOption value={5}>nach 5 Tagen</IonSelectOption>
+                <IonSelectOption value={7}>nach 7 Tagen</IonSelectOption>
+                <IonSelectOption value={0}>aus</IonSelectOption>
+              </IonSelect>
+            </IonItem>
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           Kommt so lange kein neuer Beitrag, erinnern wir die Besitzer:innen der Reise per E-Mail – höchstens einmal pro
@@ -294,11 +301,13 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
         </IonNote>
 
         <IonList inset>
-          <IonItem>
-            <IonToggle checked={shareTips} onIonChange={(e) => setShareTips(e.detail.checked)}>
-              Links als Tipps teilen
-            </IonToggle>
-          </IonItem>
+          <IonItemGroup>
+            <IonItem>
+              <IonToggle checked={shareTips} onIonChange={(e) => setShareTips(e.detail.checked)}>
+                Links als Tipps teilen
+              </IonToggle>
+            </IonItem>
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           Links aus euren Beiträgen erscheinen bei anderen Reisenden unter «In der Nähe» – ohne Namen, Texte oder Fotos,
@@ -309,28 +318,30 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
         {(!isNativeApp() || trip?.plan === 'glamping') && (
           <>
             <IonList inset>
-              <IonItem>
-                <IonLabel>Stufe</IonLabel>
-                <IonNote slot="end">{PLAN_LABEL[trip?.plan ?? 'backpacker'] ?? 'Backpacker'}</IonNote>
-              </IonItem>
-              {trip?.plan === 'glamping' && isOwner && (
+              <IonItemGroup>
                 <IonItem>
-                  <IonToggle
-                    checked={isPublic}
-                    color="danger"
-                    onIonChange={(e) => {
-                      const on = e.detail.checked
-                      if (on === isPublic) return
-                      // der Schalter folgt erst nach der Bestätigung
-                      e.target.checked = isPublic
-                      if (on) confirmPublic()
-                      else void applyPublic(false)
-                    }}
-                  >
-                    Reise öffentlich machen
-                  </IonToggle>
+                  <IonLabel>Stufe</IonLabel>
+                  <IonNote slot="end">{PLAN_LABEL[trip?.plan ?? 'backpacker'] ?? 'Backpacker'}</IonNote>
                 </IonItem>
-              )}
+                {trip?.plan === 'glamping' && isOwner && (
+                  <IonItem>
+                    <IonToggle
+                      checked={isPublic}
+                      color="danger"
+                      onIonChange={(e) => {
+                        const on = e.detail.checked
+                        if (on === isPublic) return
+                        // der Schalter folgt erst nach der Bestätigung
+                        e.target.checked = isPublic
+                        if (on) confirmPublic()
+                        else void applyPublic(false)
+                      }}
+                    >
+                      Reise öffentlich machen
+                    </IonToggle>
+                  </IonItem>
+                )}
+              </IonItemGroup>
             </IonList>
             <IonNote className="list-footnote">
               {trip?.plan === 'glamping'
@@ -346,24 +357,26 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
           <IonListHeader>
             <IonLabel>Mitreisende</IonLabel>
           </IonListHeader>
-          {members.map((m) => (
-            <IonItem key={m.profile_id}>
-              <IonLabel>
-                {m.display_name ?? 'Ohne Namen'}
-                {m.profile_id === userId && ' (du)'}
-                <p>{m.role === 'owner' ? 'hat die Reise angelegt' : 'schreibt mit'}</p>
-              </IonLabel>
-              {m.role !== 'owner' && (isOwner || m.profile_id === userId) && (
-                <IonButton slot="end" fill="clear" color="danger" onClick={() => void confirmRemove(m)} aria-label="Entfernen">
-                  <IonIcon slot="icon-only" icon={m.profile_id === userId ? logOutOutline : trashOutline} />
-                </IonButton>
-              )}
+          <IonItemGroup>
+            {members.map((m) => (
+              <IonItem key={m.profile_id}>
+                <IonLabel>
+                  {m.display_name ?? 'Ohne Namen'}
+                  {m.profile_id === userId && ' (du)'}
+                  <p>{m.role === 'owner' ? 'hat die Reise angelegt' : 'schreibt mit'}</p>
+                </IonLabel>
+                {m.role !== 'owner' && (isOwner || m.profile_id === userId) && (
+                  <IonButton slot="end" fill="clear" color="danger" onClick={() => void confirmRemove(m)} aria-label="Entfernen">
+                    <IonIcon slot="icon-only" icon={m.profile_id === userId ? logOutOutline : trashOutline} />
+                  </IonButton>
+                )}
+              </IonItem>
+            ))}
+            <IonItem button detail={false} onClick={() => void invite()}>
+              <IonIcon slot="start" icon={personAddOutline} color="primary" />
+              <IonLabel color="primary">Mitreisende einladen</IonLabel>
             </IonItem>
-          ))}
-          <IonItem button detail={false} onClick={() => void invite()}>
-            <IonIcon slot="start" icon={personAddOutline} color="primary" />
-            <IonLabel color="primary">Mitreisende einladen</IonLabel>
-          </IonItem>
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           Gilt nur für diese Reise. Der Einladungslink ist 7 Tage gültig; Mitreisende melden sich mit ihrer eigenen
@@ -374,29 +387,31 @@ const TripEditorModal = ({ trip, onClose }: Props) => {
           <IonListHeader>
             <IonLabel>Newsletter-Abos{subscribers?.length ? ` (${subscribers.length})` : ''}</IonLabel>
           </IonListHeader>
-          {subscribers === null && (
-            <IonItem>
-              <IonLabel color="medium">Wird geladen …</IonLabel>
-            </IonItem>
-          )}
-          {subscribers?.length === 0 && (
-            <IonItem>
-              <IonLabel color="medium">Noch niemand hat die Updates per E-Mail abonniert.</IonLabel>
-            </IonItem>
-          )}
-          {subscribers?.map((s) => (
-            <IonItem key={s.id}>
-              <IonIcon slot="start" icon={mailOutline} color={s.status === 'active' ? 'primary' : 'medium'} />
-              <IonLabel>
-                {s.name}
-                <p>{s.email}</p>
-                <p>{subStatus(s)}</p>
-              </IonLabel>
-              <IonButton slot="end" fill="clear" color="danger" onClick={() => void confirmRemoveSubscriber(s)} aria-label={`${s.name} entfernen`}>
-                <IonIcon slot="icon-only" icon={trashOutline} />
-              </IonButton>
-            </IonItem>
-          ))}
+          <IonItemGroup>
+            {subscribers === null && (
+              <IonItem>
+                <IonLabel color="medium">Wird geladen …</IonLabel>
+              </IonItem>
+            )}
+            {subscribers?.length === 0 && (
+              <IonItem>
+                <IonLabel color="medium">Noch niemand hat die Updates per E-Mail abonniert.</IonLabel>
+              </IonItem>
+            )}
+            {subscribers?.map((s) => (
+              <IonItem key={s.id}>
+                <IonIcon slot="start" icon={mailOutline} color={s.status === 'active' ? 'primary' : 'medium'} />
+                <IonLabel>
+                  {s.name}
+                  <p>{s.email}</p>
+                  <p>{subStatus(s)}</p>
+                </IonLabel>
+                <IonButton slot="end" fill="clear" color="danger" onClick={() => void confirmRemoveSubscriber(s)} aria-label={`${s.name} entfernen`}>
+                  <IonIcon slot="icon-only" icon={trashOutline} />
+                </IonButton>
+              </IonItem>
+            ))}
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           Abonnieren geht über den Reise-Link («Updates per E-Mail»). Die Adresse wird per Link bestätigt; danach

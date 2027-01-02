@@ -1,4 +1,4 @@
-import { IonButton, IonContent, IonInput, IonItem, IonLabel, IonList, IonPage, IonSpinner, IonText } from '@ionic/react'
+import { IonButton, IonContent, IonInput, IonItem, IonItemGroup, IonLabel, IonList, IonPage, IonSpinner, IonText } from '@ionic/react'
 import { useEffect, useState, type FormEvent } from 'react'
 
 import DeleteAccountModal from '../components/DeleteAccountModal'
@@ -68,16 +68,18 @@ const CreateTripPage = () => {
                 E-Mail abonnieren.
               </p>
               <IonList inset className="login__list">
-                <IonItem>
-                  <IonInput
-                    type="url"
-                    inputmode="url"
-                    aria-label="Link zur Reise"
-                    placeholder="https://littlefootnotes.app/t/…"
-                    value={link}
-                    onIonInput={(e) => setLink(String(e.detail.value ?? ''))}
-                  />
-                </IonItem>
+                <IonItemGroup>
+                  <IonItem>
+                    <IonInput
+                      type="url"
+                      inputmode="url"
+                      aria-label="Link zur Reise"
+                      placeholder="https://littlefootnotes.app/t/…"
+                      value={link}
+                      onIonInput={(e) => setLink(String(e.detail.value ?? ''))}
+                    />
+                  </IonItem>
+                </IonItemGroup>
               </IonList>
               <IonButton
                 expand="block"
@@ -101,26 +103,28 @@ const CreateTripPage = () => {
           {mode === 'trip' && <p className="login__claim">Gib ihr einen Namen – den sehen später auch eure Follower.</p>}
           <form onSubmit={submit} hidden={mode !== 'trip'}>
             <IonList inset className="login__list">
-              <IonItem>
-                <IonInput
-                  autocapitalize="sentences"
-                  aria-label="Name der Reise"
-                  placeholder="Name, z.B. Vietnam mit dem Camper"
-                  required
-                  value={title}
-                  onIonInput={(e) => setTitle(String(e.detail.value ?? ''))}
-                />
-              </IonItem>
-              <IonItem>
-                <IonLabel>Start</IonLabel>
-                <input
-                  slot="end"
-                  type="date"
-                  className="login__date"
-                  value={startsOn}
-                  onChange={(e) => setStartsOn(e.target.value)}
-                />
-              </IonItem>
+              <IonItemGroup>
+                <IonItem>
+                  <IonInput
+                    autocapitalize="sentences"
+                    aria-label="Name der Reise"
+                    placeholder="Name, z.B. Vietnam mit dem Camper"
+                    required
+                    value={title}
+                    onIonInput={(e) => setTitle(String(e.detail.value ?? ''))}
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel>Start</IonLabel>
+                  <input
+                    slot="end"
+                    type="date"
+                    className="login__date"
+                    value={startsOn}
+                    onChange={(e) => setStartsOn(e.target.value)}
+                  />
+                </IonItem>
+              </IonItemGroup>
             </IonList>
             <IonButton type="submit" expand="block" className="ion-margin-top" disabled={saving || !title.trim()}>
               {saving ? <IonSpinner name="dots" /> : 'Reise anlegen'}

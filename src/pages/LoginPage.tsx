@@ -3,6 +3,7 @@ import {
   IonContent,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonList,
   IonNote,
   IonPage,
@@ -107,17 +108,19 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
               </p>
               <form onSubmit={verifyCode}>
                 <IonList inset className="login__list">
-                  <IonItem>
-                    <IonInput
-                      aria-label="Code aus der E-Mail"
-                      placeholder="Code aus der E-Mail"
-                      autocomplete="one-time-code"
-                      inputmode="numeric"
-                      maxlength={10}
-                      value={code}
-                      onIonInput={(e) => setCode(String(e.detail.value ?? ''))}
-                    />
-                  </IonItem>
+                  <IonItemGroup>
+                    <IonItem>
+                      <IonInput
+                        aria-label="Code aus der E-Mail"
+                        placeholder="Code aus der E-Mail"
+                        autocomplete="one-time-code"
+                        inputmode="numeric"
+                        maxlength={10}
+                        value={code}
+                        onIonInput={(e) => setCode(String(e.detail.value ?? ''))}
+                      />
+                    </IonItem>
+                  </IonItemGroup>
                 </IonList>
                 <IonButton type="submit" expand="block" disabled={checking || code.replace(/\s/g, '').length < 6} className="ion-margin-top">
                   {checking ? <IonSpinner name="dots" /> : 'Mit Code anmelden'}
@@ -135,31 +138,33 @@ const LoginPage = ({ invite = false, returnHere = false }: { invite?: boolean; r
           ) : (
             <form onSubmit={submit}>
               <IonList inset className="login__list">
-                <IonItem>
-                  <IonInput
-                    type="email"
-                    aria-label="E-Mail"
-                    placeholder="E-Mail-Adresse"
-                    autocomplete="email"
-                    inputmode="email"
-                    required
-                    value={email}
-                    onIonInput={(e) => setEmail(String(e.detail.value ?? ''))}
-                  />
-                </IonItem>
-                {usePassword && (
+                <IonItemGroup>
                   <IonItem>
                     <IonInput
-                      type="password"
-                      aria-label="Passwort"
-                      placeholder="Passwort"
-                      autocomplete="current-password"
+                      type="email"
+                      aria-label="E-Mail"
+                      placeholder="E-Mail-Adresse"
+                      autocomplete="email"
+                      inputmode="email"
                       required
-                      value={password}
-                      onIonInput={(e) => setPassword(String(e.detail.value ?? ''))}
+                      value={email}
+                      onIonInput={(e) => setEmail(String(e.detail.value ?? ''))}
                     />
                   </IonItem>
-                )}
+                  {usePassword && (
+                    <IonItem>
+                      <IonInput
+                        type="password"
+                        aria-label="Passwort"
+                        placeholder="Passwort"
+                        autocomplete="current-password"
+                        required
+                        value={password}
+                        onIonInput={(e) => setPassword(String(e.detail.value ?? ''))}
+                      />
+                    </IonItem>
+                  )}
+                </IonItemGroup>
               </IonList>
               <IonButton type="submit" expand="block" disabled={sending || !email || (usePassword && !password)} className="ion-margin-top">
                 {sending ? <IonSpinner name="dots" /> : usePassword ? 'Anmelden' : native ? 'Code per E-Mail senden' : 'Anmeldelink senden'}

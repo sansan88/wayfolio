@@ -1,0 +1,91 @@
+/* Anpassungen von Little Footnotes an das iOS-27-Theme (nur iOS-App, geladen nach dem Theme) */
+
+:root {
+  /* Oberkante der schwebenden Tab-Leiste, von unten gemessen */
+  --lf-tab-bar-top: calc(54px + var(--ios26-floating-safe-area-bottom));
+}
+
+/* Die Tab-Leiste schwebt über dem Inhalt: am Ende der Seite Platz lassen, damit der letzte Beitrag frei steht.
+   Seiten mit «fullscreen» macht das Theme selbst. */
+ion-tabs ion-content.lf-column:not(.content-fullscreen) {
+  --padding-bottom: calc(var(--lf-tab-bar-top) + 14px);
+}
+
+/* Quellenangabe der Karte (Pflicht bei OpenStreetMap) und Offline-Hinweis über der Tab-Leiste */
+ion-tabs .maplibregl-ctrl-bottom-left,
+ion-tabs .maplibregl-ctrl-bottom-right {
+  bottom: calc(var(--lf-tab-bar-top) + 2px);
+}
+
+.offline-pill {
+  bottom: calc(var(--lf-tab-bar-top) + 10px);
+}
+
+/* «+» bleibt als wichtigste Aktion mintgrün: getöntes Glas statt farblosem */
+ion-fab.ios:not(.ios-theme-disabled) > ion-fab-button:not(.ion-color, .ion-activated) {
+  --background: rgba(var(--ion-color-primary-rgb), 0.88);
+  --color: var(--ion-color-primary-contrast);
+}
+
+/* Der Titel liegt als Fläche über der ganzen Kopfzeile, und das Theme setzt die Knöpfe auf z-index 0: auf dem iPad
+   fing der Titel darum Tipps auf den linken Knopf ab. */
+ion-toolbar.ios > ion-buttons {
+  z-index: 5 !important;
+}
+
+/* Dialoge: Knöpfe mit Text («Abbrechen») sind jetzt Kapseln. Der Titel steht darum im freien Platz dazwischen statt
+   in der Bildschirmmitte, sonst läge er auf schmalen iPhones unter den Knöpfen. */
+ion-modal.ios ion-toolbar.ios ion-buttons ion-button.button-clear:not(.button-has-icon-only) {
+  --padding-start: 8px !important;
+  --padding-end: 8px !important;
+}
+
+ion-modal.ios ion-toolbar.ios > ion-title:not(.title-large) {
+  position: static;
+  flex: 1;
+  width: auto;
+  min-width: 0;
+  padding: 0 4px;
+  font-size: 1rem;
+}
+
+/* Gruppierte Seiten: Verlauf unter der Kopfzeile in der Seitenfarbe */
+ion-content.lf-grouped {
+  --ios-theme-content-box-shadow-rgb: var(--ion-color-light-rgb);
+}
+
+/* keine Trennlinie unter der letzten Zeile, auch wenn danach noch ein verstecktes Feld folgt */
+ion-list.list-inset.ios > ion-item-group > ion-item:not(:has(~ ion-item)) {
+  --border-width: 0;
+  --inner-border-width: 0;
+}
+
+/* Lightning CSS lässt beim Theme nur -webkit-backdrop-filter stehen, wo beide Formen angegeben sind. Auf dem iPhone
+   genügt das, in Chromium (Prüfung, Store-Bilder) wären Hinweise und Menüs sonst ohne Unschärfe. */
+ion-alert.ios .alert-wrapper,
+ion-action-sheet.ios .action-sheet-container,
+ion-toast.ios::part(wrapper) {
+  backdrop-filter: blur(20px) saturate(180%);
+}
+
+@media (prefers-color-scheme: dark) {
+  /* gesperrte Knöpfe: dunkle Schrift auf dunklem Glas wäre unlesbar */
+  ion-button.ios.button-solid.button-disabled:not(.ios-theme-disabled) {
+    --color: var(--ion-color-medium) !important;
+    color: var(--ion-color-medium) !important;
+  }
+
+  ion-content.lf-grouped {
+    --ios-theme-content-box-shadow-rgb: 0, 0, 0;
+  }
+
+  /* die Gruppen sind hier grau (#1c1c1e): hellere Linien, sonst verschwinden sie */
+  ion-content.lf-grouped ion-list.ios:not(.ios-theme-disabled) {
+    --ion-border-color: #38383a;
+  }
+
+  /* die Farbe der Gruppe liegt auf ion-item-group, Kopfzeilen stehen ausserhalb */
+  ion-content.lf-grouped ion-list.list-inset.ios {
+    background: transparent;
+  }
+}

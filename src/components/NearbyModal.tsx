@@ -6,6 +6,7 @@ import {
   IonHeader,
   IonIcon,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonModal,
@@ -162,21 +163,23 @@ const NearbyModal = ({ isOpen, tripId, onClose }: Props) => {
           </p>
         ) : (
           <IonList inset>
-            {items.map((it) => (
-              <IonItem key={it.key} href={it.url} target="_blank" rel="noopener noreferrer" detail={false}>
-                <IonIcon slot="start" icon={it.icon ?? SOURCE_ICON[source]} color="primary" aria-hidden="true" />
-                <IonLabel className="ion-text-wrap">
-                  <h3>{it.title}</h3>
-                  <p>
-                    {[it.detail, it.mentions && it.mentions > 1 ? `${it.mentions}× empfohlen` : null].filter(Boolean).join(' · ')}
-                  </p>
-                </IonLabel>
-                <IonNote slot="end" className="nearby__km">
-                  {formatKm(it.distanceKm)}
-                  <IonIcon icon={openOutline} aria-hidden="true" />
-                </IonNote>
-              </IonItem>
-            ))}
+            <IonItemGroup>
+              {items.map((it) => (
+                <IonItem key={it.key} href={it.url} target="_blank" rel="noopener noreferrer" detail={false}>
+                  <IonIcon slot="start" icon={it.icon ?? SOURCE_ICON[source]} color="primary" aria-hidden="true" />
+                  <IonLabel className="ion-text-wrap">
+                    <h3>{it.title}</h3>
+                    <p>
+                      {[it.detail, it.mentions && it.mentions > 1 ? `${it.mentions}× empfohlen` : null].filter(Boolean).join(' · ')}
+                    </p>
+                  </IonLabel>
+                  <IonNote slot="end" className="nearby__km">
+                    {formatKm(it.distanceKm)}
+                    <IonIcon icon={openOutline} aria-hidden="true" />
+                  </IonNote>
+                </IonItem>
+              ))}
+            </IonItemGroup>
           </IonList>
         )}
         <IonNote className="list-footnote nearby__note">{current.note}</IonNote>

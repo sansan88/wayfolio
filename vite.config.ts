@@ -69,6 +69,8 @@ export default defineConfig({
       workbox: {
         // App-Hülle (JS, CSS, HTML, Icons) vorab offline verfügbar
         globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        // Design der iOS-App (src/theme/ios27.ts): im Browser nie gebraucht
+        globIgnores: ['**/ios27-*'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         navigateFallback: `${base}index.html`,
         navigateFallbackDenylist: [/^\/auth\//],

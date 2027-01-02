@@ -8,6 +8,7 @@ import {
   IonHeader,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonList,
   IonModal,
   IonNote,
@@ -292,18 +293,20 @@ const FollowerPage = ({ token }: { token: string }) => {
           </IonHeader>
           <IonContent color="light">
             <IonList inset>
-              <IonItem>
-                <IonInput
-                  autocapitalize="words"
-                  label="Dein Name"
-                  placeholder="Vorname"
-                  maxlength={40}
-                  value={name}
-                  className="ion-text-end"
-                  onIonInput={(e) => setName(String(e.detail.value ?? ''))}
-                  onKeyDown={(e) => e.key === 'Enter' && name.trim() && void join()}
-                />
-              </IonItem>
+              <IonItemGroup>
+                <IonItem>
+                  <IonInput
+                    autocapitalize="words"
+                    label="Dein Name"
+                    placeholder="Vorname"
+                    maxlength={40}
+                    value={name}
+                    className="ion-text-end"
+                    onIonInput={(e) => setName(String(e.detail.value ?? ''))}
+                    onKeyDown={(e) => e.key === 'Enter' && name.trim() && void join()}
+                  />
+                </IonItem>
+              </IonItemGroup>
             </IonList>
             <IonNote className="list-footnote">
               Damit die Reisenden wissen, wer reagiert. Ein Vorname genügt – kein Konto, kein Passwort.

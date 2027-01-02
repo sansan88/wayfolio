@@ -205,6 +205,7 @@ aber noch nicht mit einem Test oder Testplan bestätigt. Alle Schwellenwerte sin
 | NFR-029 | Löschung vollständig | Nach dem Löschen eines Kontos gibt es 0 Datensätze mit seiner Kennung oder E-Mail-Adresse in den Tabellen der App. Dateien, die sich nicht sofort entfernen lassen, werden mindestens einmal täglich erneut versucht. | Security | High | Implemented |
 | NFR-030 | Löschung ganz oder gar nicht | Schlägt das Löschen eines Kontos in der Datenbank fehl, bleiben 100 % der Daten unverändert. | Security | High | Implemented |
 | NFR-031 | Nur eigene Links | Die iOS-App öffnet aus Links nur `/auth/confirm` und `/einladung/…` von `https://littlefootnotes.app`; 0 andere Adressen oder Domains lösen eine Navigation aus, auch nicht als Ziel nach der Anmeldung. | Security | High | Implemented |
+| NFR-032 | Design von iOS 27 | Die iOS-App zeigt alle Ansichten im Design von iOS 27 (Liquid Glass: schwebende Tab-Leiste, Glas-Knöpfe, abgerundete Gruppen), hell und dunkel, ab 375 px Breite ohne überlappende Titel und Knöpfe; die Quellenangabe der Karte bleibt sichtbar. Die Web-App lädt davon 0 Dateien. | Usability | Medium | Implemented |
 
 ---
 

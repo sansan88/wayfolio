@@ -11,6 +11,7 @@ import {
   IonIcon,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonListHeader,
@@ -210,26 +211,28 @@ const SubscriptionsPage = () => {
               <IonListHeader>
                 <IonLabel>Dein Konto</IonLabel>
               </IonListHeader>
-              <IonItem>
-                <IonInput
-                  autocapitalize="words"
-                  label="Name"
-                  placeholder="So sehen dich die Reisenden"
-                  value={name}
-                  onIonInput={(e) => setName(String(e.detail.value ?? ''))}
-                  onIonBlur={() => void saveName()}
-                />
-              </IonItem>
-              <IonItem>
-                <IonLabel>E-Mail</IonLabel>
-                <IonNote slot="end">{session?.user.email}</IonNote>
-              </IonItem>
-              <IonItem button detail={false} onClick={() => void signOut()}>
-                <IonLabel color="danger">Abmelden</IonLabel>
-              </IonItem>
-              <IonItem button detail onClick={() => setDeleteOpen(true)}>
-                <IonLabel color="danger">Konto löschen</IonLabel>
-              </IonItem>
+              <IonItemGroup>
+                <IonItem>
+                  <IonInput
+                    autocapitalize="words"
+                    label="Name"
+                    placeholder="So sehen dich die Reisenden"
+                    value={name}
+                    onIonInput={(e) => setName(String(e.detail.value ?? ''))}
+                    onIonBlur={() => void saveName()}
+                  />
+                </IonItem>
+                <IonItem>
+                  <IonLabel>E-Mail</IonLabel>
+                  <IonNote slot="end">{session?.user.email}</IonNote>
+                </IonItem>
+                <IonItem button detail={false} onClick={() => void signOut()}>
+                  <IonLabel color="danger">Abmelden</IonLabel>
+                </IonItem>
+                <IonItem button detail onClick={() => setDeleteOpen(true)}>
+                  <IonLabel color="danger">Konto löschen</IonLabel>
+                </IonItem>
+              </IonItemGroup>
             </IonList>
             <IonNote className="list-footnote">
               Die Reisenden sehen deinen Namen, deine E-Mail-Adresse und wie oft du Updates bekommst.

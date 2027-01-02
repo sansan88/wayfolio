@@ -23,8 +23,12 @@ import { initOutbox } from './lib/outbox'
 import { isNativeApp } from './lib/platform'
 import { initPwaUpdates } from './lib/pwaUpdate'
 
-// iOS-Stil auf allen Plattformen (Zielgruppe: iPhone; PWA und spätere iOS-App sehen gleich aus)
-setupIonicReact({ mode: 'ios' })
+// iOS-Stil auf allen Plattformen (Zielgruppe: iPhone); die iOS-App trägt zusätzlich das Design von iOS 27
+const initIonic = async () => {
+  const theme = isNativeApp() ? await import('./theme/ios27').catch(() => null) : null
+  setupIonicReact({ mode: 'ios', ...theme?.ios27ThemeConfig })
+}
+const ionicReady = initIonic()
 captureInstallPrompt()
 
 // Community-Ansichten: Bilder nicht per Kontextmenü/Ziehen zum Sichern anbieten
@@ -46,7 +50,7 @@ initDeepLinks()
 initCrashWatch(__APP_BUILD__)
 
 // zuerst wissen, ob Netz da ist: davon hängt ab, ob gespeicherte Inhalte sofort gezeigt werden
-void initNetwork().finally(() => {
+void Promise.allSettled([ionicReady, initNetwork()]).then(() => {
   initOutbox()
   createRoot(document.getElementById('root')!).render(
     <StrictMode>

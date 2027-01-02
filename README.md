@@ -79,7 +79,7 @@ Follower zahlen nie.
 | KI-Entwürfe | Claude (Anthropic API) über die Edge Function `ai-draft` |
 | E-Mail | Supabase Auth über SMTP von Infomaniak (`team@littlefootnotes.app`) |
 | Hosting | GitHub Pages mit eigener Domain, Deploy über GitHub Actions |
-| iOS-App | Capacitor 9 mit Swift Package Manager (`ios/`), Ausgang im Dateisystem, Anmeldung in Preferences |
+| iOS-App | Capacitor 9 mit Swift Package Manager (`ios/`), Ausgang im Dateisystem, Anmeldung in Preferences; Design von iOS 27 (Liquid Glass) mit `@rdlabo/ionic-theme-ios27` |
 
 ## Lokal starten
 
@@ -105,6 +105,7 @@ src/
   lib/                   updates.ts (Beiträge, Medien, Links), share.ts, follower.ts, map.ts, geo.ts, offline.ts,
                          outbox.ts (Ausgang ohne Netz), account.ts (Konto löschen), pwaUpdate.ts, location.ts …
   theme/variables.css    Farben (Mint #11a683 / dunkel #5ee0b5)
+  theme/ios27.ts, .css   Design von iOS 27, nur in der iOS-App geladen
 public/screens/          App-Bilder für die Startseite (390 × 844, WebP)
 supabase/migrations/     Datenbankschema mit Row-Level-Security
 supabase/functions/follower-api/   Zugriff für Follower ohne Konto

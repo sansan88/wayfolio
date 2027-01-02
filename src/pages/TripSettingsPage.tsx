@@ -7,6 +7,7 @@ import {
   IonIcon,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonListHeader,
@@ -168,50 +169,52 @@ const TripSettingsPage = () => {
         <LargeTitle title="Reisen" />
 
         <IonList inset>
-          {trips.map((t) => (
-            <IonItem
-              key={t.id}
-              button
-              detail
-              onClick={() =>
-                queuedTrip(t.id)?.error
-                  ? void resolveQueued(queuedTrip(t.id)!)
-                  : t.id === current?.id
-                  ? setEditing(t)
-                  : void presentSheet({
-                      header: t.title,
-                      buttons: [
-                        {
-                          text: 'Diese Reise öffnen',
-                          handler: () => {
-                            selectTrip(t.id)
-                            navigate('/feed')
+          <IonItemGroup>
+            {trips.map((t) => (
+              <IonItem
+                key={t.id}
+                button
+                detail
+                onClick={() =>
+                  queuedTrip(t.id)?.error
+                    ? void resolveQueued(queuedTrip(t.id)!)
+                    : t.id === current?.id
+                    ? setEditing(t)
+                    : void presentSheet({
+                        header: t.title,
+                        buttons: [
+                          {
+                            text: 'Diese Reise öffnen',
+                            handler: () => {
+                              selectTrip(t.id)
+                              navigate('/feed')
+                            },
                           },
-                        },
-                        { text: 'Bearbeiten', handler: () => setEditing(t) },
-                        { text: 'Abbrechen', role: 'cancel' },
-                      ],
-                    })
-              }
-            >
-              <IonLabel>
-                <h2>{t.title}</h2>
-                <p>
-                  {[formatRange(t), t.owner_id !== userId ? 'als Mitreisende' : null, queuedTrip(t.id) ? (queuedTrip(t.id)!.error ? 'nicht übertragen – tippen' : 'wartet auf Netz') : null].filter(Boolean).join(' · ') ||
-                    'Details, Mitreisende'}
-                </p>
-              </IonLabel>
-              {t.id === current?.id && (
-                <IonBadge slot="end" color="primary">
-                  Aktuell
-                </IonBadge>
-              )}
+                          { text: 'Bearbeiten', handler: () => setEditing(t) },
+                          { text: 'Abbrechen', role: 'cancel' },
+                        ],
+                      })
+                }
+              >
+                <IonLabel>
+                  <h2>{t.title}</h2>
+                  <p>
+                    {[formatRange(t), t.owner_id !== userId ? 'als Mitreisende' : null, queuedTrip(t.id) ? (queuedTrip(t.id)!.error ? 'nicht übertragen – tippen' : 'wartet auf Netz') : null].filter(Boolean).join(' · ') ||
+                      'Details, Mitreisende'}
+                  </p>
+                </IonLabel>
+                {t.id === current?.id && (
+                  <IonBadge slot="end" color="primary">
+                    Aktuell
+                  </IonBadge>
+                )}
+              </IonItem>
+            ))}
+            <IonItem button detail={false} onClick={() => void newTrip()}>
+              <IonIcon slot="start" icon={addCircle} color="success" />
+              <IonLabel>Neue Reise anlegen</IonLabel>
             </IonItem>
-          ))}
-          <IonItem button detail={false} onClick={() => void newTrip()}>
-            <IonIcon slot="start" icon={addCircle} color="success" />
-            <IonLabel>Neue Reise anlegen</IonLabel>
-          </IonItem>
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           Tippe auf eine andere Reise, um sie zu öffnen oder zu bearbeiten. Die aktuelle Reise öffnet direkt Details,
@@ -222,101 +225,103 @@ const TripSettingsPage = () => {
           <IonListHeader>
             <IonLabel>Dein Profil</IonLabel>
           </IonListHeader>
-          {/* Profilfoto: erscheint an euren Beiträgen neben dem Namen – auch für Follower */}
-          <IonItem button detail={false} onClick={() => (myAvatar ? setAvatarMenu(true) : avatarInput.current?.click())}>
-            <IonAvatar slot="start" className="profile-avatar">
-              {avatarBusy ? (
-                <IonSpinner name="crescent" />
-              ) : myAvatar ? (
-                <CachedImg src={myAvatar} alt="Dein Profilfoto" />
-              ) : (
-                <span className="profile-avatar__initial" aria-hidden="true">
-                  {(myName.trim().charAt(0) || '?').toUpperCase()}
-                </span>
-              )}
-            </IonAvatar>
-            <IonLabel>
-              <h3>Profilfoto</h3>
-              <p>Erscheint an euren Beiträgen neben dem Namen – auch für Follower.</p>
-            </IonLabel>
-            <IonButton slot="end" fill="clear" disabled={avatarBusy}>
-              {myAvatar ? 'Ändern' : 'Wählen'}
-            </IonButton>
-          </IonItem>
-          <input
-            ref={avatarInput}
-            type="file"
-            accept="image/*"
-            hidden
-            onChange={(e) => void pickAvatar(e.target.files?.[0])}
-          />
-          <IonActionSheet
-            isOpen={avatarMenu}
-            header="Profilfoto"
-            onDidDismiss={() => setAvatarMenu(false)}
-            buttons={[
-              { text: 'Neues Foto wählen', handler: () => avatarInput.current?.click() },
-              { text: 'Foto entfernen', role: 'destructive', handler: () => void dropAvatar() },
-              { text: 'Abbrechen', role: 'cancel' },
-            ]}
-          />
-          <IonItem>
-            <IonInput
-              autocapitalize="words"
-              label="Dein Name"
-              className="ion-text-end"
-              value={myName}
-              onIonInput={(e) => setMyName(String(e.detail.value ?? ''))}
-              onIonBlur={() =>
-                myName.trim() &&
-                void saveOwnName(userId, myName)
-                  .then(() => toast('Name gespeichert'))
-                  .catch((e: Error) => toast(e.message, 'danger'))
-              }
-            />
-          </IonItem>
-          <IonItem>
-            <IonLabel>E-Mail</IonLabel>
-            <IonNote slot="end">{session?.user.email}</IonNote>
-          </IonItem>
-          <IonItem button detail onClick={() => setPasswordOpen(true)}>
-            <IonIcon slot="start" icon={keyOutline} color="primary" />
-            <IonLabel>{hasPassword ? 'Passwort ändern' : 'Passwort festlegen'}</IonLabel>
-          </IonItem>
-          <IonItem button href={`${import.meta.env.BASE_URL}abos`} detail>
-            <IonIcon slot="start" icon={mailOutline} color="primary" />
-            <IonLabel>Meine Abos</IonLabel>
-          </IonItem>
-          <IonItem>
-            <IonIcon slot="start" icon={sparklesOutline} color="primary" />
-            <IonToggle
-              checked={!!ai.enabled}
-              onIonChange={async (e) => {
-                const on = e.detail.checked
-                try {
-                  if (on) {
-                    // Einschalten nur mit bestätigtem Hinweis
-                    if (!(await ai.ensure())) e.target.checked = false
-                    else toast('KI-Funktionen aktiviert')
-                  } else {
-                    await ai.disable()
-                    toast('KI-Funktionen ausgeschaltet')
-                  }
-                } catch (err) {
-                  e.target.checked = !on
-                  toast((err as Error).message, 'danger')
-                }
-              }}
-            >
-              KI-Funktionen (Claude)
-            </IonToggle>
-          </IonItem>
-          {ai.enabled && (
-            <IonItem button detail onClick={() => setStyleOpen(true)}>
-              <IonIcon slot="start" icon={createOutline} color="primary" />
-              <IonLabel>Schreibstil für Claude</IonLabel>
+          <IonItemGroup>
+            {/* Profilfoto: erscheint an euren Beiträgen neben dem Namen – auch für Follower */}
+            <IonItem button detail={false} onClick={() => (myAvatar ? setAvatarMenu(true) : avatarInput.current?.click())}>
+              <IonAvatar slot="start" className="profile-avatar">
+                {avatarBusy ? (
+                  <IonSpinner name="crescent" />
+                ) : myAvatar ? (
+                  <CachedImg src={myAvatar} alt="Dein Profilfoto" />
+                ) : (
+                  <span className="profile-avatar__initial" aria-hidden="true">
+                    {(myName.trim().charAt(0) || '?').toUpperCase()}
+                  </span>
+                )}
+              </IonAvatar>
+              <IonLabel>
+                <h3>Profilfoto</h3>
+                <p>Erscheint an euren Beiträgen neben dem Namen – auch für Follower.</p>
+              </IonLabel>
+              <IonButton slot="end" fill="clear" disabled={avatarBusy}>
+                {myAvatar ? 'Ändern' : 'Wählen'}
+              </IonButton>
             </IonItem>
-          )}
+            <input
+              ref={avatarInput}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={(e) => void pickAvatar(e.target.files?.[0])}
+            />
+            <IonActionSheet
+              isOpen={avatarMenu}
+              header="Profilfoto"
+              onDidDismiss={() => setAvatarMenu(false)}
+              buttons={[
+                { text: 'Neues Foto wählen', handler: () => avatarInput.current?.click() },
+                { text: 'Foto entfernen', role: 'destructive', handler: () => void dropAvatar() },
+                { text: 'Abbrechen', role: 'cancel' },
+              ]}
+            />
+            <IonItem>
+              <IonInput
+                autocapitalize="words"
+                label="Dein Name"
+                className="ion-text-end"
+                value={myName}
+                onIonInput={(e) => setMyName(String(e.detail.value ?? ''))}
+                onIonBlur={() =>
+                  myName.trim() &&
+                  void saveOwnName(userId, myName)
+                    .then(() => toast('Name gespeichert'))
+                    .catch((e: Error) => toast(e.message, 'danger'))
+                }
+              />
+            </IonItem>
+            <IonItem>
+              <IonLabel>E-Mail</IonLabel>
+              <IonNote slot="end">{session?.user.email}</IonNote>
+            </IonItem>
+            <IonItem button detail onClick={() => setPasswordOpen(true)}>
+              <IonIcon slot="start" icon={keyOutline} color="primary" />
+              <IonLabel>{hasPassword ? 'Passwort ändern' : 'Passwort festlegen'}</IonLabel>
+            </IonItem>
+            <IonItem button href={`${import.meta.env.BASE_URL}abos`} detail>
+              <IonIcon slot="start" icon={mailOutline} color="primary" />
+              <IonLabel>Meine Abos</IonLabel>
+            </IonItem>
+            <IonItem>
+              <IonIcon slot="start" icon={sparklesOutline} color="primary" />
+              <IonToggle
+                checked={!!ai.enabled}
+                onIonChange={async (e) => {
+                  const on = e.detail.checked
+                  try {
+                    if (on) {
+                      // Einschalten nur mit bestätigtem Hinweis
+                      if (!(await ai.ensure())) e.target.checked = false
+                      else toast('KI-Funktionen aktiviert')
+                    } else {
+                      await ai.disable()
+                      toast('KI-Funktionen ausgeschaltet')
+                    }
+                  } catch (err) {
+                    e.target.checked = !on
+                    toast((err as Error).message, 'danger')
+                  }
+                }}
+              >
+                KI-Funktionen (Claude)
+              </IonToggle>
+            </IonItem>
+            {ai.enabled && (
+              <IonItem button detail onClick={() => setStyleOpen(true)}>
+                <IonIcon slot="start" icon={createOutline} color="primary" />
+                <IonLabel>Schreibstil für Claude</IonLabel>
+              </IonItem>
+            )}
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           Dein Name steht an deinen Beiträgen. Mit den KI-Funktionen schreibt und überarbeitet Claude Beiträge; dafür gehen
@@ -327,24 +332,26 @@ const TripSettingsPage = () => {
           <IonListHeader>
             <IonLabel>Berechtigungen</IonLabel>
           </IonListHeader>
-          <IonItem
-            button
-            detail={geo.state !== 'granted'}
-            onClick={async () => {
-              if (geo.state === 'granted') return toast('Standort ist freigegeben')
-              if (geo.state === 'denied')
-                return presentAlert({ header: 'Standortzugriff gesperrt', message: geoDeniedHelp(), buttons: ['OK'] })
-              const s = await geo.request()
-              if (s === 'granted') toast(isNativeApp() ? 'Standort freigegeben' : 'Standort freigegeben – der Browser merkt sich das')
-              else if (s === 'denied') presentAlert({ header: 'Standortzugriff gesperrt', message: geoDeniedHelp(), buttons: ['OK'] })
-            }}
-          >
-            <IonIcon slot="start" icon={locationOutline} color="primary" />
-            <IonLabel>Standort</IonLabel>
-            <IonNote slot="end" color={geo.state === 'granted' ? 'success' : geo.state === 'denied' ? 'danger' : 'medium'}>
-              {geo.state === 'granted' ? 'Erlaubt' : geo.state === 'denied' ? 'Gesperrt' : 'Freigeben'}
-            </IonNote>
-          </IonItem>
+          <IonItemGroup>
+            <IonItem
+              button
+              detail={geo.state !== 'granted'}
+              onClick={async () => {
+                if (geo.state === 'granted') return toast('Standort ist freigegeben')
+                if (geo.state === 'denied')
+                  return presentAlert({ header: 'Standortzugriff gesperrt', message: geoDeniedHelp(), buttons: ['OK'] })
+                const s = await geo.request()
+                if (s === 'granted') toast(isNativeApp() ? 'Standort freigegeben' : 'Standort freigegeben – der Browser merkt sich das')
+                else if (s === 'denied') presentAlert({ header: 'Standortzugriff gesperrt', message: geoDeniedHelp(), buttons: ['OK'] })
+              }}
+            >
+              <IonIcon slot="start" icon={locationOutline} color="primary" />
+              <IonLabel>Standort</IonLabel>
+              <IonNote slot="end" color={geo.state === 'granted' ? 'success' : geo.state === 'denied' ? 'danger' : 'medium'}>
+                {geo.state === 'granted' ? 'Erlaubt' : geo.state === 'denied' ? 'Gesperrt' : 'Freigeben'}
+              </IonNote>
+            </IonItem>
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">Für Standort-Updates und Fotos ohne Ortsdaten.</IonNote>
 
@@ -352,109 +359,115 @@ const TripSettingsPage = () => {
         {!isNativeApp() && (
           <>
             <IonList inset>
-              <IonItem
-                button
-                detail={app.mode !== 'installed'}
-                onClick={async () => {
-                  if (app.mode === 'installed') return toast('Little Footnotes ist installiert')
-                  if (app.mode === 'prompt') return void (await app.install())
-                  presentAlert({ header: 'Auf den Home-Bildschirm', message: installHelp(), buttons: ['OK'] })
-                }}
-              >
-                <IonIcon slot="start" icon={phonePortraitOutline} color="primary" />
-                <IonLabel>Als App installieren</IonLabel>
-                <IonNote slot="end" color={app.mode === 'installed' ? 'success' : 'medium'}>
-                  {app.mode === 'installed' ? 'Installiert' : 'Anleitung'}
-                </IonNote>
-              </IonItem>
+              <IonItemGroup>
+                <IonItem
+                  button
+                  detail={app.mode !== 'installed'}
+                  onClick={async () => {
+                    if (app.mode === 'installed') return toast('Little Footnotes ist installiert')
+                    if (app.mode === 'prompt') return void (await app.install())
+                    presentAlert({ header: 'Auf den Home-Bildschirm', message: installHelp(), buttons: ['OK'] })
+                  }}
+                >
+                  <IonIcon slot="start" icon={phonePortraitOutline} color="primary" />
+                  <IonLabel>Als App installieren</IonLabel>
+                  <IonNote slot="end" color={app.mode === 'installed' ? 'success' : 'medium'}>
+                    {app.mode === 'installed' ? 'Installiert' : 'Anleitung'}
+                  </IonNote>
+                </IonItem>
+              </IonItemGroup>
             </IonList>
             <IonNote className="list-footnote">Startet vom Home-Bildschirm und zeigt die zuletzt geladenen Beiträge auch offline.</IonNote>
           </>
         )}
 
         <IonList inset>
-          {isNativeApp() ? (
-            <IonItem>
-              <IonIcon slot="start" icon={refreshOutline} color="primary" />
-              <IonLabel>Version</IonLabel>
-              <IonNote slot="end">{APP_BUILD}</IonNote>
-            </IonItem>
-          ) : (
+          <IonItemGroup>
+            {isNativeApp() ? (
+              <IonItem>
+                <IonIcon slot="start" icon={refreshOutline} color="primary" />
+                <IonLabel>Version</IonLabel>
+                <IonNote slot="end">{APP_BUILD}</IonNote>
+              </IonItem>
+            ) : (
+              <IonItem
+                button
+                detail={false}
+                disabled={checking}
+                onClick={async () => {
+                  if (update.needRefresh) return void update.applyUpdate()
+                  setChecking(true)
+                  const found = await update.checkForUpdate()
+                  setChecking(false)
+                  if (found) void update.applyUpdate()
+                  else toast('Du hast die neueste Version')
+                }}
+              >
+                <IonIcon slot="start" icon={refreshOutline} color="primary" />
+                <IonLabel>{update.needRefresh ? 'Jetzt aktualisieren' : checking ? 'Suche nach Updates …' : 'Nach Updates suchen'}</IonLabel>
+                <IonNote slot="end">{APP_BUILD}</IonNote>
+              </IonItem>
+            )}
+            {/* Diagnose: unerwartete Neustarts der Seite, nur auf diesem Gerät gespeichert */}
             <IonItem
-              button
+              button={crashes.length > 0}
               detail={false}
-              disabled={checking}
-              onClick={async () => {
-                if (update.needRefresh) return void update.applyUpdate()
-                setChecking(true)
-                const found = await update.checkForUpdate()
-                setChecking(false)
-                if (found) void update.applyUpdate()
-                else toast('Du hast die neueste Version')
-              }}
-            >
-              <IonIcon slot="start" icon={refreshOutline} color="primary" />
-              <IonLabel>{update.needRefresh ? 'Jetzt aktualisieren' : checking ? 'Suche nach Updates …' : 'Nach Updates suchen'}</IonLabel>
-              <IonNote slot="end">{APP_BUILD}</IonNote>
-            </IonItem>
-          )}
-          {/* Diagnose: unerwartete Neustarts der Seite, nur auf diesem Gerät gespeichert */}
-          <IonItem
-            button={crashes.length > 0}
-            detail={false}
-            onClick={() =>
-              crashes.length > 0 &&
-              presentAlert({
-                header: 'Unerwartete Neustarts',
-                message: crashes
-                  .slice(0, 8)
-                  .map(
-                    (c) =>
-                      `${new Date(c.at).toLocaleString('de-CH', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${c.note} · ${c.cards} Karten, ${c.images} Bilder · ${c.build}`,
-                  )
-                  .join('\n'),
-                cssClass: 'crash-alert',
-                buttons: [
-                  {
-                    text: 'Kopieren',
-                    handler: () => void navigator.clipboard?.writeText(JSON.stringify(crashes, null, 1)).then(() => toast('Kopiert')),
-                  },
-                  {
-                    text: 'Zurücksetzen',
-                    role: 'destructive',
-                    handler: () => {
-                      clearCrashLog()
-                      setCrashes([])
+              onClick={() =>
+                crashes.length > 0 &&
+                presentAlert({
+                  header: 'Unerwartete Neustarts',
+                  message: crashes
+                    .slice(0, 8)
+                    .map(
+                      (c) =>
+                        `${new Date(c.at).toLocaleString('de-CH', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' })} · ${c.note} · ${c.cards} Karten, ${c.images} Bilder · ${c.build}`,
+                    )
+                    .join('\n'),
+                  cssClass: 'crash-alert',
+                  buttons: [
+                    {
+                      text: 'Kopieren',
+                      handler: () => void navigator.clipboard?.writeText(JSON.stringify(crashes, null, 1)).then(() => toast('Kopiert')),
                     },
-                  },
-                  { text: 'Schliessen', role: 'cancel' },
-                ],
-              })
-            }
-          >
-            <IonIcon slot="start" icon={pulseOutline} color={crashes.length ? 'warning' : 'medium'} />
-            <IonLabel>Unerwartete Neustarts</IonLabel>
-            <IonNote slot="end">{crashes.length || 'keine'}</IonNote>
-          </IonItem>
+                    {
+                      text: 'Zurücksetzen',
+                      role: 'destructive',
+                      handler: () => {
+                        clearCrashLog()
+                        setCrashes([])
+                      },
+                    },
+                    { text: 'Schliessen', role: 'cancel' },
+                  ],
+                })
+              }
+            >
+              <IonIcon slot="start" icon={pulseOutline} color={crashes.length ? 'warning' : 'medium'} />
+              <IonLabel>Unerwartete Neustarts</IonLabel>
+              <IonNote slot="end">{crashes.length || 'keine'}</IonNote>
+            </IonItem>
+          </IonItemGroup>
         </IonList>
 
         <IonList inset>
-          <IonItem button detail href={`${import.meta.env.BASE_URL}hilfe`}>
-            <IonIcon slot="start" icon={helpCircleOutline} color="primary" />
-            <IonLabel>Hilfe und Kontakt</IonLabel>
-          </IonItem>
-          <IonItem button detail href={`${import.meta.env.BASE_URL}datenschutz`}>
-            <IonIcon slot="start" icon={shieldCheckmarkOutline} color="primary" />
-            <IonLabel>Datenschutz</IonLabel>
-          </IonItem>
-          <IonItem button detail={false} onClick={leave}>
-            <IonIcon slot="start" icon={logOutOutline} color="danger" />
-            <IonLabel color="danger">Abmelden</IonLabel>
-          </IonItem>
-          <IonItem button detail onClick={() => setDeleteOpen(true)}>
-            <IonIcon slot="start" icon={trashOutline} color="danger" />
-            <IonLabel color="danger">Konto löschen</IonLabel>
-          </IonItem>
+          <IonItemGroup>
+            <IonItem button detail href={`${import.meta.env.BASE_URL}hilfe`}>
+              <IonIcon slot="start" icon={helpCircleOutline} color="primary" />
+              <IonLabel>Hilfe und Kontakt</IonLabel>
+            </IonItem>
+            <IonItem button detail href={`${import.meta.env.BASE_URL}datenschutz`}>
+              <IonIcon slot="start" icon={shieldCheckmarkOutline} color="primary" />
+              <IonLabel>Datenschutz</IonLabel>
+            </IonItem>
+            <IonItem button detail={false} onClick={leave}>
+              <IonIcon slot="start" icon={logOutOutline} color="danger" />
+              <IonLabel color="danger">Abmelden</IonLabel>
+            </IonItem>
+            <IonItem button detail onClick={() => setDeleteOpen(true)}>
+              <IonIcon slot="start" icon={trashOutline} color="danger" />
+              <IonLabel color="danger">Konto löschen</IonLabel>
+            </IonItem>
+          </IonItemGroup>
         </IonList>
 
         <TripEditorModal trip={editing} onClose={() => setEditing(null)} />

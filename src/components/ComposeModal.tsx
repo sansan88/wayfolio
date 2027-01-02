@@ -6,6 +6,7 @@ import {
   IonIcon,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonModal,
@@ -720,38 +721,40 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
           </IonNote>
         )}
         <IonList inset>
-          <IonItem>
-            <IonInput
-              autocapitalize="sentences"
-              aria-label="Titel"
-              placeholder={kind === 'background' ? 'Titel, z.B. Wie wir das Auto fanden' : 'Titel (optional – sonst der Ort)'}
-              value={title}
-              onIonInput={(e) => setTitle(String(e.detail.value ?? ''))}
-            />
-          </IonItem>
-          <IonItem>
-            <IonTextarea
-              autocapitalize="sentences"
-              aria-label="Text"
-              placeholder="Was ist passiert?"
-              autoGrow
-              rows={6}
-              value={text}
-              onIonInput={(e) => setText(String(e.detail.value ?? ''))}
-            />
-          </IonItem>
-          {canDraft && (
-            <IonItem button detail={false} disabled={drafting || (!draftInput && kind !== 'post')} onClick={() => void openClaude()}>
-              {drafting ? (
-                <IonSpinner slot="start" name="crescent" color="primary" />
-              ) : (
-                <IonIcon slot="start" icon={sparklesOutline} color="primary" />
-              )}
-              <IonLabel color="primary">
-                {drafting ? 'Claude schreibt …' : text.trim() ? 'Mit Claude überarbeiten …' : 'Mit Claude schreiben'}
-              </IonLabel>
+          <IonItemGroup>
+            <IonItem>
+              <IonInput
+                autocapitalize="sentences"
+                aria-label="Titel"
+                placeholder={kind === 'background' ? 'Titel, z.B. Wie wir das Auto fanden' : 'Titel (optional – sonst der Ort)'}
+                value={title}
+                onIonInput={(e) => setTitle(String(e.detail.value ?? ''))}
+              />
             </IonItem>
-          )}
+            <IonItem>
+              <IonTextarea
+                autocapitalize="sentences"
+                aria-label="Text"
+                placeholder="Was ist passiert?"
+                autoGrow
+                rows={6}
+                value={text}
+                onIonInput={(e) => setText(String(e.detail.value ?? ''))}
+              />
+            </IonItem>
+            {canDraft && (
+              <IonItem button detail={false} disabled={drafting || (!draftInput && kind !== 'post')} onClick={() => void openClaude()}>
+                {drafting ? (
+                  <IonSpinner slot="start" name="crescent" color="primary" />
+                ) : (
+                  <IonIcon slot="start" icon={sparklesOutline} color="primary" />
+                )}
+                <IonLabel color="primary">
+                  {drafting ? 'Claude schreibt …' : text.trim() ? 'Mit Claude überarbeiten …' : 'Mit Claude schreiben'}
+                </IonLabel>
+              </IonItem>
+            )}
+          </IonItemGroup>
         </IonList>
         {canDraft && !text.trim() && (
           <IonNote className="compose__note">
@@ -761,26 +764,28 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
         )}
 
         <IonList inset>
-          <IonItem button detail onClick={() => setPicking(true)}>
-            <IonIcon slot="start" icon={locationOutline} color="primary" />
-            <IonLabel>Ort</IonLabel>
-            <IonNote slot="end" className="compose__value">
-              {locating && !placeName
-                ? 'Wird ermittelt …'
-                : placeName
-                  ? `${placeName.split(',')[0]}${placeSource ? ` (${placeSource})` : ''}`
-                  : kind === 'edit'
-                    ? 'Ohne Ort'
-                    : 'Ort wählen'}
-            </IonNote>
-          </IonItem>
-          <IonItem button detail onClick={() => setChoosingTime(true)}>
-            <IonIcon slot="start" icon={timeOutline} color={at && kind !== 'edit' ? 'warning' : 'primary'} />
-            <IonLabel>Zeitpunkt</IonLabel>
-            <IonNote slot="end" className="compose__value">
-              {at ? formatWhen(at) : kind === 'edit' ? '–' : 'Jetzt / Aufnahmezeit'}
-            </IonNote>
-          </IonItem>
+          <IonItemGroup>
+            <IonItem button detail onClick={() => setPicking(true)}>
+              <IonIcon slot="start" icon={locationOutline} color="primary" />
+              <IonLabel>Ort</IonLabel>
+              <IonNote slot="end" className="compose__value">
+                {locating && !placeName
+                  ? 'Wird ermittelt …'
+                  : placeName
+                    ? `${placeName.split(',')[0]}${placeSource ? ` (${placeSource})` : ''}`
+                    : kind === 'edit'
+                      ? 'Ohne Ort'
+                      : 'Ort wählen'}
+              </IonNote>
+            </IonItem>
+            <IonItem button detail onClick={() => setChoosingTime(true)}>
+              <IonIcon slot="start" icon={timeOutline} color={at && kind !== 'edit' ? 'warning' : 'primary'} />
+              <IonLabel>Zeitpunkt</IonLabel>
+              <IonNote slot="end" className="compose__value">
+                {at ? formatWhen(at) : kind === 'edit' ? '–' : 'Jetzt / Aufnahmezeit'}
+              </IonNote>
+            </IonItem>
+          </IonItemGroup>
         </IonList>
         {kind !== 'edit' && (
           <IonNote className="compose__note">Fotos mit Ortsdaten setzen Ort und Zeit automatisch – ausser du wählst sie hier.</IonNote>
@@ -801,62 +806,66 @@ const ComposeModal = ({ kind, tripId, initial, draft, onDraftsChanged, onCancel,
 
         {(kind === 'post' || kind === 'background' || kind === 'edit') && (
           <IonList inset>
-            <IonReorderGroup
-              disabled={mediaItems.length < 2}
-              onIonReorderEnd={(e) => setOrder(e.detail.complete(mediaItems.map((m) => m.key)) as string[])}
-            >
-              {mediaItems.map((m) => (
-                <IonItem key={m.key}>
-                  <IonThumbnail slot="start" className="compose__thumb">
-                    {m.file ? (
-                      <FilePreview file={m.file} />
-                    ) : m.existing!.kind === 'photo' ? (
-                      <img src={m.existing!.url} alt="" decoding="async" />
-                    ) : (
-                      <IonIcon icon={m.existing!.kind === 'video' ? videocamOutline : micOutline} />
-                    )}
-                  </IonThumbnail>
-                  <IonLabel className="ion-text-nowrap">
-                    {m.file ? m.file.name : m.existing!.kind === 'photo' ? 'Foto' : m.existing!.kind === 'video' ? 'Video' : 'Sprachnachricht'}
-                  </IonLabel>
-                  <IonButton
-                    slot="end"
-                    fill="clear"
-                    color="danger"
-                    aria-label="Entfernen"
-                    onClick={() => (m.file ? setFiles(files.filter((f) => f !== m.file)) : setRemoved([...removed, m.key]))}
-                  >
-                    <IonIcon slot="icon-only" icon={removeCircle} />
-                  </IonButton>
-                  {mediaItems.length > 1 && <IonReorder slot="end" aria-label="Verschieben" />}
-                </IonItem>
-              ))}
-            </IonReorderGroup>
-            <IonItem button detail={false} onClick={() => fileInput.current?.click()}>
-              <IonIcon slot="start" icon={images} color="primary" />
-              <IonLabel color="primary">{kind === 'background' ? 'Fotos hinzufügen' : 'Fotos oder Audio hinzufügen'}</IonLabel>
-            </IonItem>
-            <input
-              ref={fileInput}
-              type="file"
-              multiple
-              hidden
-              accept={kind === 'background' ? 'image/*' : 'image/*,audio/*'}
-              onChange={(e) => {
-                void addFiles(Array.from(e.target.files ?? []))
-                e.target.value = ''
-              }}
-            />
+            <IonItemGroup>
+              <IonReorderGroup
+                disabled={mediaItems.length < 2}
+                onIonReorderEnd={(e) => setOrder(e.detail.complete(mediaItems.map((m) => m.key)) as string[])}
+              >
+                {mediaItems.map((m) => (
+                  <IonItem key={m.key}>
+                    <IonThumbnail slot="start" className="compose__thumb">
+                      {m.file ? (
+                        <FilePreview file={m.file} />
+                      ) : m.existing!.kind === 'photo' ? (
+                        <img src={m.existing!.url} alt="" decoding="async" />
+                      ) : (
+                        <IonIcon icon={m.existing!.kind === 'video' ? videocamOutline : micOutline} />
+                      )}
+                    </IonThumbnail>
+                    <IonLabel className="ion-text-nowrap">
+                      {m.file ? m.file.name : m.existing!.kind === 'photo' ? 'Foto' : m.existing!.kind === 'video' ? 'Video' : 'Sprachnachricht'}
+                    </IonLabel>
+                    <IonButton
+                      slot="end"
+                      fill="clear"
+                      color="danger"
+                      aria-label="Entfernen"
+                      onClick={() => (m.file ? setFiles(files.filter((f) => f !== m.file)) : setRemoved([...removed, m.key]))}
+                    >
+                      <IonIcon slot="icon-only" icon={removeCircle} />
+                    </IonButton>
+                    {mediaItems.length > 1 && <IonReorder slot="end" aria-label="Verschieben" />}
+                  </IonItem>
+                ))}
+              </IonReorderGroup>
+              <IonItem button detail={false} onClick={() => fileInput.current?.click()}>
+                <IonIcon slot="start" icon={images} color="primary" />
+                <IonLabel color="primary">{kind === 'background' ? 'Fotos hinzufügen' : 'Fotos oder Audio hinzufügen'}</IonLabel>
+              </IonItem>
+              <input
+                ref={fileInput}
+                type="file"
+                multiple
+                hidden
+                accept={kind === 'background' ? 'image/*' : 'image/*,audio/*'}
+                onChange={(e) => {
+                  void addFiles(Array.from(e.target.files ?? []))
+                  e.target.value = ''
+                }}
+              />
+            </IonItemGroup>
           </IonList>
         )}
         {(kind === 'post' || kind === 'edit') && <LinksEditor links={links} onChange={setLinks} />}
         {canSaveDraft && dirty && (
           <>
             <IonList inset>
-              <IonItem button detail={false} disabled={saving} onClick={() => void saveAndClose()}>
-                <IonIcon slot="start" icon={documentTextOutline} color="primary" />
-                <IonLabel color="primary">{draftId ? 'Entwurf aktualisieren' : 'Als Entwurf sichern'}</IonLabel>
-              </IonItem>
+              <IonItemGroup>
+                <IonItem button detail={false} disabled={saving} onClick={() => void saveAndClose()}>
+                  <IonIcon slot="start" icon={documentTextOutline} color="primary" />
+                  <IonLabel color="primary">{draftId ? 'Entwurf aktualisieren' : 'Als Entwurf sichern'}</IonLabel>
+                </IonItem>
+              </IonItemGroup>
             </IonList>
             <IonNote className="compose__note">
               Dein Beitrag wird beim Schreiben alle 30 Sekunden automatisch auf diesem Gerät gesichert. Der Entwurf bleibt

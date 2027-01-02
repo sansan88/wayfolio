@@ -5,6 +5,7 @@ import {
   IonHeader,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonList,
   IonModal,
   IonNote,
@@ -82,27 +83,29 @@ const PasswordModal = ({ hasPassword, isOpen, onClose }: Props) => {
           }}
         >
           <IonList inset>
-            <IonItem>
-              <IonInput
-                type="password"
-                label="Neues Passwort"
-                labelPlacement="stacked"
-                placeholder={`mindestens ${MIN_PASSWORD} Zeichen`}
-                autocomplete="new-password"
-                value={first}
-                onIonInput={(e) => setFirst(String(e.detail.value ?? ''))}
-              />
-            </IonItem>
-            <IonItem>
-              <IonInput
-                type="password"
-                label="Passwort wiederholen"
-                labelPlacement="stacked"
-                autocomplete="new-password"
-                value={second}
-                onIonInput={(e) => setSecond(String(e.detail.value ?? ''))}
-              />
-            </IonItem>
+            <IonItemGroup>
+              <IonItem>
+                <IonInput
+                  type="password"
+                  label="Neues Passwort"
+                  labelPlacement="stacked"
+                  placeholder={`mindestens ${MIN_PASSWORD} Zeichen`}
+                  autocomplete="new-password"
+                  value={first}
+                  onIonInput={(e) => setFirst(String(e.detail.value ?? ''))}
+                />
+              </IonItem>
+              <IonItem>
+                <IonInput
+                  type="password"
+                  label="Passwort wiederholen"
+                  labelPlacement="stacked"
+                  autocomplete="new-password"
+                  value={second}
+                  onIonInput={(e) => setSecond(String(e.detail.value ?? ''))}
+                />
+              </IonItem>
+            </IonItemGroup>
           </IonList>
           {/* damit die Eingabetaste das Formular abschickt */}
           <button type="submit" hidden />

@@ -1,6 +1,7 @@
 import {
   IonIcon,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonListHeader,
@@ -121,46 +122,48 @@ const QueuedPosts = ({ tripId, userId, onEdit }: Props) => {
       <IonListHeader>
         <IonLabel>{posts.every((p) => p.error) ? 'Nicht hochgeladen' : online ? 'Wird hochgeladen' : 'Wartet auf Netz'}</IonLabel>
       </IonListHeader>
-      {posts.map((p) => {
-        const active = p.id === activeId
-        return (
-          <IonItem key={p.id} button={!active} detail={false} onClick={() => openMenu(p)}>
-            <Thumb item={p} />
-            <IonLabel className="ion-text-wrap">
-              <h3>{label(p)}</h3>
-              {active ? (
-                <p>
-                  {progress?.label ?? 'Wird vorbereitet'}
-                  {progress?.detail && ` · ${progress.detail}`}
-                </p>
-              ) : p.error ? (
-                <p className="queued__error">{p.error}</p>
-              ) : (
-                <p>
-                  {[formatWhen(new Date(p.at)), p.files.length ? `${p.files.length} ${p.files.length === 1 ? 'Datei' : 'Dateien'}` : null]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </p>
-              )}
-              {active && (
-                <IonProgressBar
-                  type={progress?.fraction == null ? 'indeterminate' : 'determinate'}
-                  value={progress?.fraction ?? 0}
-                  aria-label="Fortschritt"
+      <IonItemGroup>
+        {posts.map((p) => {
+          const active = p.id === activeId
+          return (
+            <IonItem key={p.id} button={!active} detail={false} onClick={() => openMenu(p)}>
+              <Thumb item={p} />
+              <IonLabel className="ion-text-wrap">
+                <h3>{label(p)}</h3>
+                {active ? (
+                  <p>
+                    {progress?.label ?? 'Wird vorbereitet'}
+                    {progress?.detail && ` · ${progress.detail}`}
+                  </p>
+                ) : p.error ? (
+                  <p className="queued__error">{p.error}</p>
+                ) : (
+                  <p>
+                    {[formatWhen(new Date(p.at)), p.files.length ? `${p.files.length} ${p.files.length === 1 ? 'Datei' : 'Dateien'}` : null]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </p>
+                )}
+                {active && (
+                  <IonProgressBar
+                    type={progress?.fraction == null ? 'indeterminate' : 'determinate'}
+                    value={progress?.fraction ?? 0}
+                    aria-label="Fortschritt"
+                  />
+                )}
+              </IonLabel>
+              {!active && (
+                <IonIcon
+                  slot="end"
+                  icon={p.error ? alertCircleOutline : cloudUploadOutline}
+                  color={p.error ? 'danger' : 'medium'}
+                  aria-hidden="true"
                 />
               )}
-            </IonLabel>
-            {!active && (
-              <IonIcon
-                slot="end"
-                icon={p.error ? alertCircleOutline : cloudUploadOutline}
-                color={p.error ? 'danger' : 'medium'}
-                aria-hidden="true"
-              />
-            )}
-          </IonItem>
-        )
-      })}
+            </IonItem>
+          )
+        })}
+      </IonItemGroup>
     </IonList>
   )
 }

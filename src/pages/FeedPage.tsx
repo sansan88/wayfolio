@@ -11,6 +11,7 @@ import {
   IonHeader,
   IonIcon,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonPage,
@@ -342,13 +343,15 @@ const FeedPage = () => {
 
         {drafts.length > 0 && (
           <IonList inset className="feed__drafts">
-            <IonItem button detail={false} onClick={() => setShowDrafts(true)}>
-              <IonIcon slot="start" icon={documentTextOutline} color="primary" aria-hidden="true" />
-              <IonLabel>
-                {drafts.length === 1 ? '1 Entwurf' : `${drafts.length} Entwürfe`} auf diesem Gerät
-              </IonLabel>
-              <IonIcon slot="end" icon={chevronForward} color="medium" aria-hidden="true" />
-            </IonItem>
+            <IonItemGroup>
+              <IonItem button detail={false} onClick={() => setShowDrafts(true)}>
+                <IonIcon slot="start" icon={documentTextOutline} color="primary" aria-hidden="true" />
+                <IonLabel>
+                  {drafts.length === 1 ? '1 Entwurf' : `${drafts.length} Entwürfe`} auf diesem Gerät
+                </IonLabel>
+                <IonIcon slot="end" icon={chevronForward} color="medium" aria-hidden="true" />
+              </IonItem>
+            </IonItemGroup>
           </IonList>
         )}
 

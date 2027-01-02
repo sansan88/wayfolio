@@ -5,6 +5,7 @@ import {
   IonHeader,
   IonIcon,
   IonItem,
+  IonItemGroup,
   IonItemOption,
   IonItemOptions,
   IonItemSliding,
@@ -67,44 +68,46 @@ const DraftsModal = ({ isOpen, drafts, onOpen, onChanged, onClose }: Props) => {
           <p className="ion-padding ion-text-center">Keine Entwürfe auf diesem Gerät.</p>
         ) : (
           <IonList inset>
-            {drafts.map((d) => {
-              const media = d.files.length
-              return (
-                <IonItemSliding key={d.id}>
-                  <IonItem button detail onClick={() => onOpen(d)}>
-                    <IonIcon slot="start" icon={media ? imagesOutline : documentTextOutline} color="primary" aria-hidden="true" />
-                    <IonLabel className="ion-text-wrap">
-                      <h3>{draftLabel(d)}</h3>
-                      <p>
-                        {[
-                          media ? `${media} ${media === 1 ? 'Datei' : 'Dateien'} · ${formatBytes(draftSize(d))}` : null,
-                          `gesichert ${formatWhen(new Date(d.updatedAt))}`,
-                        ]
-                          .filter(Boolean)
-                          .join(' · ')}
-                      </p>
-                    </IonLabel>
-                    <IonButton
-                      slot="end"
-                      fill="clear"
-                      color="medium"
-                      aria-label="Entwurf löschen"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        remove(d)
-                      }}
-                    >
-                      <IonIcon slot="icon-only" icon={trashOutline} />
-                    </IonButton>
-                  </IonItem>
-                  <IonItemOptions side="end">
-                    <IonItemOption color="danger" onClick={() => remove(d)}>
-                      Löschen
-                    </IonItemOption>
-                  </IonItemOptions>
-                </IonItemSliding>
-              )
-            })}
+            <IonItemGroup>
+              {drafts.map((d) => {
+                const media = d.files.length
+                return (
+                  <IonItemSliding key={d.id}>
+                    <IonItem button detail onClick={() => onOpen(d)}>
+                      <IonIcon slot="start" icon={media ? imagesOutline : documentTextOutline} color="primary" aria-hidden="true" />
+                      <IonLabel className="ion-text-wrap">
+                        <h3>{draftLabel(d)}</h3>
+                        <p>
+                          {[
+                            media ? `${media} ${media === 1 ? 'Datei' : 'Dateien'} · ${formatBytes(draftSize(d))}` : null,
+                            `gesichert ${formatWhen(new Date(d.updatedAt))}`,
+                          ]
+                            .filter(Boolean)
+                            .join(' · ')}
+                        </p>
+                      </IonLabel>
+                      <IonButton
+                        slot="end"
+                        fill="clear"
+                        color="medium"
+                        aria-label="Entwurf löschen"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          remove(d)
+                        }}
+                      >
+                        <IonIcon slot="icon-only" icon={trashOutline} />
+                      </IonButton>
+                    </IonItem>
+                    <IonItemOptions side="end">
+                      <IonItemOption color="danger" onClick={() => remove(d)}>
+                        Löschen
+                      </IonItemOption>
+                    </IonItemOptions>
+                  </IonItemSliding>
+                )
+              })}
+            </IonItemGroup>
           </IonList>
         )}
         <IonNote className="list-footnote">

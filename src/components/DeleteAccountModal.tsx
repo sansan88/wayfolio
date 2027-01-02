@@ -6,6 +6,7 @@ import {
   IonIcon,
   IonInput,
   IonItem,
+  IonItemGroup,
   IonLabel,
   IonList,
   IonListHeader,
@@ -127,15 +128,17 @@ const DeleteAccountModal = ({ userId, email, isOpen, onClose }: Props) => {
             <IonListHeader>
               <IonLabel>Deine Reisen</IonLabel>
             </IonListHeader>
-            {trips.map((t) => (
-              <IonItem key={t.trip_id}>
-                <IonIcon slot="start" icon={ICON[t.outcome]} color={t.outcome === 'deleted' ? 'danger' : 'medium'} aria-hidden="true" />
-                <IonLabel className="ion-text-wrap">
-                  <h3>{t.title}</h3>
-                  <p>{describe(t)}</p>
-                </IonLabel>
-              </IonItem>
-            ))}
+            <IonItemGroup>
+              {trips.map((t) => (
+                <IonItem key={t.trip_id}>
+                  <IonIcon slot="start" icon={ICON[t.outcome]} color={t.outcome === 'deleted' ? 'danger' : 'medium'} aria-hidden="true" />
+                  <IonLabel className="ion-text-wrap">
+                    <h3>{t.title}</h3>
+                    <p>{describe(t)}</p>
+                  </IonLabel>
+                </IonItem>
+              ))}
+            </IonItemGroup>
           </IonList>
         )}
 
@@ -145,16 +148,18 @@ const DeleteAccountModal = ({ userId, email, isOpen, onClose }: Props) => {
               <IonListHeader>
                 <IonLabel>Gemeinsame Reisen</IonLabel>
               </IonListHeader>
-              <IonItem>
-                <IonRadio value="keep" disabled={busy}>
-                  Meine Beiträge ohne Namen behalten
-                </IonRadio>
-              </IonItem>
-              <IonItem>
-                <IonRadio value="delete" disabled={busy}>
-                  Meine Beiträge und Fotos löschen
-                </IonRadio>
-              </IonItem>
+              <IonItemGroup>
+                <IonItem>
+                  <IonRadio value="keep" disabled={busy}>
+                    Meine Beiträge ohne Namen behalten
+                  </IonRadio>
+                </IonItem>
+                <IonItem>
+                  <IonRadio value="delete" disabled={busy}>
+                    Meine Beiträge und Fotos löschen
+                  </IonRadio>
+                </IonItem>
+              </IonItemGroup>
             </IonList>
           </IonRadioGroup>
         )}
@@ -168,18 +173,20 @@ const DeleteAccountModal = ({ userId, email, isOpen, onClose }: Props) => {
               </IonNote>
             )}
             <IonList inset>
-              <IonItem>
-                <IonInput
-                  label={`Zum Bestätigen «${WORD}» eingeben`}
-                  labelPlacement="stacked"
-                  autocapitalize="characters"
-                  autocorrect={false}
-                  autocomplete="off"
-                  disabled={busy}
-                  value={word}
-                  onIonInput={(e) => setWord(String(e.detail.value ?? ''))}
-                />
-              </IonItem>
+              <IonItemGroup>
+                <IonItem>
+                  <IonInput
+                    label={`Zum Bestätigen «${WORD}» eingeben`}
+                    labelPlacement="stacked"
+                    autocapitalize="characters"
+                    autocorrect={false}
+                    autocomplete="off"
+                    disabled={busy}
+                    value={word}
+                    onIonInput={(e) => setWord(String(e.detail.value ?? ''))}
+                  />
+                </IonItem>
+              </IonItemGroup>
             </IonList>
           </>
         )}

@@ -4,6 +4,7 @@ import {
   IonContent,
   IonHeader,
   IonItem,
+  IonItemGroup,
   IonList,
   IonModal,
   IonNote,
@@ -76,21 +77,23 @@ const AiStyleModal = ({ userId, isOpen, onClose }: Props) => {
       </IonHeader>
       <IonContent color="light">
         <IonList inset>
-          <IonItem lines="none">
-            <IonTextarea
-              aria-label="Schreibstil für Claude"
-              autoGrow
-              rows={10}
-              autocapitalize="sentences"
-              spellcheck
-              counter
-              maxlength={MAX_AI_STYLE}
-              disabled={loading}
-              value={text}
-              placeholder="Beschreibe, wie Claude für dich schreiben soll."
-              onIonInput={(e) => setText(String(e.detail.value ?? ''))}
-            />
-          </IonItem>
+          <IonItemGroup>
+            <IonItem lines="none">
+              <IonTextarea
+                aria-label="Schreibstil für Claude"
+                autoGrow
+                rows={10}
+                autocapitalize="sentences"
+                spellcheck
+                counter
+                maxlength={MAX_AI_STYLE}
+                disabled={loading}
+                value={text}
+                placeholder="Beschreibe, wie Claude für dich schreiben soll."
+                onIonInput={(e) => setText(String(e.detail.value ?? ''))}
+              />
+            </IonItem>
+          </IonItemGroup>
         </IonList>
         <IonNote className="list-footnote">
           So schreibt und überarbeitet Claude deine Beiträge: Sprache, Ton, Form, Länge, Emojis und Titel. Das gilt für
